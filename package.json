@@ -10,6 +10,7 @@
     "test": "node tests/run.mjs",
     "data": "node tools/generate-sample-data.mjs",
     "demo": "node tools/build-demo.mjs",
+    "capturas": "node tools/build-demo.mjs && node tools/screenshots.mjs",
     "build": "node tools/generate-sample-data.mjs && node tools/build-demo.mjs && node tests/run.mjs"
   }
 }

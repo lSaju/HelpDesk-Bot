@@ -46,10 +46,10 @@
 .hb-dock button:hover, .hb-dock button:focus-visible { background: var(--surface, #fff); border-left-color: var(--brand, #0e7c86); }
 .hb-dock .hb-av { width: 30px; height: 30px; flex: none; }
 .hb-dock small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-muted, #6b6b6b); }
-/* ===== Mascota: una hoja llevada por la brisa, con ojos y cejas ===== */
+/* ===== Mascota: una B caligráfica de un solo trazo, con ojos y cejas ===== */
 .hb-av { display: inline-block; }
 .hb-av svg, .hb-fab svg { display: block; overflow: visible; }
-.v-stroke { fill: none; stroke: var(--brand, #0e7c86); stroke-width: 14; stroke-linecap: butt; stroke-linejoin: round; }
+.v-stroke { fill: none; stroke: var(--brand, #0e7c86); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
 .v-white { fill: #fff; stroke: #303030; stroke-width: 1.5; }
 .v-pupil { fill: #303030; }
 .v-brow { fill: none; stroke: #303030; stroke-width: 2.3; stroke-linecap: round; }
@@ -83,7 +83,7 @@
  * BRISI · NÚCLEO PORTABLE. Se copia sin cambios en cada app; lo propio de cada app va en su adaptador (BrisiAdapter) y su base de ayuda (BrisiKb).
  *
  * Qué hace el núcleo, igual en cualquier proyecto:
- *   - La mascota (una hoja con ojos y cejas, dibujada con un solo trazo SVG): flotante abajo a la derecha, se dibuja, saluda, mira el cursor, parpadea, piensa...
+ *   - La mascota (una B caligráfica con ojos y cejas, dibujada con un solo trazo SVG): flotante abajo a la derecha, se dibuja, saluda, mira el cursor, parpadea, piensa...
  *   - El chat: burbujas, botones, «Consultando…» mientras espera, errores visibles, «¿Es lo que buscabas?».
  *   - Entiende frases mal escritas (BrisiNlu.html) y busca en la base de ayuda del proyecto (qué es / cómo se calcula / dónde está).
  *   - Cifras: el adaptador del proyecto registra sus métricas (Brisi.init({ metrics })) o responde él mismo (figure).
@@ -179,10 +179,11 @@
     return s;
   }
 
-  /* ---------- Mascota: una hoja (trazo grueso, color de marca) con ojos y cejas ----------
-     El trazo es 1 punto + 6 curvas Bézier: las 5 primeras dibujan la hoja y la última es el tallo, que hace de brazo.
-     Las posturas (MP) solo mueven los puntos 16-18 (el tallo) y se interpolan en cada fotograma (Mascot). */
-  const BODY = [50,121, 22,100,16,62,34,38, 42,26,50,13,60,13, 72,13,80,26,80,44, 80,66,74,90,64,108, 60,116,56,122,54,124, 74,124,86,108,98,80];
+  /* ---------- Mascota: una B caligráfica (trazo de color de marca) con ojos y cejas ----------
+     El trazo es 1 punto + 6 curvas Bézier: asta, arco superior, seno de arriba, cintura, seno de abajo y la floritura final,
+     que cruza por debajo y hace de brazo. Los ojos se apoyan en el punto 6 (lo alto de la B).
+     Las posturas (MP) solo mueven los puntos 16-18 (la floritura) y se interpolan en cada fotograma (Mascot). */
+  const BODY = [26,124, 34,96,44,54,52,30, 56,18,60,13,66,13, 90,12,96,36,74,50, 68,55,60,59,54,60, 102,58,106,118,58,125, 18,132,30,104,114,98];
   const bodyPose = over => { const p = BODY.slice(); Object.keys(over).forEach(i => { p[i * 2] = over[i][0]; p[i * 2 + 1] = over[i][1]; }); return p; };
   const pathD = p => { let s = 'M' + p[0] + ' ' + p[1]; for (let i = 2; i < p.length; i += 6) s += 'C' + p.slice(i, i + 6).map(n => Math.round(n * 100) / 100).join(' '); return s; };
   const FACE = '<g class="v-face">' +
@@ -190,7 +191,7 @@
     '<g class="v-eye" data-cx="70" data-cy="13"><ellipse class="v-white" cx="70" cy="13" rx="8.6" ry="10.2"/><circle class="v-pupil" cx="71" cy="14.5" r="3.6"/></g>' +
     '<path class="v-brow" data-cx="51" data-cy="-3" d="M43.5 -1.5 Q51 -6 58.5 -2.5"/><path class="v-brow" data-cx="70" data-cy="-3" d="M62.5 -2.5 Q70 -6 77.5 -1.5"/></g>';
   function mascotSvg(full) {
-    if (!full) return '<svg viewBox="4 -12 112 146" width="100%" height="100%"><g class="v-body"><path class="v-stroke" d="' + pathD(BODY) + '"/><g transform="translate(0 3)">' + FACE + '</g></g></svg>';
+    if (!full) return '<svg viewBox="4 -12 112 146" width="100%" height="100%"><g class="v-body"><path class="v-stroke" d="' + pathD(BODY) + '"/><g transform="translate(' + (BODY[12] - 60) + ' ' + (BODY[13] - 10) + ')">' + FACE + '</g></g></svg>';
     return '<svg viewBox="-14 -44 150 190" width="100%" height="100%"><ellipse class="v-shadow" cx="64" cy="137" rx="36" ry="4.5" opacity=".08"/>' +
       '<g class="v-body"><path class="v-stroke" d="' + pathD(BODY) + '"/>' + FACE +
       '<g class="v-bulb" opacity="0"><circle class="glow" r="13"/><circle r="7.5"/><path d="M-3 7 L-3 11 L3 11 L3 7 M-2.5 13.5 L2.5 13.5 M-2 2 Q0 -2 2 2"/>' +
@@ -200,11 +201,11 @@
 
   const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MP = {
-    waveA: { 16: [76, 122], 17: [92, 100], 18: [104, 60] }, waveB: { 16: [76, 122], 17: [98, 104], 18: [120, 70] },
-    chin: { 16: [78, 120], 17: [106, 86], 18: [88, 62] }, idea: { 16: [78, 120], 17: [100, 88], 18: [106, 46] },
-    point: { 16: [78, 120], 17: [104, 92], 18: [116, 36] }, tap: { 16: [78, 122], 17: [98, 100], 18: [112, 78] },
-    tapHit: { 16: [78, 122], 17: [96, 98], 18: [106, 72] }, coil: { 16: [76, 122], 17: [106, 96], 18: [90, 100] },
-    stretch: { 16: [78, 120], 17: [98, 80], 18: [100, 42] },
+    waveA: { 16: [22, 132], 17: [44, 104], 18: [108, 60] }, waveB: { 16: [22, 132], 17: [52, 108], 18: [122, 72] },
+    chin: { 16: [26, 130], 17: [126, 100], 18: [96, 44] }, idea: { 16: [24, 130], 17: [92, 112], 18: [112, 40] },
+    point: { 16: [24, 130], 17: [82, 116], 18: [124, 28] }, tap: { 16: [22, 132], 17: [60, 116], 18: [118, 86] },
+    tapHit: { 16: [22, 132], 17: [60, 114], 18: [112, 78] }, coil: { 16: [22, 132], 17: [122, 132], 18: [98, 104] },
+    stretch: { 16: [24, 130], 17: [80, 100], 18: [106, 34] },
   };
   const EASE = { io: t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, back: t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2) };
   const sleep = ms => new Promise(r => setTimeout(r, ms));

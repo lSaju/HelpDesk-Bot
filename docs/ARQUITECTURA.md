@@ -95,7 +95,7 @@ los **nombres** de todos los agentes y oficinas (sin cifras), para que Brisi rec
 
 ## 7. Mascota
 
-Un solo trazo SVG: 1 punto + 6 curvas Bézier cúbicas (38 números). Las cinco primeras curvas dibujan la hoja y la última, el tallo, hace de brazo.
+Un solo trazo SVG: 1 punto + 6 curvas Bézier cúbicas (38 números). Es una B caligráfica: asta, arco superior, seno de arriba, cintura y seno de abajo; la última curva, la floritura que cruza por debajo, hace de brazo.
 `Mascot()` interpola un estado numérico (puntos, inclinación, escala, párpados, cejas, pupilas, bombilla) en cada fotograma con `requestAnimationFrame`,
 solo mientras se ve. Las posturas (`MP`) mueven los tres últimos puntos. La mirada sigue al cursor y respeta `prefers-reduced-motion`.
 

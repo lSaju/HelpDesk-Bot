@@ -43,7 +43,7 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
   // Barra de la demo: cambiar de usuario para ver los permisos
   document.addEventListener('DOMContentLoaded', () => {
     const bar = document.createElement('div');
-    bar.setAttribute('style', 'position:sticky;top:0;z-index:950;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:#24323a;color:#fff;font:13px/18px system-ui,sans-serif');
+    bar.setAttribute('style', 'position:relative;z-index:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:#24323a;color:#fff;font:13px/18px system-ui,sans-serif');
     bar.innerHTML = '<b>Demo</b><span>Empresa y datos ficticios · sin servidor · ver como:</span>';
     const sel = document.createElement('select');
     USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + ({ ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
@@ -60,7 +60,7 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
 let html = read('src/Index.html');
 html = html.replace('<?!= publicConfig ?>', JSON.stringify(ctx.PUB).replace(/</g, '\\u003c'));
 html = html.replace(/<\?!= include_\('(\w+)'\); \?>/g, (m, f) => read('src/' + f + '.html'));
-html = html.replace('<base target="_top">', '<base target="_top">\n<title>' + ctx.PUB.appName + ' · ' + ctx.PUB.companyName + ' · demo de Brisi</title>');
+html = html.replace('<base target="_top">', '<base target="_top">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + ctx.PUB.appName + ' · ' + ctx.PUB.companyName + ' · demo de Brisi</title>');
 html = html.replace('<script>window.PUBLIC_CONFIG', mock + '\n<script>window.PUBLIC_CONFIG');
 if (/<\?/.test(html)) throw new Error('Quedan scriptlets de Apps Script sin resolver');
 mkdirSync(join(root, 'demo'), { recursive: true });

@@ -13,7 +13,9 @@ Funciona **en el navegador del usuario y en el propio Apps Script**: sin modelos
 
 **Demo:** abre [`demo/index.html`](demo/index.html) en el navegador (no necesita servidor). Arriba puedes cambiar de usuario para ver cómo cambian los permisos.
 
-![Panel Comercial de ejemplo con Brisi respondiendo un ranking](assets/demo.png)
+![Panel Comercial de ejemplo con Brisi comparando a dos agentes en una pregunta escrita con faltas](assets/capturas/05-comparativa-con-faltas.png)
+
+Más capturas en [Cómo se ve](#cómo-se-ve).
 
 ---
 
@@ -134,8 +136,29 @@ Más detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 - **Permisos**: dirección, responsable de oficina y agente. El servidor recorta cada petición; Brisi replica las reglas para avisar con un texto claro («No tienes permiso para ver las cifras de Lucía Navarro»).
 - **«¿Es lo que buscabas?»**: tras cada respuesta. Si no, propone fichas parecidas, reformular o escalar.
 - **Escalado al equipo de datos**: tarjeta de revisión en el chat con comentario opcional; correo HTML desde el servidor con copia al usuario; borrador de Gmail como alternativa.
-- **Mascota animada** en SVG (un solo trazo de curvas Bézier interpoladas en cada fotograma): se dibuja, saluda por el nombre, mira el cursor, parpadea, piensa. Respeta «reducir movimiento».
+- **Mascota animada**: una B caligráfica en SVG, de un solo trazo de curvas Bézier interpoladas en cada fotograma. Se dibuja, saluda con la floritura de la B, mira el cursor, parpadea y piensa. Respeta «reducir movimiento».
 - **Errores visibles**: «Consultando…», aviso si tarda y error legible si falla, con la opción de enviarlo al equipo de datos.
+
+## Cómo se ve
+
+Capturas de la demo (`demo/index.html`) con los datos ficticios. Se regeneran con `npm run capturas`.
+
+| | |
+|---|---|
+| ![Panel con la mascota: saluda por el nombre](assets/capturas/01-panel.png) | ![Bienvenida con ejemplos según el nivel del usuario](assets/capturas/02-bienvenida.png) |
+| Panel con la mascota: saluda por el nombre | Bienvenida con ejemplos según el nivel del usuario |
+| ![Una cifra, con la comparación con el año anterior](assets/capturas/03-cifra.png) | ![Ranking: «quien ha captado mas en octubre»](assets/capturas/04-ranking.png) |
+| Una cifra, con la comparación con el año anterior | Ranking: «quien ha captado mas en octubre» |
+| ![Comparativa escrita con faltas («bisitas»)](assets/capturas/05-comparativa-con-faltas.png) | ![Palabras pegadas y faltas: «cuantasvisitas a echo lucia»](assets/capturas/06-texto-pegado.png) |
+| Comparativa escrita con faltas («bisitas») | Palabras pegadas y faltas: «cuantasvisitas a echo lucia» |
+| ![Seguimiento: «¿y de hugo?» reutiliza la pregunta anterior](assets/capturas/07-seguimiento.png) | ![Evolución mes a mes](assets/capturas/08-evolucion.png) |
+| Seguimiento: «¿y de hugo?» reutiliza la pregunta anterior | Evolución mes a mes |
+| ![Ayuda: qué es, cómo se calcula y dónde está](assets/capturas/09-conocimiento.png) | ![Sin respuesta: propone alternativas y escalar al equipo de datos](assets/capturas/10-soporte.png) |
+| Ayuda: qué es, cómo se calcula y dónde está | Sin respuesta: propone alternativas y escalar al equipo de datos |
+| ![Responsable de oficina: el ranking se limita a su oficina](assets/capturas/11-responsable-oficina.png) | ![Agente: no puede ver rankings ni cifras de otros](assets/capturas/12-agente-sin-permiso.png) |
+| Responsable de oficina: el ranking se limita a su oficina | Agente: no puede ver rankings ni cifras de otros |
+
+<p align="center"><img src="assets/capturas/13-movil.png" alt="Brisi en el móvil" width="300"><br>En el móvil, el chat ocupa la pantalla.</p>
 
 ## Desplegarlo en Apps Script, paso a paso
 
@@ -168,7 +191,7 @@ clasp open                                 # se abre el editor de Apps Script
 - En Google Workspace: «Ejecutar como: yo» y «Acceso: cualquier usuario del dominio» (valores de `appsscript.json`). Los usuarios no necesitan acceso a la hoja.
 - Con una cuenta personal, Google no da el email del visitante: para una demo pública usa `DATA_SOURCE: 'sample'`, acceso «Cualquiera» y `DEMO_USER_EMAIL`.
 
-**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias) y `node tools/build-demo.mjs` para regenerar la demo.
+**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias) y `node tools/build-demo.mjs` para regenerar la demo. `npm run capturas` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
 
 ## Integrarlo en otra herramienta de Apps Script
 
@@ -222,9 +245,9 @@ brisi-helpdesk-bot/
 ├── data/sample/             datos sintéticos en CSV
 ├── demo/index.html          demo autocontenida
 ├── tests/run.mjs            pruebas (node tests/run.mjs)
-├── tools/                   generador de datos, montaje de la demo, simulación de servicios de Google
+├── tools/                   generador de datos, montaje de la demo, capturas, simulación de servicios de Google
 ├── docs/                    arquitectura e integración
-└── assets/                  mascota en SVG y captura
+└── assets/                  mascota en SVG y capturas (assets/capturas/)
 ```
 
 ## Licencia
