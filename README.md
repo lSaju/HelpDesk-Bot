@@ -1,71 +1,73 @@
-# Brisi · asistente de ayuda para apps de Google Apps Script, sin IA y sin coste
+**English** · [Español](README.es.md)
 
-<img src="assets/brisi-saludo.svg" alt="Brisi, la mascota" height="140" align="right">
+# Brisi · a help-desk assistant for Google Apps Script tools, with no AI and no cost
 
-Brisi es un chatbot que vive abajo a la derecha de un dashboard o herramienta interna hecha con **Google Apps Script** y responde a las dudas de quien la usa:
-**qué significa** una cifra, **cómo se calcula**, **dónde está** y **cuánto es**. Entiende frases mal escritas, jerga y preguntas de seguimiento,
-respeta los permisos de cada usuario y, cuando no sabe algo, envía la pregunta al equipo de datos con todo el contexto.
+<img src="assets/brisi-saludo.svg" alt="Brisi, the mascot" height="140" align="right">
 
-Funciona **en el navegador del usuario y en el propio Apps Script**: sin modelos de IA, sin APIs externas, sin servidores ni bases de datos nuevas y sin coste.
+Brisi is a chatbot that lives in the bottom-right corner of a dashboard or internal tool built with **Google Apps Script** and answers its users' questions:
+**what a figure means**, **how it is calculated**, **where to find it** and **what its value is**. It understands misspelled sentences, slang and follow-up questions,
+in English and in Spanish, respects each user's permissions and, when it doesn't know something, forwards the question to the Analytics Team with all the context.
 
-> **Nota:** basado en un proyecto que desarrollé para una empresa del sector inmobiliario. Este repositorio es una reimplementación con datos ficticios:
-> «Brisa Homes», sus oficinas, agentes, cifras y procesos son inventados.
+It runs **in the user's browser and in Apps Script itself**: no AI models, no external APIs, no new servers or databases, and no cost.
 
-**Demo:** abre [`demo/index.html`](demo/index.html) en el navegador (no necesita servidor). Arriba puedes cambiar de usuario para ver cómo cambian los permisos.
+> **Note:** based on a project I built for a real-estate company. This repository is a reimplementation with fictitious data:
+> "Brisa Homes", its offices, agents, figures and processes are all made up.
 
-![Panel Comercial de ejemplo con Brisi comparando a dos agentes en una pregunta escrita con faltas](assets/capturas/05-comparativa-con-faltas.png)
+**Demo:** open [`demo/index.html`](demo/index.html) in your browser (no server needed). At the top you can switch users to see how permissions change, and switch the language between English and Spanish.
 
-Más capturas en [Cómo se ve](#cómo-se-ve).
+![Sample Sales Dashboard with Brisi comparing two agents in a question written with a typo](assets/screenshots/05-comparison-with-typos.png)
+
+More screenshots in [What it looks like](#what-it-looks-like).
 
 ---
 
-## El problema
+## The problem
 
-Las herramientas internas (dashboards, paneles comerciales, informes en Apps Script) generan siempre las mismas preguntas:
-*¿qué cuenta exactamente como captación?*, *¿por qué esta cifra no coincide con la de ayer?*, *¿dónde veo la conversión?*, *¿cuánto hemos facturado este trimestre?*.
-Las respuestas están repartidas entre el código, la documentación y la cabeza del equipo de datos, que acaba resolviéndolas una a una por chat o correo.
+Internal tools (dashboards, sales panels, Apps Script reports) always generate the same questions:
+*what exactly counts as a listing?*, *why doesn't this figure match yesterday's?*, *where do I see the conversion rate?*, *how much have we billed this quarter?*.
+The answers are scattered across the code, the documentation and the heads of the Analytics Team, who end up answering them one by one over chat or email.
 
-Usar un chatbot con IA generativa tiene tres pegas en este contexto:
+A generative-AI chatbot has three drawbacks in this context:
 
-- **Privacidad**: las preguntas (y a veces los datos) saldrían a un servicio externo.
-- **Coste y dependencias**: claves de API, facturación por uso, contratos con proveedores.
-- **Exactitud**: una cifra de negocio no puede ser «aproximada» ni inventada; tiene que ser la misma que enseña la pantalla.
+- **Privacy**: the questions (and sometimes the data) would leave for an external service.
+- **Cost and dependencies**: API keys, usage-based billing, vendor contracts.
+- **Accuracy**: a business figure can't be "approximate" or made up; it has to be exactly what the screen shows.
 
-## La solución
+## The solution
 
-Un asistente **determinista** que se integra en la app con cuatro `include` y responde con tres fuentes:
+A **deterministic** assistant that plugs into the app with four `include`s and answers from three sources:
 
-1. **Cifras**: llama a **las mismas funciones del servidor que usan las pantallas**, con el mismo payload. Hereda permisos y caché, y no lanza ninguna consulta nueva.
-2. **Base de ayuda**: fichas de «qué es / cómo se calcula / dónde está», con un buscador que puntúa frases, palabras poco frecuentes (idf) y la pantalla abierta.
-3. **Escalado humano**: si no está seguro, ofrece alternativas o envía la pregunta al equipo de datos con la respuesta, la pantalla, los filtros, el error técnico y el historial.
+1. **Figures**: it calls **the same server functions the screens use**, with the same payload. It inherits permissions and cache, and runs no new queries.
+2. **Help knowledge base**: "what it is / how it's calculated / where it is" articles, with a search engine that scores phrases, rare words (idf) and the screen currently open.
+3. **Human escalation**: when it isn't sure, it offers alternatives or sends the question to the Analytics Team along with the answer, the screen, the filters, the technical error and the conversation history.
 
-### Por qué sin coste y sin servicios externos
+### Why no cost and no external services
 
-| | Brisi | Chatbot con IA generativa |
+| | Brisi | Generative-AI chatbot |
 |---|---|---|
-| Dónde se procesa la pregunta | En el navegador del usuario | En el servidor del proveedor |
-| Datos que salen de Google Workspace | Ninguno | La pregunta y el contexto |
-| Coste | 0 € (cuotas gratuitas de Apps Script) | Por uso |
-| Cifras | Las mismas funciones que las pantallas | Riesgo de inventar |
-| Mantenimiento | Fichas y expresiones regulares legibles | Prompts y evaluación |
+| Where the question is processed | In the user's browser | On the provider's servers |
+| Data leaving Google Workspace | None | The question and its context |
+| Cost | €0 (free Apps Script quotas) | Pay per use |
+| Figures | The same functions as the screens | Risk of making things up |
+| Maintenance | Readable articles and regular expressions | Prompts and evaluation |
 
-La comprensión del lenguaje son reglas: diccionario del dominio, corrección fonética de faltas, abreviaturas de chat, palabras pegadas y sinónimos.
-Es menos flexible que un modelo de lenguaje, pero es **predecible, auditable y comprobable con pruebas automáticas**.
+Language understanding is rule-based: a domain dictionary, phonetic typo correction, chat abbreviations, glued words and synonyms, for both English and Spanish.
+It is less flexible than a language model, but it is **predictable, auditable and verifiable with automated tests**.
 
 ---
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-  U(["Usuario"]) -->|"pregunta"| CORE
+  U(["User"]) -->|"question"| CORE
 
-  subgraph NAV["Navegador · sin IA, sin servicios externos"]
-    CORE["BrisiCore<br/>chat, mascota, buscador, periodos"]
-    NLU["BrisiNlu.canon()<br/>faltas, jerga, sinónimos"]
-    AD["BrisiAdapter<br/>cifras, permisos, rankings"]
-    KB[("BrisiKb<br/>fichas de ayuda")]
-    APP["App anfitriona<br/>pantallas"]
+  subgraph NAV["Browser · no AI, no external services"]
+    CORE["BrisiCore<br/>chat, mascot, search, periods"]
+    NLU["BrisiNlu.canon()<br/>typos, slang, synonyms (EN/ES)"]
+    AD["BrisiAdapter<br/>figures, permissions, rankings"]
+    KB[("BrisiKb<br/>help articles")]
+    APP["Host app<br/>screens"]
     CORE --> NLU --> CORE
     CORE --> AD
     CORE --> KB
@@ -73,204 +75,190 @@ flowchart LR
 
   subgraph GAS["Google Apps Script"]
     API["Code.gs<br/>getSummary · getRanking · getTrend"]
-    ACC["Access.gs<br/>quién ve qué"]
-    MET["Metrics.gs<br/>definición única de cada cifra"]
-    DATA["Data.gs<br/>lectura + CacheService"]
-    MAIL["BrisiMail.gs<br/>correo al equipo de datos"]
+    ACC["Access.gs<br/>who sees what"]
+    MET["Metrics.gs<br/>single definition of each figure"]
+    DATA["Data.gs<br/>reading + CacheService"]
+    MAIL["BrisiMail.gs<br/>email to the Analytics Team"]
     API --> ACC
     API --> MET
     API --> DATA
   end
 
-  AD -->|"google.script.run<br/>misma función y payload que la pantalla"| API
+  AD -->|"google.script.run<br/>same function and payload as the screen"| API
   APP -->|"google.script.run"| API
-  CORE -->|"no lo sé"| MAIL
-  DATA --> SH[("Google Sheets<br/>o datos de ejemplo")]
+  CORE -->|"I don't know"| MAIL
+  DATA --> SH[("Google Sheets<br/>or sample data")]
   MAIL --> GM["MailApp"]
 ```
 
-### Recorrido de una pregunta
+### How a question flows
 
 ```mermaid
 sequenceDiagram
-  participant U as Usuario
-  participant B as Brisi (navegador)
+  participant U as User
+  participant B as Brisi (browser)
   participant S as Apps Script
-  U->>B: «cuantasvisitas a echo lucia en marzo?»
-  B->>B: canon() → «cuantas visitas ha hecho lucia en marzo»
-  B->>B: intentOf(): cifra · adaptador: visitas + agente Lucía · periodo: marzo
-  B->>B: guard(): ¿puede este usuario ver a Lucía?
+  U->>B: «howmany visits did lucia do in march?»
+  B->>B: canon() → «how many visits did lucia do in march»
+  B->>B: intentOf(): figure · adapter: visits + agent Lucía · period: March
+  B->>B: guard(): can this user see Lucía?
   B->>S: getSummary({ year, months: [3], agent: "A01" })
-  S->>S: requireUser_() + effectiveScope_() (el servidor vuelve a comprobar)
+  S->>S: requireUser_() + effectiveScope_() (the server checks again)
   S-->>B: { totals, totals_ly }
-  B-->>U: 87 visitas · +12 % vs año anterior · [Ir a Resumen]
-  B-->>U: ¿Es lo que buscabas? Sí / No es esto
+  B-->>U: 87 visits · +12 % vs last year · [Go to Summary]
+  B-->>U: Is this what you were looking for? Yes / Not this
 ```
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| `src/BrisiCore.html` | Núcleo portable (se copia sin cambios): mascota animada, chat, detector de intención, buscador de la base de ayuda, periodos («la semana pasada», «de enero a junio»…), motor de cifras con seguimiento («¿y en octubre?»), «¿Es lo que buscabas?», escalado por correo, memoria de 10 min de las llamadas al servidor |
-| `src/BrisiNlu.html` | Comprensión de frases mal escritas: letras repetidas, abreviaturas (`q`, `xq`, `nº`), coloquial (`facturao`), clave fonética (b/v, c/s/z, h muda, ll/y…) + distancia de Levenshtein, palabras pegadas y sinónimos. Ampliable con `extend()` |
-| `src/BrisiAdapter.html` | Lo propio de cada app: métricas, pantallas, vocabulario, permisos (`guard`) y respuestas avanzadas (`plan()` + `figure()`) |
-| `src/BrisiKb.html` | Base de ayuda: una ficha por pantalla, cifra, filtro y regla |
-| `src/Code.gs` | `doGet`, `include_` (privada) y la API pública que usan pantallas y asistente |
-| `src/Metrics.gs` | Definición única de cada cifra. Funciones puras: las usan Apps Script, la demo y las pruebas |
-| `src/Access.gs` | Niveles de acceso y recorte de cada petición a lo que el usuario puede ver |
-| `src/Data.gs` | Lectura de Google Sheets (o datos sintéticos) con caché troceada en `CacheService` |
-| `src/BrisiMail.gs` | Correo HTML al equipo de datos: destinatario fijo, contenido escapado y recortado, límite por hora |
-| `src/Index.html`, `src/App.html` | App anfitriona de ejemplo («Panel Comercial»: Resumen, Ranking, Evolución) |
-| `config.example.js` | Toda la configuración (infraestructura, accesos, soporte, colores), documentada y con valores de ejemplo |
-| `data/sample/*.csv` | Datos sintéticos (3 oficinas, 12 agentes, 2 años de actividad diaria), generados con `tools/generate-sample-data.mjs` |
-| `tests/run.mjs` | 71 pruebas: cifras contra un recálculo independiente desde los CSV, permisos, correo, y cómo entiende Brisi cada pregunta |
-| `demo/index.html` | Todo lo anterior en un único HTML, con el código real del servidor ejecutándose en el navegador |
+| `src/BrisiCore.html` | Portable core (copied unchanged): animated mascot, chat, intent detector, knowledge-base search, periods ("last week", "from January to June"…), figures engine with follow-ups ("and in October?"), "Is this what you were looking for?", email escalation, 10-minute memory of server calls, EN/ES UI texts |
+| `src/BrisiNlu.html` | Understanding of misspelled sentences in English and Spanish: repeated letters, abbreviations (`pls`, `thx`, `howmany`, `q`, `xq`, `nº`), colloquialisms, phonetic key + Levenshtein distance, glued words and synonyms. Extensible with `extend()` |
+| `src/BrisiAdapter.html` | What is specific to each app: metrics, screens, vocabulary, permissions (`guard`) and advanced answers (`plan()` + `figure()`) |
+| `src/BrisiKb.html` | Help knowledge base: one article per screen, figure, filter and rule |
+| `src/Code.gs` | `doGet`, `include_` (private) and the public API used by screens and assistant |
+| `src/Metrics.gs` | Single definition of each figure. Pure functions, used by Apps Script, the demo and the tests |
+| `src/Access.gs` | Access levels, and trimming each request down to what the user is allowed to see |
+| `src/Data.gs` | Reads Google Sheets (or synthetic data) with a chunked cache in `CacheService` |
+| `src/BrisiMail.gs` | HTML email to the Analytics Team: fixed recipient, escaped and trimmed content, hourly limit |
+| `src/Index.html`, `src/App.html` | Sample host app ("Sales Dashboard": Summary, Ranking, Trend) with an EN/ES language switch |
+| `config.example.js` | All configuration (infrastructure, access, support, colours, default language), documented and with sample values |
+| `data/sample/*.csv` | Synthetic data (3 offices, 12 agents, 2 years of daily activity), generated with `tools/generate-sample-data.mjs` |
+| `tests/run.mjs` | 124 tests: figures against an independent recalculation from the CSVs, permissions, email, and how Brisi understands each question |
+| `demo/index.html` | All of the above in a single HTML file, with the real server code running in the browser |
 
-Más detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Funcionalidades
+## Features
 
-- **Cifras por periodo**: hoy, ayer, esta semana, la semana pasada, últimos N días, este mes, mes pasado, meses por nombre, rangos («de marzo a junio»), años. Siempre con la comparación con el mismo periodo del año anterior.
-- **Respuestas avanzadas**: rankings («top 3 en captaciones», «qué oficina ha facturado más»), comparativas («Lucía vs Hugo en visitas»), evolución mes a mes, mejor y peor mes, cifras de un agente u oficina.
-- **Seguimiento**: «captaciones de Noa en marzo» → «¿y en octubre?» → «¿y Hugo?».
-- **Ayuda**: qué es, cómo se calcula y dónde está cada cifra, con el orden de las secciones adaptado a la pregunta y un botón «Ir a la pantalla».
-- **Entiende cómo escribe la gente**: faltas («balorasiones»), palabras pegadas («cuantasvisitas»), chat («q tal vamos xfa»), coloquial («facturao»), sinónimos («pisos captados» → captaciones).
-- **Permisos**: dirección, responsable de oficina y agente. El servidor recorta cada petición; Brisi replica las reglas para avisar con un texto claro («No tienes permiso para ver las cifras de Lucía Navarro»).
-- **«¿Es lo que buscabas?»**: tras cada respuesta. Si no, propone fichas parecidas, reformular o escalar.
-- **Escalado al equipo de datos**: tarjeta de revisión en el chat con comentario opcional; correo HTML desde el servidor con copia al usuario; borrador de Gmail como alternativa.
-- **Mascota animada**: una B caligráfica en SVG, de un solo trazo de curvas Bézier interpoladas en cada fotograma. Se dibuja, saluda con la floritura de la B, mira el cursor, parpadea y piensa. Respeta «reducir movimiento».
-- **Errores visibles**: «Consultando…», aviso si tarda y error legible si falla, con la opción de enviarlo al equipo de datos.
+- **Figures by period**: today, yesterday, this week, last week, last N days, this month, last month, months by name, ranges ("from March to June"), years. Always compared with the same period of the previous year.
+- **Advanced answers**: rankings ("top 3 in listings", "which office billed the most"), comparisons ("Lucía vs Hugo in visits"), month-by-month trend, best and worst month, figures for an agent or office.
+- **Follow-ups**: "Noa's listings in March" → "and in October?" → "and Hugo?".
+- **Help**: what each figure is, how it's calculated and where it is, with the order of the sections adapted to the question and a "Go to screen" button.
+- **Bilingual**: English UI by default and Spanish available with the EN/ES switch in the app header (remembered in the browser; default set with `DEFAULT_LANG` in the configuration). Brisi understands questions in both languages and answers in the language of the UI.
+- **Understands how people actually write**: typos ("vistis"), glued words ("howmany"), chat abbreviations ("pls", "xfa"), slang and synonyms for each metric, in English and in Spanish.
+- **Permissions**: management, office manager and agent. The server trims every request; Brisi mirrors the rules to warn with a clear message ("You don't have permission to see Lucía Navarro's figures").
+- **"Is this what you were looking for?"**: after every answer. If not, it suggests similar articles, rephrasing or escalating.
+- **Escalation to the Analytics Team**: a review card in the chat with an optional comment; HTML email from the server with a copy to the user; a Gmail draft as a fallback.
+- **Animated mascot**: a calligraphic "B" in SVG, drawn with a single stroke of Bézier curves interpolated on every frame. It draws itself, waves with the B's final flourish (which acts as its arm), follows the cursor, blinks and thinks. Respects "reduce motion".
+- **Visible errors**: "Checking…", a notice if it takes long and a readable error if it fails, with the option to send it to the Analytics Team.
 
-## Cómo se ve
+## What it looks like
 
-Capturas de la demo (`demo/index.html`) con los datos ficticios. Se regeneran con `npm run capturas`.
+Screenshots of the demo (`demo/index.html`) with the fictitious data. Regenerate them with `npm run screenshots`.
 
 | | |
 |---|---|
-| ![Panel con la mascota: saluda por el nombre](assets/capturas/01-panel.png) | ![Bienvenida con ejemplos según el nivel del usuario](assets/capturas/02-bienvenida.png) |
-| Panel con la mascota: saluda por el nombre | Bienvenida con ejemplos según el nivel del usuario |
-| ![Una cifra, con la comparación con el año anterior](assets/capturas/03-cifra.png) | ![Ranking: «quien ha captado mas en octubre»](assets/capturas/04-ranking.png) |
-| Una cifra, con la comparación con el año anterior | Ranking: «quien ha captado mas en octubre» |
-| ![Comparativa escrita con faltas («bisitas»)](assets/capturas/05-comparativa-con-faltas.png) | ![Palabras pegadas y faltas: «cuantasvisitas a echo lucia»](assets/capturas/06-texto-pegado.png) |
-| Comparativa escrita con faltas («bisitas») | Palabras pegadas y faltas: «cuantasvisitas a echo lucia» |
-| ![Seguimiento: «¿y de hugo?» reutiliza la pregunta anterior](assets/capturas/07-seguimiento.png) | ![Evolución mes a mes](assets/capturas/08-evolucion.png) |
-| Seguimiento: «¿y de hugo?» reutiliza la pregunta anterior | Evolución mes a mes |
-| ![Ayuda: qué es, cómo se calcula y dónde está](assets/capturas/09-conocimiento.png) | ![Sin respuesta: propone alternativas y escalar al equipo de datos](assets/capturas/10-soporte.png) |
-| Ayuda: qué es, cómo se calcula y dónde está | Sin respuesta: propone alternativas y escalar al equipo de datos |
-| ![Responsable de oficina: el ranking se limita a su oficina](assets/capturas/11-responsable-oficina.png) | ![Agente: no puede ver rankings ni cifras de otros](assets/capturas/12-agente-sin-permiso.png) |
-| Responsable de oficina: el ranking se limita a su oficina | Agente: no puede ver rankings ni cifras de otros |
+| ![Dashboard with the mascot greeting the user by name](assets/screenshots/01-dashboard.png) | ![Welcome message with examples tailored to the user's level](assets/screenshots/02-welcome.png) |
+| Dashboard with the mascot: it greets the user by name | Welcome message with examples tailored to the user's level |
+| ![A figure, compared with the previous year](assets/screenshots/03-figure.png) | ![Ranking: "who got the most listings in october"](assets/screenshots/04-ranking.png) |
+| A figure, compared with the previous year: "how much have we billed this year" | Ranking: "who got the most listings in october" |
+| ![Comparison written with a typo ("vistis")](assets/screenshots/05-comparison-with-typos.png) | ![Glued words: "howmany visits did lucia do in march?"](assets/screenshots/06-glued-words.png) |
+| Comparison written with a typo: "lucia vs hugo in vistis this year" | Glued words: "howmany visits did lucia do in march?" |
+| ![Follow-up: "and hugo?" reuses the previous question](assets/screenshots/07-follow-up.png) | ![Month-by-month trend](assets/screenshots/08-trend.png) |
+| Follow-up: "visits by lucia this year", then "and hugo?" reuses the previous question | Month-by-month trend: "closings trend" |
+| ![Help: what it is, how it's calculated and where it is](assets/screenshots/09-knowledge.png) | ![No answer: suggests alternatives and escalating to the Analytics Team](assets/screenshots/10-escalation.png) |
+| Help: "what is the listing rate" (what it is, how it's calculated and where it is) | No answer for "I need to change the office logo on the website": suggests alternatives and escalating to the Analytics Team |
+| ![Office manager: the ranking is limited to their office](assets/screenshots/11-office-manager.png) | ![Agent: cannot see rankings or other people's figures](assets/screenshots/12-agent-denied.png) |
+| Office manager: the ranking is limited to their office | Agent: cannot see rankings or other people's figures |
+| ![Brisi on a phone](assets/screenshots/13-mobile.png) | ![The same app switched to Spanish](assets/screenshots/14-spanish.png) |
+| On a phone, the chat takes over the screen | The same app switched to Spanish with the EN/ES switch |
 
-<p align="center"><img src="assets/capturas/13-movil.png" alt="Brisi en el móvil" width="300"><br>En el móvil, el chat ocupa la pantalla.</p>
+## Deploying to Apps Script, step by step
 
-## Desplegarlo en Apps Script, paso a paso
+> These steps document how the project works. Deploying it outside an evaluation needs the author’s written permission (see [License](#license)).
 
-**Opción A · con [clasp](https://github.com/google/clasp) (recomendada)**
+**Option A · with [clasp](https://github.com/google/clasp) (recommended)**
 
 ```bash
 npm install -g @google/clasp
 clasp login
-git clone <este repositorio> && cd brisi-helpdesk-bot
-cp config.example.js src/config.js         # y edítalo (ver abajo)
-clasp create --type webapp --title "Panel Comercial" --rootDir src
+git clone <this repository> && cd brisi-helpdesk-bot
+cp config.example.js src/config.js         # then edit it (see below)
+clasp create --type webapp --title "Sales Dashboard" --rootDir src
 clasp push
-clasp open                                 # se abre el editor de Apps Script
+clasp open                                 # opens the Apps Script editor
 ```
 
-`clasp create` genera el archivo de proyecto de clasp con el ID del script. No se sube a git: está en `.gitignore` (la plantilla es `.clasp.json.example`).
+`clasp create` generates the clasp project file with the script ID. It isn't committed to git: it's in `.gitignore` (the template is `.clasp.json.example`).
 
-**Opción B · a mano**: crea un proyecto en [script.google.com](https://script.google.com) y copia cada archivo de `src/` con el mismo nombre
-(`.gs` como Script y `.html` como HTML). Crea un archivo de script `config` con el contenido de `config.example.js` y activa «Mostrar el archivo de manifiesto» para pegar `appsscript.json`.
+**Option B · by hand**: create a project at [script.google.com](https://script.google.com) and copy each file in `src/` with the same name
+(`.gs` as Script and `.html` as HTML). Create a script file `config` with the contents of `config.example.js`, and enable "Show appsscript.json manifest file" to paste `appsscript.json`.
 
-**Configurar** (`src/config.js`):
+**Configure** (`src/config.js`):
 
-1. `DATA_SOURCE: 'sample'` para empezar con los datos sintéticos. Para usar tus datos: importa `data/sample/*.csv` en una hoja de Google como pestañas *Oficinas*, *Agentes* y *Actividad*, pon `DATA_SOURCE: 'sheet'` y el `SPREADSHEET_ID`.
-2. `ALLOWED_DOMAINS` y `ACCESS`: quién entra y con qué nivel (`ALL`, `OFFICE`, `AGENT`).
-3. `SUPPORT_EMAIL`: a quién llegan las preguntas sin resolver.
-4. Los valores sensibles (`SPREADSHEET_ID`, `SUPPORT_EMAIL`, `DATA_SOURCE`) también se pueden poner en *Configuración del proyecto › Propiedades del script*, que tienen prioridad: así no viven en ningún archivo.
+1. `DATA_SOURCE: 'sample'` to start with the synthetic data. To use your own data: import `data/sample/*.csv` into a Google Sheet as the tabs *Offices*, *Agents* and *Activity* (names configurable in `SHEETS`), then set `DATA_SOURCE: 'sheet'` and the `SPREADSHEET_ID`.
+2. `ALLOWED_DOMAINS` and `ACCESS`: who gets in and with which level (`ALL`, `OFFICE`, `AGENT`).
+3. `SUPPORT_EMAIL`: who receives unresolved questions.
+4. `DEFAULT_LANG`: the UI language on first visit (`'en'` or `'es'`); each user can switch it from the header.
+5. Sensitive values (`SPREADSHEET_ID`, `SUPPORT_EMAIL`, `DATA_SOURCE`) can also be set in *Project Settings › Script Properties*, which take precedence: that way they don't live in any file.
 
-**Desplegar**: *Implementar › Nueva implementación › Aplicación web*. La primera vez, autoriza los permisos (leer la hoja, saber tu email y enviar correo).
+**Deploy**: *Deploy › New deployment › Web app*. The first time, authorise the permissions (read the sheet, know your email and send email).
 
-- En Google Workspace: «Ejecutar como: yo» y «Acceso: cualquier usuario del dominio» (valores de `appsscript.json`). Los usuarios no necesitan acceso a la hoja.
-- Con una cuenta personal, Google no da el email del visitante: para una demo pública usa `DATA_SOURCE: 'sample'`, acceso «Cualquiera» y `DEMO_USER_EMAIL`.
+- On Google Workspace: "Execute as: Me" and "Who has access: anyone in the domain" (the values in `appsscript.json`). Users don't need access to the sheet.
+- With a personal account, Google doesn't provide the visitor's email: for a public demo use `DATA_SOURCE: 'sample'`, access "Anyone" and `DEMO_USER_EMAIL`.
 
-**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias) y `node tools/build-demo.mjs` para regenerar la demo. `npm run capturas` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
+**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
 
-## Integrarlo en otra herramienta de Apps Script
+## Integrating it into another Apps Script tool
 
-Brisi no depende del Panel Comercial: el núcleo se copia sin cambios y lo propio de cada app va en dos archivos. Resumen:
+> Using Brisi in another tool needs the author’s written permission (see [License](#license)).
+
+Brisi doesn't depend on the Sales Dashboard: the core is copied unchanged and whatever is specific to each app goes into two files. In short:
 
 ```html
-<!-- En el HTML principal de tu app, antes de </body> -->
+<!-- In your app's main HTML, before </body> -->
 <?!= include_('BrisiNlu'); ?>
-<?!= include_('BrisiKb'); ?>        <!-- tus fichas de ayuda -->
+<?!= include_('BrisiKb'); ?>        <!-- your help articles -->
 <?!= include_('BrisiCore'); ?>
-<?!= include_('BrisiAdapter'); ?>   <!-- tus cifras y permisos -->
+<?!= include_('BrisiAdapter'); ?>   <!-- your figures and permissions -->
 ```
 
 ```js
-// BrisiAdapter: una métrica por cifra que tu app YA enseña, con la misma función del servidor que su pantalla
+// BrisiAdapter: one metric per figure your app ALREADY shows, using the same server function as its screen
 Brisi.init({
-  appName: 'Mi herramienta', mail: 'soporte@miempresa.example', sendReport: 'sendBrisiReport',
-  tabs: [{ id: 'ventas', title: { es: 'Ventas' } }], go: tab => MiApp.mostrar(tab),
+  appName: 'My tool', mail: 'support@mycompany.example', sendReport: 'sendBrisiReport',
+  tabs: [{ id: 'sales', title: { en: 'Sales', es: 'Ventas' } }], go: tab => MyApp.show(tab),
   metrics: [{
-    k: 'pedidos', tab: 'ventas', unit: 'int', label: { es: 'Pedidos' },
-    rx: /\b(pedidos?|encargos?)\b/,
-    fetch: (s, api) => api.run('getVentas', { year: s.year, months: s.months }).then(R => ({ value: R.pedidos, compare: R.pedidos_ly })),
+    k: 'orders', tab: 'sales', unit: 'int', label: { en: 'Orders', es: 'Pedidos' },
+    rx: /\b(orders?|pedidos?)\b/,
+    fetch: (s, api) => api.run('getSales', { year: s.year, months: s.months }).then(R => ({ value: R.orders, compare: R.orders_ly })),
   }],
-  guard: (scope, metric, n) => null,   // texto de aviso si este usuario no puede ver eso
+  guard: (scope, metric, n) => null,   // warning text if this user can't see that
 });
 ```
 
-Guía completa (adaptador, base de ayuda, permisos, correo y pruebas): [docs/INTEGRACION.md](docs/INTEGRACION.md).
+Full guide (adapter, knowledge base, permissions, email and tests): [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
-## Decisiones técnicas
+## Technical decisions
 
-- **Reglas en vez de IA generativa.** La privacidad, el coste cero y las respuestas exactas pesan más que la flexibilidad. Las preguntas reales de un dashboard caben en un vocabulario acotado; lo que no cabe se escala a una persona y sirve para ampliar el vocabulario o las fichas.
-- **Una cifra = una función del servidor ya existente.** Brisi no tiene consultas propias: llama a lo mismo que la pantalla. Así nunca discrepa de lo que ve el usuario, hereda los permisos y no añade coste.
-- **Definiciones en un solo sitio.** `Metrics.gs` son funciones puras: las ejecutan Apps Script, la demo y las pruebas. La ficha «cómo se calcula» describe ese código.
-- **El servidor manda en los permisos.** `effectiveScope_()` recorta o rechaza cada petición; el `guard()` del navegador es solo una mejora de experiencia, nunca la barrera.
-- **Topes ante abuso.** Las lecturas de la hoja que no salen de la caché tienen un límite por usuario y hora (`LockService`): el uso normal no lo nota, y un bucle desde la consola no agota las cuotas.
-- **Caché en dos niveles.** `CacheService` troceado (límite de 100 KB por clave) en el servidor, y memoria de 10 min en el navegador compartida entre pantallas y asistente, reutilizando peticiones idénticas en curso. Al abrir el chat, Brisi precarga el resumen del año en segundo plano.
-- **Núcleo portable + adaptador.** El núcleo no sabe nada de la app; el adaptador declara métricas, vocabulario, permisos y respuestas avanzadas. Integrarlo en otra herramienta es escribir un adaptador y unas fichas.
-- **`plan()` puro y comprobable.** La decisión de qué responder está separada de la pantalla y del servidor, así que se prueba en Node sin navegador.
-- **Configuración fuera del código.** Todo lo que identifica una instalación (IDs, correos, dominios, accesos, colores) vive en `config.js` (ignorado por git) o en las Propiedades del script.
-- **Correo seguro por diseño.** Destinatario fijo en el servidor; todo lo que llega del navegador se recorta y se escapa; el remitente sale de la sesión de Google, no del navegador; límites por usuario (hora y día) y de toda la app (día) con `LockService`, para que ni llamadas en paralelo desde la consola agoten la cuota de correo.
-- **Superficie pública mínima.** En Apps Script, cualquier función global sin `_` final se puede llamar desde el navegador. Por eso las internas acaban en `_` (también `include_()`, que además solo sirve una lista blanca de archivos), las de mantenimiento (`clearDataCache`) exigen ser propietario o administrador, y los errores imprevistos llegan al navegador como un mensaje genérico (los detalles quedan en el registro de ejecuciones).
-- **Sin dependencias.** Ni frameworks ni paquetes: HTML, CSS y JavaScript que Apps Script sirve tal cual. Las herramientas (`tools/`, `tests/`) solo usan Node.
+- **Rules instead of generative AI.** Privacy, zero cost and exact answers outweigh flexibility. The real questions asked about a dashboard fit within a bounded vocabulary; whatever doesn't fit is escalated to a person and used to extend the vocabulary or the articles.
+- **One figure = one existing server function.** Brisi has no queries of its own: it calls the same thing as the screen. So it never disagrees with what the user sees, it inherits permissions and it adds no cost.
+- **Definitions in a single place.** `Metrics.gs` is pure functions, run by Apps Script, the demo and the tests. The "how it's calculated" article describes that code.
+- **The server is in charge of permissions.** `effectiveScope_()` trims or rejects every request; the browser's `guard()` is only a user-experience improvement, never the barrier.
+- **Abuse limits.** Sheet reads that miss the cache have a per-user hourly limit (`LockService`): normal use never notices it, and a loop from the console can't exhaust the quotas.
+- **Two-level cache.** Chunked `CacheService` (100 KB limit per key) on the server, and a 10-minute in-browser memory shared between screens and assistant, reusing identical in-flight requests. When the chat opens, Brisi preloads the year's summary in the background.
+- **Portable core + adapter.** The core knows nothing about the app; the adapter declares metrics, vocabulary, permissions and advanced answers. Integrating it into another tool means writing an adapter and some articles.
+- **Pure, testable `plan()`.** Deciding what to answer is separate from the UI and the server, so it is tested in Node without a browser.
+- **Bilingual by tables, not by translation.** Each language has its own normalisation tables and vocabulary; a question is matched against both, and the answer is rendered in the UI language.
+- **Configuration outside the code.** Everything that identifies an installation (IDs, emails, domains, access, colours, default language) lives in `config.js` (ignored by git) or in Script Properties.
+- **Email secure by design.** Fixed recipient on the server; everything coming from the browser is trimmed and escaped; the sender comes from the Google session, not from the browser; per-user (hourly and daily) and app-wide (daily) limits with `LockService`, so not even parallel calls from the console can exhaust the email quota.
+- **Minimal public surface.** In Apps Script, any global function without a trailing `_` can be called from the browser. So internal functions end in `_` (including `include_()`, which also only serves a whitelist of files), maintenance functions (`clearDataCache`) require being the owner or an admin, and unexpected errors reach the browser as a generic message (the details stay in the execution log).
+- **No dependencies.** No frameworks or packages: HTML, CSS and JavaScript that Apps Script serves as-is. The tooling (`tools/`, `tests/`) only uses Node.
 
-## Estructura
+## Structure
 
 ```
 brisi-helpdesk-bot/
-├── config.example.js        configuración documentada (cópiala a src/config.js)
-├── src/                     proyecto de Apps Script (rootDir de clasp)
-├── data/sample/             datos sintéticos en CSV
-├── demo/index.html          demo autocontenida
-├── tests/run.mjs            pruebas (node tests/run.mjs)
-├── tools/                   generador de datos, montaje de la demo, capturas, simulación de servicios de Google
-├── docs/                    arquitectura e integración
-└── assets/                  mascota en SVG y capturas (assets/capturas/)
+├── config.example.js        documented configuration (copy it to src/config.js)
+├── src/                     Apps Script project (clasp rootDir)
+├── data/sample/             synthetic data in CSV
+├── demo/index.html          self-contained demo
+├── tests/run.mjs            tests (node tests/run.mjs)
+├── tools/                   data generator, demo build, screenshots, Google services mock
+├── docs/                    architecture and integration (Spanish versions in docs/es/)
+└── assets/                  SVG mascot and screenshots (assets/screenshots/)
 ```
 
-## Licencia
+## License
 
-[MIT](LICENSE).
-
----
-
-## English summary
-
-**Brisi** is a help-desk chatbot for internal tools built on **Google Apps Script** (dashboards, sales panels, reports). It answers *what a figure means*,
-*how it is calculated*, *where to find it* and *what its value is*, understands typos, slang and follow-up questions, enforces per-user permissions,
-and escalates unanswered questions to the analytics team by email with the full context.
-
-- **No AI, no external services, no cost.** Language understanding is rule-based (domain dictionary, phonetic typo correction, Levenshtein distance,
-  chat abbreviations, glued words, synonyms) and runs in the user's browser. Nothing leaves Google Workspace.
-- **Same numbers as the screens.** Every figure calls the *same* server function and payload as the screen that shows it: same permissions, same cache, no new queries.
-- **Help knowledge base** with a ranked search (phrase matching, idf-weighted term coverage, current-screen boost) and "was this helpful?" feedback.
-- **Advanced answers**: rankings, comparisons, monthly trends, best month, per-agent and per-office figures, and context-aware follow-ups.
-- **Security**: server-side access control (`Access.gs`), escaped and size-limited email reports with a fixed recipient and per-user rate limit, configuration and secrets kept out of git.
-- **Portable**: a core you copy unchanged plus a per-app adapter and knowledge base. Zero dependencies.
-- **Tested**: 71 Node tests (figures checked against an independent CSV recomputation, permissions, email escaping, and how 50+ real-world phrasings are understood),
-  plus a self-contained demo that runs the real server code in the browser with mocked Google services.
-
-*Based on a project I built for a real-estate company; this is a re-implementation with fictitious data ("Brisa Homes" and everything in it is made up).*
-Try it: open `demo/index.html` in a browser. Deploy: copy `config.example.js` to `src/config.js`, then `clasp create --rootDir src && clasp push`.
+**All rights reserved.** This code is published so that its design and quality can be reviewed. You may read it and run the demo locally to evaluate it. Any other use — copying, modifying, deploying, redistributing or using it in a product or service, commercial or not — requires prior written permission from the author. See [LICENSE](LICENSE).

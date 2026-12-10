@@ -1,7 +1,7 @@
-// Genera las capturas de assets/capturas/ a partir de demo/index.html.
-// Abre Edge o Chrome sin interfaz y lo maneja por el protocolo de depuración (CDP), con esperas reales.
-// Sin dependencias: usa el WebSocket que trae Node 22 o posterior.
-// Uso: node tools/build-demo.mjs && node tools/screenshots.mjs [ruta-al-navegador]
+// Generates the screenshots in assets/screenshots/ from demo/index.html.
+// Opens headless Edge or Chrome and drives it over the DevTools protocol (CDP), with real waits.
+// No dependencies: uses the WebSocket built into Node 22 or later.
+// Usage: node tools/build-demo.mjs && node tools/screenshots.mjs [path-to-browser]
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -14,25 +14,26 @@ const BROWSER = process.argv[2] || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].find(existsSync);
-if (!BROWSER) throw new Error('No encuentro Edge ni Chrome: pasa la ruta como argumento.');
-if (typeof WebSocket !== 'function') throw new Error('Hace falta Node 22 o posterior (WebSocket nativo).');
+if (!BROWSER) throw new Error('Edge or Chrome not found: pass the browser path as an argument.');
+if (typeof WebSocket !== 'function') throw new Error('Node 22 or later is required (native WebSocket).');
 
-const DIR = 'direccion@brisahomes.example', OFI = 'resp.ribera@brisahomes.example', AGE = 'noa.ferrer@brisahomes.example';
-// archivo, usuario, pestaña, preguntas en orden, tamaño, abrir el chat sin preguntar
+const DIR = 'management@brisahomes.example', OFI = 'ribera.manager@brisahomes.example', AGE = 'noa.ferrer@brisahomes.example';
+// file, user, screen, questions in order, size, open the chat without asking, interface language
 const SHOTS = [
-  { f: '01-panel', u: DIR, tab: 'resumen', q: [] },
-  { f: '02-bienvenida', u: DIR, tab: 'resumen', q: [], open: true },
-  { f: '03-cifra', u: DIR, tab: 'resumen', q: ['cuanto hemos facturado este año'] },
-  { f: '04-ranking', u: DIR, tab: 'ranking', q: ['quien ha captado mas en octubre'] },
-  { f: '05-comparativa-con-faltas', u: DIR, tab: 'ranking', q: ['lucia vs hugo en bisitas este año'] },
-  { f: '06-texto-pegado', u: DIR, tab: 'resumen', q: ['cuantasvisitas a echo lucia en marzo?'] },
-  { f: '07-seguimiento', u: DIR, tab: 'resumen', q: ['visitas de lucia este año', '¿y de hugo?'] },
-  { f: '08-evolucion', u: DIR, tab: 'evolucion', q: ['evolucion de los cierres'] },
-  { f: '09-conocimiento', u: DIR, tab: 'resumen', q: ['que es la tasa de captacion'] },
-  { f: '10-soporte', u: DIR, tab: 'resumen', q: ['necesito cambiar el logo de la oficina en la web'] },
-  { f: '11-responsable-oficina', u: OFI, tab: 'ranking', q: ['quien ha hecho mas visitas este año'] },
-  { f: '12-agente-sin-permiso', u: AGE, tab: 'resumen', q: ['quien ha captado mas en octubre'] },
-  { f: '13-movil', u: DIR, tab: 'resumen', q: ['cuantas operaciones cerramos el mes pasado'], w: 390, h: 844, mobile: true },
+  { f: '01-dashboard', u: DIR, tab: 'summary', q: [] },
+  { f: '02-welcome', u: DIR, tab: 'summary', q: [], open: true },
+  { f: '03-figure', u: DIR, tab: 'summary', q: ['how much have we billed this year'] },
+  { f: '04-ranking', u: DIR, tab: 'ranking', q: ['who got the most listings in october'] },
+  { f: '05-comparison-with-typos', u: DIR, tab: 'ranking', q: ['lucia vs hugo in vistis this year'] },
+  { f: '06-glued-words', u: DIR, tab: 'summary', q: ['howmany visits did lucia do in march?'] },
+  { f: '07-follow-up', u: DIR, tab: 'summary', q: ['visits by lucia this year', 'and hugo?'] },
+  { f: '08-trend', u: DIR, tab: 'trend', q: ['closings trend'] },
+  { f: '09-knowledge', u: DIR, tab: 'summary', q: ['what is the listing rate'] },
+  { f: '10-escalation', u: DIR, tab: 'summary', q: ['I need to change the office logo on the website'] },
+  { f: '11-office-manager', u: OFI, tab: 'ranking', q: ['who has done the most visits this year'] },
+  { f: '12-agent-denied', u: AGE, tab: 'summary', q: ['who got the most listings in october'] },
+  { f: '13-mobile', u: DIR, tab: 'summary', q: ['how many deals did we close last month'], w: 390, h: 844, mobile: true },
+  { f: '14-spanish', u: DIR, tab: 'ranking', q: ['quien ha captado mas en octubre'], lang: 'es' },
 ];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -47,7 +48,7 @@ async function connect() {
       const pages = await (await fetch('http://127.0.0.1:' + PORT + '/json/list')).json();
       const page = pages.find(p => p.type === 'page');
       if (page) return page.webSocketDebuggerUrl;
-    } catch (e) { /* aún arrancando */ }
+    } catch (e) { /* still starting */ }
     await sleep(200);
   }
   throw new Error('El navegador no responde (puerto de depuración ' + PORT + ")");
@@ -74,25 +75,25 @@ try {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: !!s.mobile });
     await cdp.send('Page.navigate', { url: pathToFileURL(page).href });
     await sleep(800);
-    await run('localStorage.setItem("brisi_demo_user", ' + JSON.stringify(s.u) + ')');   // la barra de la demo lee el usuario al cargar
+    await run('localStorage.setItem("brisi_demo_user", ' + JSON.stringify(s.u) + '); localStorage.setItem("brisi_lang", ' + JSON.stringify(s.lang || "en") + ')');   // read on load
     await cdp.send('Page.reload');
-    await sleep(4500);                                                                   // carga y la mascota se dibuja y saluda
+    await sleep(4500);                                                                   // page loads, the mascot draws itself and waves
     await run('App.go(' + JSON.stringify(s.tab) + ')');
     await sleep(900);
     if (s.open) { await run('Brisi.open()'); await sleep(1200); }
     for (const q of s.q) { await run('Brisi.ask(' + JSON.stringify(q) + ')'); await sleep(2200); }
     if (s.q.length) {
-      // El chat se coloca en la última pregunta para que se vea su respuesta entera
+      // Scroll the chat to the last question so its whole answer is visible
       await run('(() => { const l = document.querySelector(".hb-log"), u = l.querySelectorAll(".hb-msg.hb-user"), q = u[u.length - 1]; l.scrollTop = q.offsetTop - l.offsetTop - 12; })()');
       await sleep(400);
     }
     const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(join(root, 'assets/capturas', s.f + '.png'), Buffer.from(shot.data, 'base64'));
-    console.log('OK assets/capturas/' + s.f + '.png');
+    writeFileSync(join(root, 'assets/screenshots', s.f + '.png'), Buffer.from(shot.data, 'base64'));
+    console.log('OK assets/screenshots/' + s.f + '.png');
   }
   cdp.close();
 } finally {
   proc.kill();
   await sleep(500);
-  try { rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* el navegador aún suelta el perfil */ }
+  try { rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* the browser is still releasing the profile */ }
 }

@@ -1,12 +1,12 @@
 /**
- * Cálculo de las cifras. Funciones PURAS (sin servicios de Google): las usa el servidor de Apps Script,
- * la demo del navegador y las pruebas de Node. Una sola definición de cada cifra, en un solo sitio.
+ * Figure calculations. PURE functions (no Google services): used by the Apps Script server,
+ * the browser demo and the Node tests. One definition of each figure, in one place only.
  *
- * Cifras base (columnas de Actividad): leads, visits, valuations, listings, offers, closings, fees
- * Cifras derivadas:
- *   conversion   = cierres / visitas
- *   listing_rate = captaciones / valoraciones
- *   avg_fee      = honorarios / cierres (ticket medio)
+ * Base figures (Activity columns): leads, visits, valuations, listings, offers, closings, fees
+ * Derived figures:
+ *   conversion   = closings / visits
+ *   listing_rate = listings / valuations
+ *   avg_fee      = fees / closings (average fee)
  */
 var BASE_METRICS = ['leads', 'visits', 'valuations', 'listings', 'offers', 'closings', 'fees'];
 var DERIVED_METRICS = {
@@ -25,8 +25,8 @@ function shiftYear_(iso, n) {
 }
 
 /**
- * Periodo pedido → rango de fechas. p = { year, months: [1..12] | null, from, to } (lo que manda el navegador).
- * Nunca pasa de hoy. Con meses sueltos («marzo y octubre») solo cuentan esos meses.
+ * Requested period → date range. p = { year, months: [1..12] | null, from, to } (what the browser sends).
+ * Never goes past today. With separate months ("marzo y octubre") only those months count.
  */
 function periodRange_(p, today) {
   p = p || {};
@@ -42,14 +42,14 @@ function periodRange_(p, today) {
   return r;
 }
 
-/** El mismo periodo del año anterior (para «vs año anterior»): mismas fechas, un año antes. */
+/** The same period of the previous year (for "vs previous year"): same dates, one year earlier. */
 function previousYearRange_(r) {
   return { from: shiftYear_(r.from, -1), to: shiftYear_(r.to, -1), months: r.months };
 }
 
 function emptyTotals_() { var t = {}; BASE_METRICS.forEach(function (k) { t[k] = 0; }); return t; }
 
-/** Filtro de filas por rango y ámbito ({ office, agent }). */
+/** Row filter by range and scope ({ office, agent }). */
 function rowFilter_(data, range, scope) {
   var agentOffice = {};
   data.agents.forEach(function (a) { agentOffice[a[0]] = a[2]; });
@@ -76,13 +76,13 @@ function aggregate_(data, range, scope) {
   return withDerived_(t);
 }
 
-/** Resumen: todas las cifras del periodo y del mismo periodo del año anterior. */
+/** Summary: every figure for the period and for the same period of the previous year. */
 function summary_(data, p, scope, today) {
   var r = periodRange_(p, today), ly = previousYearRange_(r);
   return { from: r.from, to: r.to, totals: aggregate_(data, r, scope), totals_ly: aggregate_(data, ly, scope) };
 }
 
-/** Ranking por agente u oficina de una cifra (base o derivada). p.by = 'agent' | 'office'. */
+/** Ranking of one figure (base or derived) by agent or office. p.by = 'agent' | 'office'. */
 function ranking_(data, p, scope, today) {
   var r = periodRange_(p, today), f = rowFilter_(data, r, scope), by = p.by === 'office' ? 'office' : 'agent';
   var metric = String(p.metric || 'fees');
@@ -96,7 +96,7 @@ function ranking_(data, p, scope, today) {
     var id = by === 'agent' ? row[1] : agentOffice[row[1]];
     addRow_(groups[id] || (groups[id] = emptyTotals_()), row);
   });
-  // Los agentes visibles sin actividad también salen (con 0): un ranking no debe esconder a nadie.
+  // Visible agents with no activity are listed too (with 0): a ranking must not hide anyone.
   if (by === 'agent') data.agents.forEach(function (a) {
     if ((!scope.office || a[2] === scope.office) && (!scope.agent || a[0] === scope.agent) && !groups[a[0]]) groups[a[0]] = emptyTotals_();
   });
@@ -108,7 +108,7 @@ function ranking_(data, p, scope, today) {
   return { from: r.from, to: r.to, metric: metric, by: by, rows: rows };
 }
 
-/** Evolución mes a mes de una cifra en un año (y la del año anterior), hasta el mes actual. */
+/** Month-by-month trend of one figure in a year (and the previous year's), up to the current month. */
 function trend_(data, p, scope, today) {
   var y = Number(p.year) || today.getFullYear(), metric = String(p.metric || 'fees');
   if (BASE_METRICS.indexOf(metric) < 0 && !DERIVED_METRICS[metric]) throw new Error('UNKNOWN_METRIC');
@@ -120,5 +120,5 @@ function trend_(data, p, scope, today) {
   return { year: y, metric: metric, months: months };
 }
 
-// Para Node (pruebas y demo). En Apps Script `module` no existe y esta línea no hace nada.
+// For Node (tests and demo). In Apps Script `module` does not exist and this line does nothing.
 if (typeof module !== 'undefined') module.exports = { BASE_METRICS: BASE_METRICS, DERIVED_METRICS: DERIVED_METRICS, periodRange_: periodRange_, previousYearRange_: previousYearRange_, aggregate_: aggregate_, summary_: summary_, ranking_: ranking_, trend_: trend_ };

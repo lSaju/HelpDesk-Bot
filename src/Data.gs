@@ -1,21 +1,21 @@
 /**
- * Acceso a los datos: hoja de cálculo de Google o datos sintéticos (SampleData.gs).
- * Devuelve siempre la misma forma:
- *   { offices: [[id, nombre]], agents: [[id, nombre, oficina]], activity: [[fecha ISO, agente, leads, visitas, valoraciones, captaciones, ofertas, cierres, honorarios]] }
+ * Data access: a Google spreadsheet or synthetic data (SampleData.gs).
+ * Always returns the same shape:
+ *   { offices: [[id, name]], agents: [[id, name, office]], activity: [[ISO date, agent, leads, visits, valuations, listings, offers, closings, fees]] }
  *
- * Coste cero: una sola lectura de la hoja y caché en CacheService (troceada, porque cada clave admite 100 KB).
- * Todas las pantallas y Brisi leen de aquí: una pregunta al asistente no genera lecturas nuevas.
+ * Zero cost: a single read of the sheet, cached in CacheService (in chunks, since each key holds up to 100 KB).
+ * Every screen and Brisi read from here: a question to the assistant triggers no new reads.
  */
 var DATA_CACHE_KEY_ = 'brisi_data_v1';
 var DATA_CHUNK_ = 90000;
 
 function loadData_(user) {
-  if (loadData_.memo) return loadData_.memo;                     // memoria dentro de la misma ejecución
+  if (loadData_.memo) return loadData_.memo;                     // memo within the same execution
   var cfg = getConfig_(), data;
   if (cfg.DATA_SOURCE === 'sheet') {
     data = cacheGetJson_(DATA_CACHE_KEY_);
     if (!data) {
-      // Solo cuenta lo que cuesta (leer la hoja, no la caché): frena el abuso sin molestar al uso normal
+      // Only what costs is counted (reading the sheet, not the cache): curbs abuse without bothering normal use
       if (user && !takeQuota_('read', cfg.SHEET_READS_PER_USER_PER_HOUR, 3600, user.email)) throw new Error('RATE_LIMIT');
       data = readSpreadsheet_(cfg);
       cachePutJson_(DATA_CACHE_KEY_, data, cfg.CACHE_SECONDS);
@@ -28,12 +28,12 @@ function loadData_(user) {
 }
 
 function readSpreadsheet_(cfg) {
-  if (!cfg.SPREADSHEET_ID || /REEMPLAZA/.test(cfg.SPREADSHEET_ID)) throw new Error('Falta SPREADSHEET_ID en la configuración.');
+  if (!cfg.SPREADSHEET_ID || /REPLACE_WITH/.test(cfg.SPREADSHEET_ID)) throw new Error('SPREADSHEET_ID is missing from the configuration.');
   var ss = SpreadsheetApp.openById(cfg.SPREADSHEET_ID);
   var rows = function (name) {
     var sh = ss.getSheetByName(name);
-    if (!sh) throw new Error('No existe la pestaña «' + name + '» en la hoja.');
-    return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0] !== ''; });   // sin cabecera ni filas vacías
+    if (!sh) throw new Error('The sheet has no tab called "' + name + '".');
+    return sh.getDataRange().getValues().slice(1).filter(function (r) { return r[0] !== ''; });   // no header, no empty rows
   };
   var iso = function (v) { return v instanceof Date ? Utilities.formatDate(v, cfg.TIMEZONE, 'yyyy-MM-dd') : String(v).slice(0, 10); };
   return {
@@ -43,7 +43,7 @@ function readSpreadsheet_(cfg) {
   };
 }
 
-/** Datos sintéticos; con SHIFT_SAMPLE_TO_CURRENT_YEAR, el último año de los datos pasa a ser el año actual. */
+/** Synthetic data; with SHIFT_SAMPLE_TO_CURRENT_YEAR, the last year in the data becomes the current year. */
 function sampleData_(cfg) {
   var d = SAMPLE_DATA, shift = 0;
   if (cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR) {
@@ -75,10 +75,10 @@ function cachePutJson_(key, obj, seconds) {
     for (var i = 0; i < n; i++) put[key + '_' + i] = s.slice(i * DATA_CHUNK_, (i + 1) * DATA_CHUNK_);
     put[key + '_n'] = String(n);
     c.putAll(put, Math.min(21600, seconds || 21600));
-  } catch (e) { /* si no cabe en caché, se lee la hoja la próxima vez */ }
+  } catch (e) { /* if it does not fit in the cache, the sheet is read next time */ }
 }
 
-/** Para un activador o un botón de administración: vacía la caché tras actualizar la hoja. Solo administradores. */
+/** For a trigger or an admin button: clears the cache after the sheet is updated. Admins only. */
 function clearDataCache() {
   assertAdmin_();
   var c = CacheService.getScriptCache(), n = Number(c.get(DATA_CACHE_KEY_ + '_n') || 0), keys = [DATA_CACHE_KEY_ + '_n'];

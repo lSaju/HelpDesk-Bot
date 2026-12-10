@@ -1,19 +1,21 @@
 <script>
 /*
- * BrisiNlu.html · Brisi entiende frases mal escritas (núcleo portable: se copia sin cambios en cada app)
+ * BrisiNlu.html · Brisi understands badly written questions, in English and Spanish (portable core: copied unchanged into each app)
  *
- * Antes de buscar la cifra o la ayuda, Brisi pasa la pregunta por canon():
- *   1. Letras repetidas («cuantoooos» → «cuantos») y abreviaturas de chat (q, xq, tb, d, x, nº, porfa...).
- *   2. Formas coloquiales: «pasao» → «pasado», «hemo» → «hemos», «toy» → «estoy».
- *   3. Faltas por cómo suena (b/v, c/s/z, h muda, ll/y, g/j, k/qu, letras dobles) y erratas de teclado,
- *      contra un vocabulario del dashboard. Una palabra que ya existe (o un nombre de consultor, equipo u oficina) no se toca.
- *   4. Palabras pegadas («cuantasvisitas» → «cuantas visitas»).
- *   5. Sinónimos y frases hechas → la palabra que Brisi conoce («pisos captados» → «captaciones», «dinero facturado» → «honorarios»,
- *      «cuántos pisos hemos vendido» → «cierres», «tasaciones» → «valoraciones»...).
- * No usa IA ni servicios externos: todo ocurre en el navegador.
+ * Before looking for the figure or the help card, Brisi runs the question through canon():
+ *   1. Repeated letters ("soooo" → "so", "cuantoooos" → "cuantos") and chat abbreviations
+ *      (English: u, ur, pls, thx, howmany, whats... · Spanish: q, xq, tb, d, x, nº, porfa...).
+ *   2. Colloquial forms: "pasao" → "pasado", "hemo" → "hemos", "what s" → "what is".
+ *   3. Typos by sound (b/v, c/s/z, silent h, ll/y, g/j, k/qu, double letters), swapped letters and keyboard slips,
+ *      against a dashboard vocabulary in both languages. A word that already exists (or the name of an agent or office) is left alone.
+ *   4. Glued words ("cuantasvisitas" → "cuantas visitas", "howmany" → "how many").
+ *   5. Synonyms and set phrases → the word Brisi knows ("properties sold" → "closings", "pisos captados" → "captaciones",
+ *      "year to date" → "this year", "tasaciones" → "valoraciones"...).
+ * Each language has its own tables; both are applied, so a question is understood whatever the interface language is.
+ * No AI and no external services: everything happens in the browser.
  */
 (function () {
-  // Palabras del dashboard a las que se corrigen las faltas (en minúsculas, sin acentos)
+  // Dashboard words that typos are corrected to (lowercase, no accents). Spanish first, then English.
   const DOMAIN = ('facturacion facturado facturados facturamos factura comision comisiones honorarios ingresos ventas venta vendido vendidos vendimos vender vendemos ' +
     'leads lead contactos contacto captaciones captacion captado captados captamos captar listings listing valoraciones valoracion valorado tasaciones tasacion ' +
     'visitas visita visitado visitados segundas segunda exclusivas exclusiva exclusivo cartera stock inmuebles inmueble propiedades propiedad pisos piso casas casa viviendas vivienda ' +
@@ -27,8 +29,13 @@
     'cuantos cuantas cuanto cuanta llevamos llevo lleva llevan tenemos tengo tiene tienen hemos hecho hicimos conseguido conseguimos generado recibido entrado llegado ' +
     'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre pasado anterior ultimo ultimos ultima ultimas actual este esta ' +
     'ticket conversion tasa ratio ' +
-    'tiempo tarda tardamos dias ticket volumen semanal diario diaria hoy ayer manana desde hasta entre durante').split(' ');
-  // Palabras corrientes que NO hay que «corregir» aunque se parezcan a una del dashboard
+    'tiempo tarda tardamos dias ticket volumen semanal diario diaria hoy ayer manana desde hasta entre durante').split(' ').concat((
+    'fees fee billed billing invoiced revenue income commission commissions earned earnings turnover sales sold deals deal closings closing closed ' +
+    'listings listing listed instructions instruction mandates valuations valuation valued appraisals appraisal visits visit visited viewings viewing showings ' +
+    'leads lead contacts contact enquiries inquiries offers offer agents agent offices office ranking leaderboard best worst most least top bottom lowest ' +
+    'trend evolution monthly average rate conversion january february march april june july august september october november december ' +
+    'today yesterday week weeks month months year years quarter last this past since between previous').split(' '));
+  // Everyday words that must NOT be "corrected" even if they look like a dashboard word (Spanish, then English)
   const COMMON = ('que quien quienes cual cuales como donde cuando porque por para con sin sobre entre hasta desde hacia segun durante mediante tras ante bajo ' +
     'el la los las un una unos unas lo al del de en y o u e ni pero mas menos muy mucho mucha muchos muchas poco poca pocos pocas tanto tanta tantos tantas todo toda todos todas ' +
     'mi mis tu tus su sus nuestro nuestra nuestros nuestras vuestro vuestra me te se nos os le les yo tu el ella nosotros vosotros ellos ellas usted ustedes ' +
@@ -46,22 +53,32 @@
     'pasar pasa paso pasada pasados pasadas tocar toca faltar falta faltan quedar queda quedan haber tener dar dado ganar perder seguir sigue cambiar cambio ordenar filtrar filtro filtros ' +
     'posicion puesto lugar nivel parte partes forma manera tipo tipos caso vez veces cada ambos varios varias alguno alguna algunos algunas ninguno ninguna nada algo alguien nadie ' +
     'igual distinto diferente diferencia meses semanas horas fecha fechas periodo periodos inicio principio final fin mitad siguiente proximo anteriores ultimas ' +
-    'mayor menor mismo totalmente aproximadamente exactamente cuantos cuanto este esto eso aquel aqui alli asi tal tales sido siendo estado estados general generales').split(' ');
+    'mayor menor mismo totalmente aproximadamente exactamente cuantos cuanto este esto eso aquel aqui alli asi tal tales sido siendo estado estados general generales ' +
+    'a an and or of to in on at for with from by about as into than then so not no yes all any some each every only just also again still now here there ' +
+    'what whats how hows many much who whom whose which where when why is are was were be been being am do does did done doing have has had having ' +
+    'we our ours us you your yours i me my mine he him his she her they them their it its this that these those can could would should will shall might must ' +
+    'got get gets getting make made making go going went gone come came see seen saw show shown tell told give given need needs want wants like please thanks thank ' +
+    'hello hi hey bye goodbye help explain mean means meaning define definition calculated calculate calculation computed compute work works find found ' +
+    'screen page tab figure figures number numbers total far up down more less over per same other another vs versus team data question answer ' +
+    'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours').split(' ');
   const KNOWN = new Set(DOMAIN.concat(COMMON));
 
-  // Abreviaturas y formas de chat (una palabra → otra)
-  const ABBR = { q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
-    d: 'de', dl: 'del', x: 'por', xa: 'para', pa: 'para', cn: 'con', sn: 'son', n: 'en', nº: 'numero', num: 'numero', nro: 'numero', no: 'no', cuant: 'cuanto', cuants: 'cuantos',
-    hemo: 'hemos', tamos: 'estamos', toy: 'estoy', ta: 'esta', tan: 'estan', toi: 'estoy', porfa: '', porfi: '', plis: '', pls: '', please: '', xfa: '', xfavor: '',
-    anio: 'ano', anyo: 'ano', anyos: 'anos', anios: 'anos', 'ano': 'ano', ytd: 'ytd', pf: '', bn: 'bien', mxo: 'mucho', mucho: 'mucho',
-    hono: 'honorarios', honos: 'honorarios', fees: 'honorarios', lids: 'leads', lid: 'lead', lides: 'leads', leeds: 'leads', leds: 'leads', liads: 'leads', lead: 'lead',
+  // Abbreviations and chat forms (one word → another). Spanish and English share the table: no clashes.
+  const ABBR = {
+    howmany: 'how many', howmuch: 'how much', whats: 'what is', hows: 'how is', wheres: 'where is', whos: 'who is', u: 'you', ur: 'your', r: 'are',
+    thx: 'thanks', ty: 'thanks', plz: '', pls: '', please: '', asap: '', btw: '', yr: 'year', mth: 'month', mo: 'month', wk: 'week', yday: 'yesterday', tmrw: 'tomorrow',
+    avg: 'average', approx: '', no: 'no', ytd: 'this year', mtd: 'this month', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
+    d: 'de', dl: 'del', x: 'por', xa: 'para', pa: 'para', cn: 'con', sn: 'son', n: 'en', nº: 'numero', num: 'numero', nro: 'numero', cuant: 'cuanto', cuants: 'cuantos',
+    hemo: 'hemos', tamos: 'estamos', toy: 'estoy', ta: 'esta', tan: 'estan', toi: 'estoy', porfa: '', porfi: '', plis: '', xfa: '', xfavor: '',
+    anio: 'ano', anyo: 'ano', anyos: 'anos', anios: 'anos', 'ano': 'ano', pf: '', bn: 'bien', mxo: 'mucho', mucho: 'mucho',
+    hono: 'honorarios', honos: 'honorarios', lids: 'leads', lid: 'lead', lides: 'leads', leeds: 'leads', leds: 'leads', liads: 'leads', lead: 'lead',
     captas: 'captaciones', capts: 'captaciones', valos: 'valoraciones', vals: 'valoraciones', visis: 'visitas', ofers: 'ofertas',
     consu: 'consultor', consus: 'consultores', asesors: 'asesores', comerciales: 'comerciales', curro: 'trabajo', kpi: 'kpi', kpis: 'kpi',
     obranueva: 'obra nueva', newbuild: 'obra nueva', ofi: 'oficina', ofis: 'oficinas' };
-  // Terminaciones coloquiales: «pasao» → «pasado», «captao» → «captado», «vendío» → «vendido»
+  // Spanish colloquial endings: "pasao" → "pasado", "captao" → "captado"
   const colloquial = w => (w.length >= 5 && /[^aeiou]ao$/.test(w) ? w.slice(0, -2) + 'ado' : w.length >= 5 && /[^aeiou]aos$/.test(w) ? w.slice(0, -3) + 'ados' : w);
 
-  /** Clave fonética: así suenan igual «balorasiones», «valoraciones», «valoraziones». */
+  /** Phonetic key: "balorasiones", "valoraciones" and "valoraziones" sound the same. */
   function pkey(w) {
     return w.replace(/ch/g, 'Ç').replace(/h/g, '')
       .replace(/qu(?=[ei])/g, 'k').replace(/gu(?=[ei])/g, 'g').replace(/c(?=[ei])/g, 's').replace(/z/g, 's').replace(/x/g, 'ks')
@@ -83,15 +100,15 @@
   }
   const KEYS = {}; DOMAIN.forEach(w => { const k = pkey(w); if (!KEYS[k]) KEYS[k] = w; });
   let KEYLIST = Object.keys(KEYS);
-  const swapFix = w => { for (let i = 0; i < w.length - 1; i++) { const s = w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2); if (KNOWN.has(s)) return s; } return null; };   // «cpatacion» → «captacion»
+  const swapFix = w => { for (let i = 0; i < w.length - 1; i++) { const s = w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2); if (KNOWN.has(s)) return s; } return null; };   // "vistis" → "visits", "cpatacion" → "captacion"
 
-  /** Corrige una palabra; extra(w) dice si es un nombre propio conocido (consultor, equipo, oficina). */
+  /** Corrects one word; extra(w) says whether it is a known proper name (agent, office). */
   function correct(w, extra) {
     if (!w || w.length < 4 || KNOWN.has(w) || /\d/.test(w) || (extra && extra(w))) return w;
     const sw = swapFix(w); if (sw) return sw;
     const k = pkey(w);
     if (KEYS[k]) return KEYS[k];
-    if (w.length < 5 || k.length < 6) return w;   // palabras cortas: solo si suenan exactamente igual (si no, «hacer» acabaría en «ayer»)
+    if (w.length < 5 || k.length < 6) return w;   // short words: only if they sound exactly the same (otherwise "hacer" would end up as "ayer")
     const max = w.length >= 9 ? 2 : 1;
     let best = null, bestD = max + 1, bestFirst = false;
     for (const kk of KEYLIST) {
@@ -104,59 +121,73 @@
     if (best && (bestFirst || bestD === 0)) return best;
     return w;
   }
-  /** «cuantasvisitas» → «cuantas visitas» (solo si las dos partes son palabras conocidas). */
+  /** "cuantasvisitas" → "cuantas visitas" (only if both parts are known words and one of them is a dashboard word). */
   function split(w) {
     if (w.length < 8 || KNOWN.has(w)) return w;
     for (let i = 3; i <= w.length - 3; i++) { const a = w.slice(0, i), b = w.slice(i); if (KNOWN.has(a) && KNOWN.has(b) && (DOMAIN.includes(a) || DOMAIN.includes(b))) return a + ' ' + b; }
     return w;
   }
 
-  // Sinónimos y frases → vocabulario de Brisi (el orden importa: de lo más concreto a lo más general)
+  // Synonyms and phrases → Brisi's vocabulary (order matters: most specific first). English first, then Spanish.
   const PHRASES = [
-    // «a captado», «an entrado», «e hecho», «emos vendido»: el auxiliar sin h
+    // ---- English
+    [/\b(what|how|where|who|that|it) s\b/g, '$1 is'], [/\b(i|you|we|they) re\b/g, '$1 are'], [/\b(i|you|we|they) ve\b/g, '$1 have'], [/\b(do|does|did|is|are|have|has) nt\b/g, '$1 not'],
+    [/\b(so far this year|this year so far|year to date|to date this year|until now|so far)\b/g, 'this year'],
+    [/\b(so far this month|this month so far|month to date)\b/g, 'this month'],
+    [/\b(previous year|the year before|prior year)\b/g, 'last year'], [/\b(previous month|the month before|prior month)\b/g, 'last month'],
+    [/\b(past|previous) week\b/g, 'last week'], [/\b(the )?past (\d{1,3}) days\b/g, 'last $2 days'],
+    [/\b(properties|homes|houses|flats|apartments|units)\s+(sold|closed|completed)\b/g, 'closings'], [/\b(completions|completed sales|transactions)\b/g, 'closings'],
+    [/\b(new instructions|properties listed|homes listed|properties taken on|took on|won instructions)\b/g, 'listings'],
+    [/\b(how much (money )?(have |did )?(we|i|they|you) (make|made|earn|earned|bill|billed|invoice|invoiced|take|took|bring|brought)( in)?)\b/g, 'how much fees'],
+    [/\b(money|cash)\b/g, 'fees'],
+    [/\b(potential buyers|prospects|enquiries|inquiries|interested buyers)\b/g, 'leads'],
+    [/\b(property viewings|viewings done|showings)\b/g, 'visits'],
+    [/\b(compared (to|with)|in comparison (to|with)|against|versus|v s)\b/g, 'vs'],
+    // ---- Spanish
+    // "a captado", "an entrado", "e hecho", "emos vendido": the auxiliary verb written without h
     [/\b(a|e|an|emos|abeis|as)\s+(?=[a-z]+(ado|ados|ido|idos|cho|isto|uesto)\b)/g, (m, a) => ({ a: 'ha ', e: 'he ', an: 'han ', emos: 'hemos ', abeis: 'habeis ', as: 'has ' }[a])],
-    // cuántos pisos / casas / inmuebles hemos vendido = número de cierres (no los honorarios)
+    // how many flats / houses / properties have we sold = number of closings (not fees)
     [/\b(cuant[oa]s|numero de|n de|total de)\s+(pisos|casas|inmuebles|propiedades|viviendas|operaciones|ventas|unidades)\s+(se\s+)?(han|hemos|has|he|ha|habeis|hayamos|hemos)?\s*(vendido|vendidos|cerrado|cerrados|firmado|firmados|escriturado|escriturados)\b/g, 'cuantos cierres'],
     [/\b(pisos|casas|inmuebles|propiedades|viviendas|unidades)\s+(vendid[oa]s|cerrad[oa]s|escriturad[oa]s|firmad[oa]s)\b/g, 'cierres'],
     [/\b(ventas|operaciones)\s+(cerradas|firmadas|escrituradas|realizadas|hechas)\b/g, 'cierres'],
     [/\b(transacciones|compraventas|arras firmadas)\b/g, 'cierres'],
-    // captaciones
+    // listings
     [/\b(pisos|casas|inmuebles|propiedades|viviendas|encargos|producto)\s+(captad[oa]s|nuev[oa]s en cartera|que hemos captado|que he captado|que han entrado en cartera|dad[oa]s de alta)\b/g, 'captaciones'],
     [/\b(encargos nuevos|nuevos encargos|mandatos( nuevos)?|entradas? de producto|altas? de inmuebles|altas? en cartera|producto nuevo|nuevo producto|nuevas altas)\b/g, 'captaciones'],
-    // dinero = honorarios
+    // money = fees
     [/\b(dinero|pasta|euros|pelas|ingresos|honorarios|lo que (hemos|he|han|ha) (ganado|facturado|ingresado|cobrado|hecho de comision)|cuanto (hemos|he|han|ha) (ganado|ingresado|cobrado)|comision(es)? (cobradas?|generadas?|facturadas?))\b/g, 'honorarios'],
     [/\b(ganado|ganamos|ingresado|cobrado|cobramos)\b/g, 'facturado'],
-    // cartera
+    // portfolio
     [/\b(propiedades|inmuebles|pisos|casas|viviendas|encargos|producto)\s+(en venta|a la venta|activ[oa]s|en cartera|publicad[oa]s|en el mercado|disponibles|vivos)\b/g, 'cartera activa'],
     [/\b(inventario|producto en cartera|lo que tenemos en venta|tenemos a la venta)\b/g, 'cartera'],
-    // valoraciones
+    // valuations
     [/\b(tasaciones|tasacion|valuaciones|presentaciones (de valoracion|al propietario))\b/g, 'valoraciones'],
     [/\b(tasado|tasados|tasada|tasadas)\b/g, 'valorado'], [/\btasamos\b/g, 'valoramos'], [/\btase\b/g, 'valore'],
-    // visitas (los verbos se quedan en participio: «he enseñado» = «he visitado», así Brisi sabe que habla de sí mismo)
+    // visits (verbs stay as participles: "he enseñado" = "he visitado", so Brisi knows the user means themselves)
     [/\b(pisos ensenados|ensenanzas|ensenar pisos)\b/g, 'visitas'],
     [/\b(ensenado|ensenados|ensenada|ensenadas)\b/g, 'visitado'], [/\bensenamos\b/g, 'visitamos'], [/\bensene\b/g, 'visite'],
     [/\b(revisitas?|segundas? ensenanzas?|vuelto a visitar|repetido visita)\b/g, 'segundas visitas'],
-    // bajadas de precio
+    // price reductions
     [/\b(reducciones de precio|reduccion de precio|rebajado|rebajados|bajado de precio|bajado el precio|bajar el precio|bajamos el precio|ajustes? de precio)\b/g, 'bajadas de precio'],
-    // ofertas
+    // offers
     [/\b(contraofertas?|propuestas de compra|propuestas|ofertado|ofertados)\b/g, 'ofertas'],
-    // retiradas
+    // withdrawals
     [/\b(encargos perdidos|perdido el encargo|bajas de cartera|salido de cartera|desactivad[oa]s|desactivaciones|perdidas de producto)\b/g, 'retiradas'],
-    // tiempo hasta el cierre
+    // time to close
     [/\b(cuanto (se )?tarda(mos|n)? en vender|tiempo (medio )?en vender|tiempo (medio )?de venta|dias (en|de) mercado|dias hasta (la )?venta|tiempo en mercado|tiempo hasta vender)\b/g, '$& tiempo hasta el cierre'],
     [/\b(precio medio de venta|precio medio vendido|precio medio de las ventas|importe medio de venta|precio medio de los pisos vendidos)\b/g, 'precio medio de cierre'],
     [/\b(precio medio de (captacion|las captaciones|salida)|precio de salida medio)\b/g, 'precio medio de captacion'],
     // leads
     [/\b(posibles compradores|potenciales compradores|compradores potenciales|interesados|peticiones de informacion|solicitudes de informacion|consultas de clientes|clientes potenciales|oportunidades)\b/g, 'leads'],
     [/\b(contactos unicos|personas distintas|clientes distintos|clientes unicos)\b/g, 'contactos'],
-    // objetivos
+    // targets
     [/\b(como voy (con|de|respecto a)|cuanto me falta|cuanto nos falta|cuanto le falta|que me falta|lo que me falta)\b/g, 'objetivo $&'],
-    // consultor
+    // agents
     [/\b(comerciales|vendedores del equipo|agentes inmobiliarios|asesores inmobiliarios|personas del equipo)\b/g, 'consultores'],
     [/\b(advisors?|brokers?)\b/g, 'consultores'],
-    // comparar
+    // comparisons
     [/\b(en comparacion con|comparandolo con|comparado con|en relacion (a|con)|respecto del|respecto al|vs\.|v\/s|contra el|frente al)\b/g, 'vs'],
-    // periodo
+    // periods
     [/\b(lo que llevamos de ano|lo que va de ano|en lo que va de ano|este ano hasta hoy|a dia de hoy|hasta la fecha|hasta ahora|de momento|por ahora|hasta el momento)\b/g, 'este ano'],
     [/\b(lo que va de mes|en lo que va de mes|este mes hasta hoy|mes en curso)\b/g, 'este mes'],
     [/\b(mes de )(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '$2'],
@@ -165,12 +196,12 @@
     [/\b(verano)\b/g, 'de junio a agosto'],
     [/\b(navidades|navidad)\b/g, 'diciembre'],
   ];
-  // Las palabras de estas frases y algunas en inglés también son conocidas (no se «corrigen»)
+  // The words in these phrases are known too (they are not "corrected")
   PHRASES.forEach(([rx]) => (rx.source.match(/[a-z]{3,}/g) || []).forEach(w => KNOWN.add(w)));
   ('viewings viewing listings closings closing offers offer valuations valuation portfolio targets target share sales rentals revenue sources source agents agent teams team ' +
     'conversion login fees average price reductions withdrawn units new build second funnel market').split(' ').forEach(w => KNOWN.add(w));
 
-  /** Normaliza la pregunta ya pasada por norm() (minúsculas, sin acentos). extra(w) = palabra propia conocida. */
+  /** Normalises a question already passed through norm() (lowercase, no accents). extra(w) = known proper name. */
   function canon(n, extra) {
     let words = String(n || '').replace(/([a-z])\1{2,}/g, '$1').split(' ').filter(Boolean);
     words = words.map(w => (Object.prototype.hasOwnProperty.call(ABBR, w) ? ABBR[w] : colloquial(w))).filter(w => w !== '');
@@ -182,10 +213,10 @@
   }
 
   /**
-   * Vocabulario propio de cada proyecto (lo llama el adaptador al arrancar, antes de la primera pregunta):
-   *   VNLU.extend({ words: ['llamadas', 'seguimiento'], phrases: [[/\b(pisos captados)\b/g, 'captaciones']] })
-   * words: palabras del proyecto a las que se corrigen las faltas. phrases: sinónimos → la palabra que entiende el adaptador
-   * (van delante de las frases de serie). El vocabulario de serie es inmobiliario genérico (leads, visitas, captaciones, cierres, honorarios...).
+   * Each project's own vocabulary (the adapter calls it at start-up, before the first question):
+   *   VNLU.extend({ words: ['calls', 'llamadas'], phrases: [[/\b(properties listed)\b/g, 'listings']] })
+   * words: project words that typos are corrected to. phrases: synonyms → the word the adapter understands
+   * (they go before the built-in phrases). The built-in vocabulary is generic real estate (leads, visits, listings, closings, fees...).
    */
   function extend(o) {
     o = o || {};

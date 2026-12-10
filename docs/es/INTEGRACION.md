@@ -1,4 +1,8 @@
+[English](../INTEGRATION.md) · **Español**
+
 # Integrar Brisi en otra app de Apps Script
+
+> Esta guía documenta el diseño. Usar Brisi en otra herramienta requiere permiso por escrito del autor: ver [LICENSE](../../LICENSE).
 
 Resultado: tu app tiene a Brisi abajo a la derecha y responde **solo** sobre lo que tu app enseña, con sus mismos datos y permisos.
 
@@ -47,7 +51,7 @@ Si tu proyecto no tiene `include_`: `function include_(f) { return HtmlService.c
 Brisi.init({
   appName: 'Mi herramienta', companyName: 'Mi empresa', name: 'Brisi',
   mail: 'soporte@miempresa.example', supportName: 'Equipo de Datos', sendReport: 'sendBrisiReport',
-  lang: () => 'es',
+  lang: () => MiApp.idioma,                    // idioma de la interfaz: 'en' o 'es'
   run: null,                                   // tu wrapper (App.run) si existe; si no, google.script.run con memoria de 10 min
   kb: () => window.BRISI_KB,
   tabs: [{ id: 'ventas', title: { es: 'Ventas', en: 'Sales' } }],
@@ -60,10 +64,13 @@ Brisi.init({
   vocab: { words: [], phrases: [] },           // vocabulario y sinónimos propios
   user: () => ({ email, name, level }),        // saludo por el nombre y contexto del correo
   context: () => ({ 'Filtros': '2026 · Norte' }),
-  examples: { es: ['¿Cuántos pedidos llevamos este mes?'] },
-  capabilities: { es: ['Cifras de ventas por periodo.', 'Qué es cada cifra y dónde está.'] },
+  examples: { es: ['¿Cuántos pedidos llevamos este mes?'], en: ['How many orders do we have this month?'] },
+  capabilities: { es: ['Cifras de ventas por periodo.', 'Qué es cada cifra y dónde está.'],
+                  en: ['Sales figures by period.', 'What each figure is and where it is.'] },
 });
 ```
+
+Todos los textos que ve el usuario (`title`, `label`, `examples`, `capabilities`, fichas) llevan una entrada por idioma (`en`, `es`); Brisi usa la del idioma de la interfaz.
 
 ### Métricas
 
@@ -71,7 +78,7 @@ Brisi.init({
 {
   k: 'pedidos', tab: 'ventas', unit: 'int',                 // unit: int | eur | pct | dec | days
   label: { es: 'Pedidos', en: 'Orders' },
-  rx: /\b(pedidos?|encargos?|ordenes)\b/,                   // la pregunta llega en minúsculas, sin acentos y corregida
+  rx: /\b(pedidos?|encargos?|ordenes|orders?)\b/,           // la pregunta llega en minúsculas, sin acentos y corregida; cubre los dos idiomas
   fetch: (s, api) => api.run('getVentas', { year: s.year, months: s.months, from: s.from, to: s.to })
     .then(R => { if (R.error) throw new Error(R.error); return { value: R.pedidos, compare: R.pedidos_ly }; }),
   lower: false,                                             // true si menos es mejor (colorea la variación al revés)
@@ -99,14 +106,14 @@ Si tu app tiene rankings, comparativas o evolución, sigue el patrón de `src/Br
 Una ficha por pantalla, cifra, gráfico, filtro y regla, más las generales: qué es la app, quién ve qué, cuándo se actualizan los datos, qué periodo cuenta y cifras que se llaman igual pero miden distinto.
 
 ```js
-{ id: 'm_pedidos', tab: 'ventas', title: { es: 'Pedidos' },
-  terms: { es: ['pedidos', 'encargos', 'ordenes de compra'] },     // cómo lo dice la gente, con sus errores típicos
-  what: { es: 'Qué es, en 1-2 frases.' },
-  how: { es: 'Cómo lo calcula el código (cita la función).' },
-  where: { es: 'Ventas › KPI Pedidos.' } }
+{ id: 'm_pedidos', tab: 'ventas', title: { es: 'Pedidos', en: 'Orders' },
+  terms: { es: ['pedidos', 'encargos', 'ordenes de compra'], en: ['orders', 'purchase orders'] },   // cómo lo dice la gente, con sus errores típicos
+  what: { es: 'Qué es, en 1-2 frases.', en: '…' },
+  how: { es: 'Cómo lo calcula el código (cita la función).', en: '…' },
+  where: { es: 'Ventas › KPI Pedidos.', en: 'Sales › Orders KPI.' } }
 ```
 
-## 5. Correo al equipo de datos
+## 5. Correo al Equipo de Datos
 
 1. Copia `BrisiMail.gs` y adapta `requireUser_()` / `getConfig_()` a tu proyecto (o copia también `Config.gs` y `Access.gs`).
 2. Añade `https://www.googleapis.com/auth/script.send_mail` a `oauthScopes` de `appsscript.json`.
@@ -127,7 +134,7 @@ y con «Ejecutar como: yo» corre con los permisos de quien despliega. Antes de 
 
 ## 7. Probar
 
-1. Escribe un banco de pruebas como `tests/run.mjs`: pregunta → métrica, periodo, modo o ficha esperados. Mínimo 40 preguntas, con faltas, jerga, seguimiento y preguntas que **no** debe responder.
+1. Escribe un banco de pruebas como `tests/run.mjs`: pregunta → métrica, periodo, modo o ficha esperados. Mínimo 40 preguntas, en todos los idiomas que admitas, con faltas, jerga, seguimiento y preguntas que **no** debe responder.
 2. En la consola del navegador: `Brisi.parse('pregunta')` enseña cómo la entiende.
 3. En una implementación de prueba: cada cifra coincide con su pantalla con los mismos filtros, cada nivel ve solo lo suyo, los errores se enseñan y el correo llega.
 
@@ -136,7 +143,7 @@ y con «Ejecutar como: yo» corre con los permisos de quien despliega. Antes de 
 - [ ] Tabla pantalla → cifra → función → valor → definición
 - [ ] Núcleo copiado sin cambios
 - [ ] Una métrica por cifra visible, con la misma función y payload que su pantalla
-- [ ] Fichas de todas las pantallas, cifras y filtros, más las generales
+- [ ] Fichas de todas las pantallas, cifras y filtros, más las generales, en cada idioma de la interfaz
 - [ ] Permisos comprobados con cada nivel
 - [ ] Seguridad: funciones internas con `_`, mantenimiento con `assertAdmin_()`, límites con `LockService`, errores genéricos
 - [ ] Banco de pruebas pasando

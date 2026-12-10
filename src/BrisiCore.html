@@ -1,6 +1,6 @@
 <style>
-/* ===== Brisi · núcleo del asistente (portable). Sin IA ni coste: todo ocurre en el navegador. =====
-   Colores: usa las variables CSS de la app anfitriona si existen (--surface, --ink, --brand...) y, si no, estos valores por defecto. */
+/* ===== Brisi · assistant core (portable). No AI, no cost: everything happens in the browser. =====
+   Colours: uses the host app's CSS variables if they exist (--surface, --ink, --brand...), otherwise these defaults. */
 .hb-panel { position: fixed; right: 20px; bottom: 20px; z-index: 900; width: 380px; max-width: calc(100vw - 32px); height: min(580px, calc(100vh - 40px));
   background: var(--surface, #fff); color: var(--ink, #303030); border: 1px solid var(--hairline, #e5e5e5); border-top: 3px solid var(--brand, #0e7c86); display: flex; flex-direction: column;
   box-shadow: 0 12px 32px rgba(0,0,0,.14); transform-origin: bottom right; animation: hb-in .28s cubic-bezier(.2,.8,.2,1); font-family: var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
@@ -46,7 +46,7 @@
 .hb-dock button:hover, .hb-dock button:focus-visible { background: var(--surface, #fff); border-left-color: var(--brand, #0e7c86); }
 .hb-dock .hb-av { width: 30px; height: 30px; flex: none; }
 .hb-dock small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-muted, #6b6b6b); }
-/* ===== Mascota: una B caligráfica de un solo trazo, con ojos y cejas ===== */
+/* ===== Mascot: a calligraphic single-stroke B, with eyes and eyebrows ===== */
 .hb-av { display: inline-block; }
 .hb-av svg, .hb-fab svg { display: block; overflow: visible; }
 .v-stroke { fill: none; stroke: var(--brand, #0e7c86); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
@@ -80,26 +80,26 @@
 </style>
 <script>
 /*
- * BRISI · NÚCLEO PORTABLE. Se copia sin cambios en cada app; lo propio de cada app va en su adaptador (BrisiAdapter) y su base de ayuda (BrisiKb).
+ * BRISI · PORTABLE CORE. Copied unchanged into each app; what is specific to each app goes in its adapter (BrisiAdapter) and its help base (BrisiKb).
  *
- * Qué hace el núcleo, igual en cualquier proyecto:
- *   - La mascota (una B caligráfica con ojos y cejas, dibujada con un solo trazo SVG): flotante abajo a la derecha, se dibuja, saluda, mira el cursor, parpadea, piensa...
- *   - El chat: burbujas, botones, «Consultando…» mientras espera, errores visibles, «¿Es lo que buscabas?».
- *   - Entiende frases mal escritas (BrisiNlu.html) y busca en la base de ayuda del proyecto (qué es / cómo se calcula / dónde está).
- *   - Cifras: el adaptador del proyecto registra sus métricas (Brisi.init({ metrics })) o responde él mismo (figure).
- *   - «Enviar la pregunta al equipo de soporte»: correo HTML desde el servidor (BrisiMail.gs) o borrador de Gmail, con contexto e historial.
- * Lo propio de cada app va en su adaptador (ver src/BrisiAdapter.html y docs/INTEGRACION.md).
- * Regla: Brisi solo da información que la app ya enseña, con las mismas funciones del servidor (mismos permisos y caché).
- * OJO: nada de apóstrofos dentro de cadenas con comilla simple.
+ * What the core does, the same in any project:
+ *   - The mascot (a calligraphic B with eyes and eyebrows, drawn with a single SVG stroke): floating bottom right, draws itself, waves, follows the cursor, blinks, thinks...
+ *   - The chat: bubbles, buttons, a "Looking it up…" message while waiting, visible errors, "Is this what you were looking for?".
+ *   - Understands badly written sentences (BrisiNlu.html) and searches the project's help base (what it is / how it is calculated / where it is).
+ *   - Figures: the project adapter registers its metrics (Brisi.init({ metrics })) or answers itself (figure).
+ *   - "Send the question to the support team": HTML email from the server (BrisiMail.gs) or a Gmail draft, with context and history.
+ * What is specific to each app goes in its adapter (see src/BrisiAdapter.html and docs/INTEGRATION.md).
+ * Rule: Brisi only gives information the app already shows, through the same server functions (same permissions and cache).
+ * CAREFUL: no apostrophes inside single-quoted strings.
  */
 (function () {
   'use strict';
-  let C = {};                                                            // configuración del proyecto (Brisi.init)
-  const MAIL0 = '';                                                    // destinatario de soporte: llega en Brisi.init({ mail })
+  let C = {};                                                            // project configuration (Brisi.init)
+  const MAIL0 = '';                                                    // support recipient: comes in Brisi.init({ mail })
   const BOT = () => C.name || 'Brisi';
   const MAIL = () => C.mail || MAIL0;
 
-  /* ---------- Utilidades (sin depender de la app) ---------- */
+  /* ---------- Utilities (independent of the app) ---------- */
   function el(tag, attrs, kids) {
     const e = document.createElement(tag);
     Object.keys(attrs || {}).forEach(k => {
@@ -110,7 +110,7 @@
     return e;
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const lang = () => (C.lang ? C.lang() : 'es') || 'es';
+  const lang = () => (C.lang ? C.lang() : 'en') || 'en';
   const kbLang = () => (lang() === 'es' || lang() === 'ca' ? 'es' : 'en');
   const pick = (o, l) => (o ? (typeof o === 'string' ? o : o[l] || o[l === 'es' ? 'en' : 'es'] || '') : '');
   const KB = () => (C.kb ? (typeof C.kb === 'function' ? C.kb() : C.kb) : window.BRISI_KB) || [];
@@ -125,9 +125,9 @@
     days: v => new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v || 0) + (kbLang() === 'es' ? ' días' : ' days'),
   };
 
-  /* ---------- Textos (el proyecto puede cambiar cualquiera con C.texts = { es: {...}, en: {...} }) ---------- */
+  /* ---------- Texts (the project can override any of them with C.texts = { es: {...}, en: {...} }) ---------- */
   const UI = {
-    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about {app}…', send: 'Send',
+    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', send: 'Send',
       hello: 'Hi{who}! I am {bot}, your {app} assistant. Ask me what something means, how it is calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
       what: 'What it is', how: 'How it is calculated', where: 'Where to find it', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
@@ -138,7 +138,13 @@
       rep_intro: 'I will send the {support} your question, my answer, the context and our conversation ({n} messages). You will get a copy. Do you want to add a comment?', rep_ph: 'Comment (optional): what you expected, the figure you see on screen…', rep_send: 'Send to the {support}', rep_cancel: 'Cancel',
       rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they will reply to you.', rep_fail: 'I could not send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I will not send it.', rep_hello: 'Hello, {support},',
       loading: 'Looking it up…', still: 'Still looking it up… the first query of the day can take up to a minute.', slow: 'I got no answer from the server. Try again in a moment; if it happens again, send it to the {support}.',
-      err: 'I could not get the figure right now. Try again in a moment.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters' },
+      err: 'I could not get the figure right now. Try again in a moment.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters',
+      e_RATE_LIMIT: 'you have sent several questions in a short time; try again later', e_NOT_CONFIGURED: 'sending to the {support} is not set up', e_EMPTY: 'the question is empty',
+      c_app: 'App', c_tab: 'Open screen', c_lang: 'Language', c_how: 'How {bot} understood it', c_figure: 'figure: {m} · period: {p}', c_help: 'help question → "{n}"',
+      c_browser: 'Browser', c_user: 'User', c_access: 'access', c_when: 'Date and time', c_err: 'Technical error',
+      g_noans: '({bot} did not find an answer)', g_intro: 'I am writing because {bot}, the {app} assistant, could not answer the question below correctly. The context and the conversation history are attached so you can review it and improve its answers.',
+      g_q: 'QUESTION', g_c: 'COMMENT', g_a: 'ANSWER FROM {bot}', g_ctx: 'CONTEXT', g_h: 'CONVERSATION HISTORY', g_thanks: 'Many thanks. I look forward to your reply.', g_regards: 'Kind regards,',
+      g_none: '(no messages)', g_cut: '(… {n} earlier messages left out for length)', g_subj: 'Unresolved question' },
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
@@ -150,11 +156,17 @@
       rep_intro: 'Voy a enviar al {support} tu consulta, mi respuesta, el contexto y la conversación ({n} mensajes). Te llegará una copia. ¿Quieres añadir un comentario?', rep_ph: 'Comentario (opcional): qué esperabas, la cifra que ves en pantalla…', rep_send: 'Enviar al {support}', rep_cancel: 'Cancelar',
       rep_ok: 'Enviado al {support} ({to}). Tienes una copia en tu correo ({cc}); te responderán a ti.', rep_fail: 'No he podido enviarlo desde la app ({e}). Puedo abrirlo como borrador en Gmail.', rep_gmail: 'Abrir en Gmail', rep_cancelled: 'Vale, no lo envío.', rep_hello: 'Hola, {support}:',
       loading: 'Consultando…', still: 'Sigo consultando… la primera consulta del día puede tardar hasta un minuto.', slow: 'No me ha llegado respuesta del servidor. Prueba de nuevo en un momento; si vuelve a pasar, envíalo al {support}.',
-      err: 'Ahora no he podido sacar la cifra. Prueba en un momento.', caps_t: 'Esto es lo que sé hacer:', vs_ly: 'vs mismo periodo del año anterior', filters: 'Filtros' },
+      err: 'Ahora no he podido sacar la cifra. Prueba en un momento.', caps_t: 'Esto es lo que sé hacer:', vs_ly: 'vs mismo periodo del año anterior', filters: 'Filtros',
+      e_RATE_LIMIT: 'has enviado muchas consultas en poco tiempo; prueba dentro de un rato', e_NOT_CONFIGURED: 'el envío al {support} no está configurado', e_EMPTY: 'falta la consulta',
+      c_app: 'Aplicación', c_tab: 'Pantalla abierta', c_lang: 'Idioma', c_how: 'Cómo lo ha entendido {bot}', c_figure: 'cifra: {m} · periodo: {p}', c_help: 'pregunta de ayuda → «{n}»',
+      c_browser: 'Navegador', c_user: 'Usuario', c_access: 'acceso', c_when: 'Fecha y hora', c_err: 'Error técnico',
+      g_noans: '({bot} no encontró una respuesta)', g_intro: 'Os escribo porque {bot}, el asistente de {app}, no ha resuelto correctamente la consulta que indico a continuación. Os adjunto el contexto y el historial de la conversación para que podáis revisarlo y mejorar sus respuestas.',
+      g_q: 'CONSULTA', g_c: 'COMENTARIO', g_a: 'RESPUESTA DE {bot}', g_ctx: 'CONTEXTO', g_h: 'HISTORIAL DE LA CONVERSACIÓN', g_thanks: 'Muchas gracias. Quedo a la espera de vuestra respuesta.', g_regards: 'Un saludo,',
+      g_none: '(sin mensajes)', g_cut: '(… {n} mensajes anteriores omitidos por longitud)', g_subj: 'Consulta sin resolver' },
   };
   UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
   UI.pt = Object.assign({}, UI.en, { sub: 'O seu assistente de {app}', send: 'Enviar' });
-  /** Nombre de pila del usuario (C.user().name: «Lucía Navarro» o «Navarro, Lucía»; si no, el correo). Vacío si no hay o es genérico. */
+  /** The user's first name (C.user().name: "Lucía Navarro" or "Navarro, Lucía"; otherwise the email). Empty if missing or generic. */
   function firstName() {
     const u = (C.user && C.user()) || {};
     let n = String(u.name || '').trim();
@@ -163,8 +175,8 @@
     if (!n || /^(demo|user|usuario|test)$/i.test(n)) return '';
     return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
   }
-  const who = () => { const n = firstName(); return n ? ', ' + n : ''; };   // «¡Hola{who}!» → «¡Hola, Lucía!»
-  /** Espera a que C.user() tenga email o nombre (máx. 20 s) y llama a fn. */
+  const who = () => { const n = firstName(); return n ? ', ' + n : ''; };   // "¡Hola{who}!" → "¡Hola, Lucía!"
+  /** Waits until C.user() has an email or name (max. 20 s) and calls fn. */
   function whenUser(fn, t0) {
     t0 = t0 || Date.now();
     const u = (C.user && C.user()) || {};
@@ -174,15 +186,15 @@
   function ui(k, v) {
     const T = C.texts || {}, L = lang();
     let s = (T[L] && T[L][k]) || (UI[L] && UI[L][k]) || (T.en && T.en[k]) || UI.en[k] || k;
-    v = Object.assign({ app: C.appName || 'la app', bot: BOT(), who: who(), support: C.supportName || (lang() === 'en' ? 'support team' : 'equipo de soporte') }, v || {});
+    v = Object.assign({ app: C.appName || (lang() === 'es' ? 'la app' : 'the app'), bot: BOT(), who: who(), support: C.supportName || (lang() === 'en' ? 'support team' : 'equipo de soporte') }, v || {});
     Object.keys(v).forEach(x => (s = s.split('{' + x + '}').join(v[x])));
     return s;
   }
 
-  /* ---------- Mascota: una B caligráfica (trazo de color de marca) con ojos y cejas ----------
-     El trazo es 1 punto + 6 curvas Bézier: asta, arco superior, seno de arriba, cintura, seno de abajo y la floritura final,
-     que cruza por debajo y hace de brazo. Los ojos se apoyan en el punto 6 (lo alto de la B).
-     Las posturas (MP) solo mueven los puntos 16-18 (la floritura) y se interpolan en cada fotograma (Mascot). */
+  /* ---------- Mascot: a calligraphic B (brand-colour stroke) with eyes and eyebrows ----------
+     The stroke is 1 point + 6 Bézier curves: stem, top arc, upper bowl, waist, lower bowl and the final flourish,
+     which crosses underneath and acts as an arm. The eyes rest on point 6 (the top of the B).
+     The poses (MP) only move points 16-18 (the flourish) and are interpolated on every frame (Mascot). */
   const BODY = [26,124, 34,96,44,54,52,30, 56,18,60,13,66,13, 90,12,96,36,74,50, 68,55,60,59,54,60, 102,58,106,118,58,125, 18,132,30,104,114,98];
   const bodyPose = over => { const p = BODY.slice(); Object.keys(over).forEach(i => { p[i * 2] = over[i][0]; p[i * 2 + 1] = over[i][1]; }); return p; };
   const pathD = p => { let s = 'M' + p[0] + ' ' + p[1]; for (let i = 2; i < p.length; i += 6) s += 'C' + p.slice(i, i + 6).map(n => Math.round(n * 100) / 100).join(' '); return s; };
@@ -211,7 +223,7 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let lastMouse = null, lastMove = Date.now();
 
-  /** Motor de animación de la mascota: estado numérico interpolado y dibujado en cada fotograma (solo mientras se ve). */
+  /** Mascot animation engine: numeric state interpolated and drawn on every frame (only while visible). */
   function Mascot(host) {
     const q = s => host.querySelector(s), qa = s => Array.prototype.slice.call(host.querySelectorAll(s));
     const stroke = q('.v-stroke'), body = q('.v-body'), face = q('.v-face'), shadow = q('.v-shadow'), bulb = q('.v-bulb'), fxg = q('.v-fx');
@@ -251,7 +263,7 @@
         });
         if (u >= 1) { tweens.delete(tw); tw.res(); }
       });
-      if (!lookLock && lastMouse && !REDUCED) {                          // la mirada sigue al cursor
+      if (!lookLock && lastMouse && !REDUCED) {                          // the eyes follow the cursor
         const r = host.getBoundingClientRect(), over = host.parentNode.matches(':hover');
         const dx = over ? 0 : lastMouse.clientX - (r.left + r.width * .5), dy = over ? 0 : lastMouse.clientY - (r.top + r.height * .3);
         const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260);
@@ -299,7 +311,7 @@
     };
   }
 
-  /* ---------- Brisi flotante ---------- */
+  /* ---------- Floating Brisi ---------- */
   let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0;
   const FAB_TX = {
     en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I am {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I am here if you need me', hi: 'Hi{who}! Need a figure?',
@@ -330,7 +342,7 @@
     fab.hidden = false; fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria');
     M.start(); if (REDUCED) return;
     M.play('appear');
-    // El saludo espera a que la app tenga el usuario (suele llegar del servidor después), para decir «¡Hola, Lucía!». Como mucho 20 s.
+    // The greeting waits until the app has the user (it usually arrives from the server later), to say "¡Hola, Lucía!". 20 s at most.
     setTimeout(() => whenUser(() => say(greet === 'intro' ? fx('intro') : greet ? fx('back') : fx('hi'), greet === 'intro' ? 6500 : 2600)), 1500);
     schedule(9000);
   }
@@ -348,11 +360,12 @@
     M.play(s).then(() => schedule());
   }
 
-  /* ---------- Entender la pregunta y buscar en la ayuda (sin IA) ---------- */
+  /* ---------- Understanding the question and searching the help (no AI) ---------- */
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%&]+/g, ' ').trim();
   const STOP = new Set(('el la los las un una unos unas de del al a en y o que es son se como donde cual cuales por para con sin mi mis tu tus me te lo le les ' +
     'esto esta este estos estas eso hay ver veo puedo puede saber quiero sale salen significa calcula calculan calculo encuentro encontrar ' +
     'the a an of in on at to and or is are what how where which do does can i my me you it this that find see calculated calculate mean means ' +
+    'we our us have has had did done was were be for with from by about there many much get got show tell give please ' +
     'pestana tab dato datos cifra numero cuanto cuantos cuantas cuanta').split(' '));
   const stem = w => (w.length > 4 ? w.replace(/(es|s)$/, '') : w);
   const toks = s => norm(s).split(' ').filter(w => w && !STOP.has(w)).map(stem);
@@ -362,13 +375,13 @@
     what: /\b(que (es|son|significa|quiere decir)|significa|definicion|what (is|are|does)|meaning|define)\b/,
     data: /\b(cuant[oa]s?|how (many|much)|dime (el|la|los|las) (cifra|numero|total)|que (cifra|numero|total)|numero (de|total)|number of)\b/,
     hello: /^(hola|buenas|buenos dias|buenas tardes|hello|hi|hey|bon dia|ola)\b/,
-    caps: /\b(que (sabes|puedes) hacer|que haces|en que (me )?(puedes )?ayudar|ayudame|ayuda|help|como funcionas|quien eres|que (te )?puedo preguntar|dame ejemplos|what can you do)\b/,
+    caps: /\b(que (sabes|puedes) hacer|que haces|en que (me )?(puedes )?ayudar|ayudame|ayuda|help|como funcionas|quien eres|que (te )?puedo preguntar|dame ejemplos|what can you do|who are you|what can i ask|give me examples|how do you work)\b/,
     thanks: /\b(gracias|thanks|thank you|merci|grazie|obrigad)/,
-    bye: /\b(adios|hasta luego|bye|chao|ciao)\b/,
+    bye: /\b(adios|hasta luego|bye|goodbye|see you|chao|ciao)\b/,
   };
   const isProper = w => !!(C.isProper && C.isProper(w));
   function intentOf(q) {
-    q = String(q || '').replace(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/g, ' d$1x$2y$3 ');   // fechas: sobreviven a norm()
+    q = String(q || '').replace(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/g, ' d$1x$2y$3 ');   // dates: survive norm()
     const n = window.VNLU ? window.VNLU.canon(norm(q), isProper) : norm(q);
     return { q, n, how: RX.how.test(n), where: RX.where.test(n), what: RX.what.test(n), data: RX.data.test(n), hello: RX.hello.test(n), thanks: RX.thanks.test(n), bye: RX.bye.test(n), caps: RX.caps.test(n) };
   }
@@ -409,22 +422,22 @@
     }).filter(r => r.s > 0).sort((a, b) => b.s - a.s);
   }
 
-  /* ---------- Periodo de la pregunta (genérico: el adaptador puede usar el suyo) ---------- */
+  /* ---------- Period of the question (generic: the adapter can use its own) ---------- */
   const MONTHS = [['enero', 'january', 'gener', 'jan', 'ene'], ['febrero', 'february', 'febrer', 'feb'], ['marzo', 'march', 'marc', 'mar'], ['abril', 'april', 'abr', 'apr'],
     ['mayo', 'may', 'maig'], ['junio', 'june', 'juny', 'jun'], ['julio', 'july', 'juliol', 'jul'], ['agosto', 'august', 'agost', 'ago', 'aug'],
     ['septiembre', 'setiembre', 'september', 'setembre', 'sep', 'sept'], ['octubre', 'october', 'oct'], ['noviembre', 'november', 'novembre', 'nov'], ['diciembre', 'december', 'desembre', 'dic', 'dec']];
   const MNAME = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const today = () => (C.today ? C.today() : new Date());
-  /** { year, months: [1..12], from, to (ISO), label } — sin periodo: del 1 de enero a hoy. */
+  /** { year, months: [1..12], from, to (ISO), label } — no period: from 1 January to today. */
   function period(n) {
     const t = today(), Y = t.getFullYear(), L = kbLang(), MN = MNAME[L];
     const w = ' ' + n + ' ';
     const day = (d, lab) => ({ year: d.getFullYear(), months: [d.getMonth() + 1], from: iso(d), to: iso(d), label: lab });
     if (/ (hoy|today|avui) /.test(w)) return day(t, L === 'es' ? 'hoy' : 'today');
     if (/ (ayer|yesterday|ahir) /.test(w)) { const d = new Date(t); d.setDate(d.getDate() - 1); return day(d, L === 'es' ? 'ayer' : 'yesterday'); }
-    let m = w.match(/ ultim[oa]s (\d{1,3}) (dias|days) /);
-    if (m) { const d = new Date(t); d.setDate(d.getDate() - (+m[1] - 1)); return { year: d.getFullYear(), from: iso(d), to: iso(t), label: (L === 'es' ? 'últimos ' : 'last ') + m[1] + (L === 'es' ? ' días' : ' days') }; }
+    let m = w.match(/ (ultim[oa]s|last) (\d{1,3}) (dias|days) /);
+    if (m) { const d = new Date(t); d.setDate(d.getDate() - (+m[2] - 1)); return { year: d.getFullYear(), from: iso(d), to: iso(t), label: (L === 'es' ? 'últimos ' : 'last ') + m[2] + (L === 'es' ? ' días' : ' days') }; }
     if (/ (esta semana|this week) /.test(w) || / semana pasada | last week /.test(w)) {
       const d = new Date(t), dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow);
       if (/ semana pasada | last week /.test(w)) { d.setDate(d.getDate() - 7); const e = new Date(d); e.setDate(e.getDate() + 6); return { year: d.getFullYear(), from: iso(d), to: iso(e), label: L === 'es' ? 'semana pasada' : 'last week' }; }
@@ -436,7 +449,7 @@
     if (/ (mes pasado|last month|mes passat) /.test(w)) { const d = new Date(Y, t.getMonth() - 1, 1); return { year: d.getFullYear(), months: [d.getMonth() + 1], label: MN[d.getMonth()] + ' ' + d.getFullYear() }; }
     const months = [];
     w.split(' ').forEach(x => { const i = MONTHS.findIndex(a => a.indexOf(x) >= 0 && x.length >= 3); if (i >= 0 && months.indexOf(i + 1) < 0) months.push(i + 1); });
-    const range = w.match(/ de (\w+) a (\w+) /);
+    const range = w.match(/ (?:de|desde|from|between) (\w+) (?:a|al|hasta|to|and|till|until) (\w+) /);
     if (range) { const a = MONTHS.findIndex(x => x.indexOf(range[1]) >= 0), b = MONTHS.findIndex(x => x.indexOf(range[2]) >= 0); if (a >= 0 && b >= a) { const r = []; for (let i = a; i <= b; i++) r.push(i + 1); return { year, months: r, label: MN[a] + ' – ' + MN[b] + ' ' + year }; } }
     if (months.length) return { year, months: months.sort((a, b) => a - b), label: months.map(i => MN[i - 1]).join(', ') + ' ' + year };
     return { year, months: null, label: year === Y ? (L === 'es' ? '1 ene hasta hoy' : '1 Jan to today') : String(year), ytd: year === Y };
@@ -456,7 +469,7 @@
     log.appendChild(el('div', { class: 'hb-msg hb-bot hb-wait' }, [avatar('think'), bub])); scroll();
     clearTimeout(waitTimer); clearTimeout(waitTimer2);
     waitTimer = setTimeout(() => { t.textContent = ui('still'); }, 25000);
-    waitTimer2 = setTimeout(() => { if (log.querySelector('.hb-wait')) { hideWait(); LAST_ERR = 'Sin respuesta del servidor en 4 min'; bot(el('p', { text: ui('slow') })); } }, 240000);
+    waitTimer2 = setTimeout(() => { if (log.querySelector('.hb-wait')) { hideWait(); LAST_ERR = 'No answer from the server in 4 min'; bot(el('p', { text: ui('slow') })); } }, 240000);
   }
   function hideWait() { clearTimeout(waitTimer); clearTimeout(waitTimer2); log.querySelectorAll('.hb-wait').forEach(e => e.remove()); }
   function bot(content) {
@@ -475,7 +488,7 @@
   function oops(err) {
     const msg = String((err && (err.message || err)) || 'error').slice(0, 300);
     LAST_ERR = msg + (err && err.stack ? ' | ' + String(err.stack).split('\n').slice(1, 4).map(s => s.trim()).join(' | ') : '');
-    try { console.error(BOT(), err); } catch (e) { /* nada */ }
+    try { console.error(BOT(), err); } catch (e) { /* nothing */ }
     bot([el('p', { text: ui('err') }), el('p', { style: 'font-size:11px;color:var(--ink-muted,#6b6b6b)', text: msg })]);
     const q = (HISTORY.filter(h => h.who === 'user').slice(-1)[0] || {}).text || '';
     LAST = { q, a: '' };
@@ -483,7 +496,7 @@
   }
   window.addEventListener('unhandledrejection', evt => { if (log && log.querySelector('.hb-wait')) oops(evt.reason); });
   const mailLink = () => '<a href="mailto:' + MAIL() + '">' + MAIL() + '</a>';
-  function think(fn) { showWait(); setTimeout(() => { try { fn(); } catch (err) { oops(err); } }, 0); }   // sin espera artificial: responde en cuanto puede
+  function think(fn) { showWait(); setTimeout(() => { try { fn(); } catch (err) { oops(err); } }, 0); }   // no artificial delay: answers as soon as it can
   function goButton(tab, preset) {
     if (!tab || !C.go || !(C.tabs || []).some(t => t.id === tab)) return null;
     const b = el('button', { class: 'hb-go', type: 'button', text: ui('go', { tab: tabName(tab) }) + ' →' });
@@ -491,9 +504,9 @@
     return b;
   }
 
-  /* ---------- Cifras: métricas registradas por el adaptador ----------
-     metric = { k, rx: /\b(captaciones?|listings?)\b/, label: { es, en }, tab, unit: 'int'|'eur'|'pct'|'dec'|'days', lower (menos es mejor),
-                fetch: (scope, api) => Promise<number | { value, compare, note, rows: [[nombre, valor]] }> } */
+  /* ---------- Figures: metrics registered by the adapter ----------
+     metric = { k, rx: /\b(captaciones?|listings?)\b/, label: { es, en }, tab, unit: 'int'|'eur'|'pct'|'dec'|'days', lower (lower is better),
+                fetch: (scope, api) => Promise<number | { value, compare, note, rows: [[name, value]] }> } */
   const metricOf = n => (C.metrics || []).find(m => m.rx.test(n));
   function figureAnswer(m, scope, v) {
     const f = fmt[m.unit || 'int'] || fmt.int;
@@ -513,14 +526,14 @@
     const go = goButton(m.tab, { k: m.k, scope }); if (go) parts.push(go);
     return parts;
   }
-  /** true si la pregunta era de una cifra registrada (y ya se está respondiendo). */
+  /** true if the question was about a registered figure (and is already being answered). */
   function runMetric(q, it) {
-    if (it.what || it.how || it.where) return false;                    // «qué es / cómo se calcula / dónde» → ayuda
+    if (it.what || it.how || it.where) return false;                    // "what is / how is it calculated / where" → help
     let m = metricOf(it.n), scope;
-    if (!m && CTX && /^(y |and |i )|^(de|del|en|para) /.test(it.n)) { m = CTX.m; }   // seguimiento: «¿y en octubre?»
+    if (!m && CTX && /^(y |and |i )|^(de|del|en|para) /.test(it.n)) { m = CTX.m; }   // follow-up: "¿y en octubre?"
     if (!m) return false;
     scope = (C.period || period)(it.n);
-    // Permisos: C.guard(scope, m, n, q) (n = pregunta normalizada, sin acentos) devuelve un texto si este usuario no puede ver esa cifra (p. ej. un TL que pide otro equipo).
+    // Permissions: C.guard(scope, m, n, q) (n = normalised question, no accents) returns a text if this user cannot see that figure (e.g. a TL asking about another team).
     const deny = C.guard && C.guard(scope, m, it.n, q);
     if (deny) { bot(el('p', { text: String(deny) })); return true; }
     CTX = { m, scope };
@@ -529,7 +542,7 @@
     return true;
   }
 
-  /* ---------- ¿Ha servido? ---------- */
+  /* ---------- Was it helpful? ---------- */
   const lastBotText = () => { const m = log.querySelectorAll('.hb-msg.hb-bot:not(.hb-wait)'); return m.length ? m[m.length - 1].innerText.trim() : ''; };
   function feedback(q) {
     log.querySelectorAll('.hb-fb').forEach(e => e.remove());
@@ -549,17 +562,21 @@
     acts.push({ label: ui('send_data') + ' →', run: () => sendToData(q) });
     chips(acts);
   }
-  /** Contexto del correo: [dato, valor]. El adaptador puede añadir más con C.context() → { Dato: valor }. */
-  function reportCtx(q) {
-    let it = null; try { it = intentOf(q); } catch (e) { /* nada */ }
-    const m = it && metricOf(it.n), extra = (C.context && C.context()) || {};
-    return [['Aplicación', C.appName || '–'], ['Pantalla abierta', curTab() ? tabName(curTab()) : '–'], ['Idioma', lang()],
-      ['Cómo lo ha entendido ' + BOT(), it ? (m ? 'cifra: ' + pick(m.label, 'es') + ' · periodo: ' + (C.period || period)(it.n).label : 'pregunta de ayuda → «' + it.n + '»') : '–']]
-      .concat(Object.keys(extra).map(k => [k, String(extra[k])]), [['Navegador', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140)]]).filter(r => r[1]);
+  /** How Brisi understood the question, for the support team: the figure and period, or the help search it ran. */
+  function understood(it, m) {
+    if (!it) return '–';
+    return m ? ui('c_figure', { m: pick(m.label, kbLang()), p: (C.period || period)(it.n).label }) : ui('c_help', { n: it.n });
   }
-  /** «Enviar la pregunta al {support}».
-      Con C.sendReport (nombre de la función del servidor, ver src/BrisiMail.gs): tarjeta en el chat para revisar y añadir un comentario;
-      el servidor manda el correo en HTML (BrisiMail.gs), con copia al usuario. Si falla, o sin C.sendReport, borrador de Gmail en texto plano. */
+  /** Email context: [field, value]. The adapter can add more with C.context() → { Field: value }. */
+  function reportCtx(q) {
+    let it = null; try { it = intentOf(q); } catch (e) { /* nothing */ }
+    const m = it && metricOf(it.n), extra = (C.context && C.context()) || {};
+    return [[ui('c_app'), C.appName || '–'], [ui('c_tab'), curTab() ? tabName(curTab()) : '–'], [ui('c_lang'), lang()], [ui('c_how'), understood(it, m)]]
+      .concat(Object.keys(extra).map(k => [k, String(extra[k])]), [[ui('c_browser'), navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140)]]).filter(r => r[1]);
+  }
+  /** "Send the question to the {support}".
+      With C.sendReport (name of the server function, see src/BrisiMail.gs): a card in the chat to review and add a comment;
+      the server sends the HTML email (BrisiMail.gs), with a copy to the user. If it fails, or without C.sendReport, a plain-text Gmail draft. */
   function sendToData(q) {
     if (!C.sendReport) return gmailDraft(q, '');
     const ans = LAST && LAST.q === q && LAST.a ? LAST.a.replace(/\s+\n/g, '\n').slice(0, 1500) : '';
@@ -575,40 +592,39 @@
       run(C.sendReport, { q, answer: ans, comment: txt.value, err, ctx: reportCtx(q), history: hist, app: C.appName || '' })
         .then(r => bot(el('p', { text: ui('rep_ok', { to: (r && r.to) || MAIL(), cc: (r && r.cc) || '' }) })))
         .catch(e => {
-          bot(el('p', { text: ui('rep_fail', { e: String((e && e.message) || e).slice(0, 120) }) }));
+          const code = String((e && e.message) || e), known = ui('e_' + code) !== 'e_' + code;
+          bot(el('p', { text: ui('rep_fail', { e: known ? ui('e_' + code) : code.slice(0, 120) }) }));
           chips([{ label: ui('rep_gmail') + ' →', run: () => gmailDraft(q, txt.value) }]);
         });
     });
     setTimeout(() => txt.focus(), 50);
   }
-  /** Plan B: borrador de Gmail en texto plano (Gmail no admite HTML por enlace). Lo envía el usuario. */
+  /** Plan B: plain-text Gmail draft (Gmail does not accept HTML via a link). The user sends it. */
   function gmailDraft(q, comment) {
     const me = (C.user && C.user()) || {}, now = new Date(), pad = n => String(n).padStart(2, '0');
     const when = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear() + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
     const LINE = '────────────────────────────────────────', sec = (n, t) => ['', LINE, n + '. ' + t, LINE];
-    const ans = LAST && LAST.q === q && LAST.a ? LAST.a.slice(0, 900) : '(' + BOT() + ' no encontró una respuesta)';
-    let it = null; try { it = intentOf(q); } catch (e) { /* nada */ }
+    const ans = LAST && LAST.q === q && LAST.a ? LAST.a.slice(0, 900) : ui('g_noans');
+    let it = null; try { it = intentOf(q); } catch (e) { /* nothing */ }
     const m = it && metricOf(it.n);
     const extra = (C.context && C.context()) || {};
-    const ctx = ['• Aplicación: ' + (C.appName || '–'), '• Usuario: ' + (me.name ? me.name + ' · ' : '') + (me.email || '–') + (me.level ? ' (acceso ' + me.level + ')' : ''), '• Fecha y hora: ' + when,
-      '• Pantalla abierta: ' + (curTab() ? tabName(curTab()) : '–'), '• Idioma: ' + lang(),
-      '• Cómo lo ha entendido ' + BOT() + ': ' + (it ? (m ? 'cifra: ' + pick(m.label, 'es') + ' · periodo: ' + (C.period || period)(it.n).label : 'pregunta de ayuda → «' + it.n + '»') : '–')]
-      .concat(Object.keys(extra).map(k => '• ' + k + ': ' + extra[k]), LAST_ERR ? ['• Error técnico: ' + LAST_ERR] : [], ['• Navegador: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140)]);
-    const head = [ui('rep_hello'), '',
-      'Os escribo porque ' + BOT() + ', el asistente de ' + (C.appName || 'la aplicación') + ', no ha resuelto correctamente la consulta que indico a continuación. Os adjunto el contexto y el historial de la conversación para que podáis revisarlo y mejorar sus respuestas.']
-      .concat(sec(1, 'CONSULTA'), ['«' + q + '»'], comment ? sec('1b', 'COMENTARIO').concat([comment]) : [], sec(2, 'RESPUESTA DE ' + BOT().toUpperCase()), [ans], sec(3, 'CONTEXTO'), ctx, sec(4, 'HISTORIAL DE LA CONVERSACIÓN'));
-    const foot = ['', LINE, '', 'Muchas gracias. Quedo a la espera de vuestra respuesta.', '', 'Un saludo,', me.name || (me.email || '').split('@')[0] || '', '', [C.companyName, C.appName, BOT()].filter(Boolean).join(' · ')];
-    let hist = HISTORY.map(h => '[' + h.t + '] ' + (h.who === 'user' ? 'Usuario' : BOT()) + ': ' + (h.text.length > 450 ? h.text.slice(0, 450) + '…' : h.text)), cut = 0;
-    const build = () => head.concat(hist.length ? hist : ['(sin mensajes)'], foot).join('\n');
+    const ctx = ['• ' + ui('c_app') + ': ' + (C.appName || '–'), '• ' + ui('c_user') + ': ' + (me.name ? me.name + ' · ' : '') + (me.email || '–') + (me.level ? ' (' + ui('c_access') + ' ' + me.level + ')' : ''), '• ' + ui('c_when') + ': ' + when,
+      '• ' + ui('c_tab') + ': ' + (curTab() ? tabName(curTab()) : '–'), '• ' + ui('c_lang') + ': ' + lang(), '• ' + ui('c_how') + ': ' + understood(it, m)]
+      .concat(Object.keys(extra).map(k => '• ' + k + ': ' + extra[k]), LAST_ERR ? ['• ' + ui('c_err') + ': ' + LAST_ERR] : [], ['• ' + ui('c_browser') + ': ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140)]);
+    const head = [ui('rep_hello'), '', ui('g_intro')]
+      .concat(sec(1, ui('g_q')), ['«' + q + '»'], comment ? sec('1b', ui('g_c')).concat([comment]) : [], sec(2, ui('g_a')), [ans], sec(3, ui('g_ctx')), ctx, sec(4, ui('g_h')));
+    const foot = ['', LINE, '', ui('g_thanks'), '', ui('g_regards'), me.name || (me.email || '').split('@')[0] || '', '', [C.companyName, C.appName, BOT()].filter(Boolean).join(' · ')];
+    let hist = HISTORY.map(h => '[' + h.t + '] ' + (h.who === 'user' ? ui('c_user') : BOT()) + ': ' + (h.text.length > 450 ? h.text.slice(0, 450) + '…' : h.text)), cut = 0;
+    const build = () => head.concat(hist.length ? hist : [ui('g_none')], foot).join('\n');
     let body = build();
     while (encodeURIComponent(body).length > 7000 && hist.length > 2) { hist.shift(); cut++; body = build(); }
-    if (cut) { hist.unshift('(… ' + cut + ' mensajes anteriores omitidos por longitud)'); body = build(); }
-    const subj = BOT() + ' · ' + (C.appName ? C.appName + ' · ' : '') + 'Consulta sin resolver: «' + (q.length > 70 ? q.slice(0, 70) + '…' : q) + '»';
+    if (cut) { hist.unshift(ui('g_cut', { n: cut })); body = build(); }
+    const subj = BOT() + ' · ' + (C.appName ? C.appName + ' · ' : '') + ui('g_subj') + ': «' + (q.length > 70 ? q.slice(0, 70) + '…' : q) + '»';
     window.open('https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=' + encodeURIComponent(MAIL()) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
     bot(el('p', { html: esc(ui('sent_data')) + ' (' + mailLink() + ')' }));
   }
 
-  /* ---------- Respuestas de ayuda ---------- */
+  /* ---------- Help answers ---------- */
   function answer(e, it) {
     const L = kbLang(), parts = [el('span', { class: 'hb-tag', text: tabName(e.tab) + (e.view ? ' · ' + e.view : '') }), el('h4', { text: pick(e.title, L) })];
     let order = ['what', 'how', 'where'];
@@ -628,7 +644,7 @@
     const pool = KB().filter(e => e.tab === cur).slice(0, 3 - Math.min(2, ex.length));
     const extra = KB().filter(e => e.tab === 'general').slice(0, Math.max(0, 3 - pool.length - Math.min(2, ex.length)));
     const list = ex.slice(0, 2).map(x => ({ label: x, run: () => ask(x) })).concat(pool.concat(extra).map((e, i) => {
-      const k = ['q_what', 'q_how', 'q_where'][i % 3], x = pick(e.title, L).replace(/^(La|El|Los|Las|The) /, a => a.toLowerCase());   // «¿Qué es la pantalla…?»
+      const k = ['q_what', 'q_how', 'q_where'][i % 3], x = pick(e.title, L).replace(/^(La|El|Los|Las|The) /, a => a.toLowerCase());   // "¿Qué es la pantalla…?"
       return { label: ui(k, { x }), run: () => { user(ui(k, { x })); answer(e, { how: k === 'q_how', where: k === 'q_where', what: k === 'q_what' }); } };
     }));
     if (list.length) { bot(el('p', { text: ui('try') })); chips(list); }
@@ -645,8 +661,8 @@
     let it; try { it = intentOf(q); } catch (err) { return oops(err); }
     think(() => {
       if (it.caps && !metricOf(it.n)) return capsAnswer();
-      if (C.figure && C.figure(q, it, API)) return;                    // el adaptador responde él mismo (cifras avanzadas)
-      if (runMetric(q, it)) return;                                    // métricas registradas
+      if (C.figure && C.figure(q, it, API)) return;                    // the adapter answers itself (advanced figures)
+      if (runMetric(q, it)) return;                                    // registered metrics
       const res = search(it.n, it), best = res[0];
       const weak = best && !it.what && !it.how && !it.where && best.cov < .5 && best.s < 8;
       if (!best || best.s < 2.5 || weak) {
@@ -666,7 +682,7 @@
     });
   }
 
-  /* ---------- Interfaz ---------- */
+  /* ---------- Interface ---------- */
   function texts() {
     if (!panel) return;
     panel.querySelector('.hb-sub').textContent = ui('sub');
@@ -685,7 +701,7 @@
     panel.append(log, form);
     panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     document.body.appendChild(panel);
-    const anchor = C.dockAfter && document.querySelector(C.dockAfter);   // botón para reabrirlo en el menú (opcional)
+    const anchor = C.dockAfter && document.querySelector(C.dockAfter);   // button to reopen it from the menu (optional)
     if (anchor) {
       dock = el('div', { class: 'hb-dock' });
       const db = el('button', { type: 'button' }, [avatar(), el('span', {}, [el('span', { class: 'hb-open' }), el('small', { class: 'hb-open-sub' })])]);
@@ -698,15 +714,15 @@
   function open(silent) {
     panel.hidden = false; if (dock) dock.hidden = true; hideFab();
     if (!greeted) { greeted = true; whenUser(() => { bot(el('p', { text: ui('hello') })); suggestions(); }); }
-    if (C.onOpen) try { C.onOpen(API); } catch (e) { /* nada */ }      // p. ej. precargar opciones mientras el usuario escribe
+    if (C.onOpen) try { C.onOpen(API); } catch (e) { /* nothing */ }   // e.g. preload options while the user types
     if (silent !== true) setTimeout(() => input.focus(), 50);
   }
   function close() { panel.hidden = true; if (dock) dock.hidden = false; showFab(true); }
 
-  /* ---------- Llamadas al servidor: google.script.run con memoria de 10 min (sin coste) ---------- */
+  /* ---------- Server calls: google.script.run with a 10-minute memo (no cost) ---------- */
   const RUN_MEMO = new Map();
   function run(fn) {
-    if (C.run) return C.run.apply(null, arguments);                    // la app ya tiene su App.run: se usa ese
+    if (C.run) return C.run.apply(null, arguments);                    // the app already has its own App.run: use that one
     const args = Array.prototype.slice.call(arguments, 1), key = fn + '|' + JSON.stringify(args), hit = RUN_MEMO.get(key);
     if (hit && Date.now() - hit.t < 600000) return hit.p;
     const p = new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null, args))
@@ -717,7 +733,7 @@
   const API = { el, esc, bot, user, chips, wait: showWait, oops, ui, fmt, norm, intentOf, period, search, answer, feedback, run, lang, kbLang, pick,
     figureAnswer, setContext: (m, scope) => { CTX = { m, scope }; }, get context() { return CTX; }, MONTHS };
 
-  /** Arranque: Brisi.init({ appName, ... }) — ver core/BrisiAdapter.template.html */
+  /** Start-up: Brisi.init({ appName, ... }) — see src/BrisiAdapter.html (a complete example) */
   function init(cfg) {
     C = cfg || {};
     if (window.VNLU && C.vocab) window.VNLU.extend(C.vocab);
@@ -726,6 +742,6 @@
   }
   window.Brisi = { init, open: () => open(), close: () => close(), ask: q => { open(); ask(q); }, parse: q => { const it = intentOf(q), m = metricOf(it.n); return { n: it.n, it, metric: m && m.k, scope: m ? (C.period || period)(it.n) : null, kb: m ? null : ((search(it.n, it)[0] || {}).x || {}).e }; },
     api: API, mascotSvg, Mascot };
-  Object.freeze(window.Brisi);   // otro script de la página no puede sustituir la API de Brisi
+  Object.freeze(window.Brisi);   // no other script on the page can replace Brisi's API
 })();
 </script>

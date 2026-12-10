@@ -1,61 +1,67 @@
 /**
- * CONFIGURACIÓN DE BRISI · EJEMPLO
+ * BRISI CONFIGURATION · EXAMPLE
  * ------------------------------------------------------------------------------------------------
- * Copia este archivo como  src/config.js  y cambia los valores. src/config.js está en .gitignore:
- * la configuración real (IDs de hojas, correos, accesos) NUNCA se sube al repositorio.
+ * Copy this file to  src/config.js  and change the values. src/config.js is in .gitignore:
+ * the real configuration (sheet IDs, emails, access list) is NEVER committed.
  *
- * Todos los valores de aquí son de ejemplo, de la empresa ficticia «Brisa Homes». Los dominios usan
- * .example (reservado por la IANA para documentación): no existen y no reciben correo.
+ * Every value here is an example from the fictitious company "Brisa Homes". The domains use
+ * .example (reserved by IANA for documentation): they do not exist and receive no email.
  *
- * Valores sensibles: además de aquí, puedes ponerlos en «Propiedades del script» de Apps Script
- * (Configuración del proyecto › Propiedades del script). Si existen, mandan sobre este archivo:
+ * Sensitive values: you can also set them as Apps Script "Script properties"
+ * (Project settings › Script properties). When present, they override this file:
  *   SPREADSHEET_ID, SUPPORT_EMAIL, DATA_SOURCE
+ *
+ * Texts shown to users (APP_NAME, SUPPORT_NAME) accept a plain string or one value per language: { en, es }.
  * ------------------------------------------------------------------------------------------------
  */
 var BRISI_CONFIG = {
-  // ---- Identidad (sale en la interfaz, en el saludo y en el correo de soporte)
+  // ---- Identity (shown in the interface, in the greeting and in the support email)
   COMPANY_NAME: 'Brisa Homes',
-  APP_NAME: 'Panel Comercial',
+  APP_NAME: { en: 'Sales Dashboard', es: 'Panel Comercial' },
   BOT_NAME: 'Brisi',
-  TIMEZONE: 'Etc/UTC',              // zona horaria para las fechas del correo, p. ej. 'Europe/Paris'
+  TIMEZONE: 'Etc/UTC',              // time zone for dates in emails, e.g. 'Europe/Paris'
 
-  // ---- Origen de los datos
-  //   'sample' → datos sintéticos incluidos (src/SampleData.gs). Ideal para probar o hacer una demo.
-  //   'sheet'  → una hoja de cálculo de Google con las pestañas de SHEETS (importa data/sample/*.csv como plantilla).
+  // ---- Language: the interface starts in DEFAULT_LANG; users can switch with the EN/ES button (remembered in the browser).
+  //      Brisi understands questions in both languages whatever the interface language is.
+  DEFAULT_LANG: 'en',               // 'en' or 'es'
+
+  // ---- Data source
+  //   'sample' → bundled synthetic data (src/SampleData.gs). Ideal to try it out or for a demo.
+  //   'sheet'  → a Google Sheet with the tabs in SHEETS (import data/sample/*.csv as a template).
   DATA_SOURCE: 'sample',
-  SPREADSHEET_ID: 'REEMPLAZA_CON_EL_ID_DE_TU_HOJA',   // solo con DATA_SOURCE 'sheet' (la parte de la URL entre /d/ y /edit)
-  SHEETS: { offices: 'Oficinas', agents: 'Agentes', activity: 'Actividad' },
-  CACHE_SECONDS: 21600,             // caché del servidor (CacheService, máx. 6 h). Las pantallas y Brisi comparten la lectura.
-  SHIFT_SAMPLE_TO_CURRENT_YEAR: true, // la demo siempre «vive» en el año actual: los datos sintéticos se desplazan de año
-  SHEET_READS_PER_USER_PER_HOUR: 30,   // lecturas de la hoja (fallos de caché) por usuario y hora: tope ante abuso
+  SPREADSHEET_ID: 'REPLACE_WITH_YOUR_SHEET_ID',   // only with DATA_SOURCE 'sheet' (the part of the URL between /d/ and /edit)
+  SHEETS: { offices: 'Offices', agents: 'Agents', activity: 'Activity' },
+  CACHE_SECONDS: 21600,             // server cache (CacheService, max. 6 h). The screens and Brisi share the same read.
+  SHIFT_SAMPLE_TO_CURRENT_YEAR: true, // the demo always "lives" in the current year: synthetic data is shifted by year
+  SHEET_READS_PER_USER_PER_HOUR: 30,   // sheet reads (cache misses) per user per hour: an abuse cap
 
-  // ---- Acceso: quién puede entrar y qué ve. El servidor filtra SIEMPRE (Brisi solo replica las reglas para avisar antes).
-  //   ALL    → todo (dirección)
-  //   OFFICE → solo su oficina (office: id de la oficina)
-  //   AGENT  → solo sus propias cifras (agent: id del agente)
+  // ---- Access: who can get in and what they see. The server ALWAYS filters (Brisi only mirrors the rules to warn early).
+  //   ALL    → everything (management)
+  //   OFFICE → their office only (office: office id)
+  //   AGENT  → their own figures only (agent: agent id)
   ALLOWED_DOMAINS: ['brisahomes.example'],
-  DEFAULT_LEVEL: 'NONE',            // usuarios del dominio que no estén en ACCESS: 'NONE' (sin acceso) o 'ALL', 'OFFICE'...
+  DEFAULT_LEVEL: 'NONE',            // domain users not listed in ACCESS: 'NONE' (no access) or 'ALL', 'OFFICE'...
   ACCESS: {
-    'direccion@brisahomes.example':   { level: 'ALL', name: 'Marina Solís' },
-    'resp.ribera@brisahomes.example': { level: 'OFFICE', office: 'RIB', name: 'Raúl Ortega' },
-    'noa.ferrer@brisahomes.example':  { level: 'AGENT', agent: 'A05', name: 'Noa Ferrer' },
+    'management@brisahomes.example':     { level: 'ALL', name: 'Marina Solís' },
+    'ribera.manager@brisahomes.example': { level: 'OFFICE', office: 'RIB', name: 'Raúl Ortega' },
+    'noa.ferrer@brisahomes.example':     { level: 'AGENT', agent: 'A05', name: 'Noa Ferrer' },
   },
-  // Demo pública: si Google no da el email del visitante (cuenta personal, despliegue para «Cualquiera»),
-  // se usa este usuario de ACCESS. SOLO funciona con DATA_SOURCE 'sample'; con datos reales se ignora.
-  DEMO_USER_EMAIL: '',              // p. ej. 'direccion@brisahomes.example'
+  // Public demo: if Google does not give the visitor's email (personal account, deployment for "Anyone"),
+  // this ACCESS user is used. ONLY works with DATA_SOURCE 'sample'; ignored with real data.
+  DEMO_USER_EMAIL: '',              // e.g. 'management@brisahomes.example'
 
-  // ---- Soporte: «Enviar la pregunta al equipo de datos» (BrisiMail.gs)
-  SUPPORT_NAME: 'Equipo de Datos',
-  SUPPORT_EMAIL: 'datos@brisahomes.example',
-  SUPPORT_MAX_PER_HOUR: 10,         // envíos por usuario y hora
-  SUPPORT_MAX_PER_DAY: 20,          // envíos por usuario y día
-  SUPPORT_MAX_GLOBAL_PER_DAY: 200,  // envíos de toda la app por día (protege la cuota de correo de quien despliega)
+  // ---- Support: "Send the question to the Analytics Team" (BrisiMail.gs). The email is written in DEFAULT_LANG.
+  SUPPORT_NAME: { en: 'Analytics Team', es: 'Equipo de Datos' },
+  SUPPORT_EMAIL: 'data@brisahomes.example',
+  SUPPORT_MAX_PER_HOUR: 10,         // sends per user per hour
+  SUPPORT_MAX_PER_DAY: 20,          // sends per user per day
+  SUPPORT_MAX_GLOBAL_PER_DAY: 200,  // sends for the whole app per day (protects the deployer's email quota)
 
-  // ---- Administración: quién puede ejecutar funciones de mantenimiento (p. ej. clearDataCache) desde la app.
-  //      El propietario del script siempre puede. Cualquier función sin «_» final se puede llamar desde el navegador,
-  //      así que las de mantenimiento comprueban esta lista.
-  ADMINS: [],                       // p. ej. ['datos@brisahomes.example']
+  // ---- Administration: who can run maintenance functions (e.g. clearDataCache) from the app.
+  //      The script owner always can. Any function without a trailing "_" can be called from the browser,
+  //      so maintenance functions check this list.
+  ADMINS: [],                       // e.g. ['data@brisahomes.example']
 
-  // ---- Colores (interfaz y correo). Cambia la marca sin tocar el código.
+  // ---- Colours (interface and email). Change the branding without touching the code.
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#6b7a83', line: '#e3e8eb' },
 };

@@ -1,3 +1,5 @@
+[English](../ARCHITECTURE.md) · **Español**
+
 # Arquitectura de Brisi
 
 Brisi responde con tres fuentes, en este orden: **respuestas avanzadas** del adaptador, **cifras** registradas y **base de ayuda**.
@@ -8,8 +10,8 @@ Si nada encaja con suficiente seguridad, lo dice y ofrece alternativas o escalar
 ```
 pregunta
   │  intentOf()          protege las fechas («3/10» → token), norm(): minúsculas, sin acentos, sin signos
-  │  BrisiNlu.canon()    1. letras repetidas («cuantoooos»)       2. abreviaturas («q», «xq», «nº», «xfa»)
-  │                      3. coloquial («facturao» → «facturado»)  4. palabras pegadas («cuantasvisitas»)
+  │  BrisiNlu.canon()    1. letras repetidas («cuantoooos»)       2. abreviaturas («q», «xq», «nº», «xfa», «pls»)
+  │                      3. coloquial («facturao» → «facturado»)  4. palabras pegadas («cuantasvisitas», «howmany»)
   │                      5. faltas: clave fonética + Levenshtein contra el vocabulario del dominio
   │                         (nombres propios conocidos no se tocan: isProper)
   │                      6. sinónimos y frases hechas → la palabra que entienden las métricas
@@ -17,9 +19,13 @@ pregunta
   { n: texto canónico, what, how, where, data, hello, caps, thanks, bye }
 ```
 
+**Dos idiomas.** Cada idioma (inglés y español) tiene sus propias tablas de normalización: abreviaturas, coloquial, palabras pegadas, sinónimos y vocabulario del dominio.
+La pregunta se normaliza y se compara con los dos, así que se puede preguntar en cualquiera de ellos sea cual sea el idioma de la interfaz. La respuesta se pinta
+siempre en el **idioma de la interfaz**, que se elige con el selector EN/ES de la cabecera de la app (inglés por defecto, `DEFAULT_LANG` en la configuración, se recuerda en el navegador).
+
 **Corrección de faltas** (`correct()`): una palabra conocida no se toca. Si no, se prueba:
 1. una transposición de letras («cpatacion» → «captacion»);
-2. la misma clave fonética (b=v, c/z=s ante e/i, h muda, ll=y, qu=k, g=j ante e/i, letras dobles);
+2. la misma clave fonética (en español: b=v, c/z=s ante e/i, h muda, ll=y, qu=k, g=j ante e/i, letras dobles);
 3. Levenshtein sobre la clave fonética (1 error, 2 si la palabra es larga), prefiriendo palabras que empiezan igual.
 
 Las palabras cortas solo se corrigen si suenan exactamente igual, para no convertir «hacer» en «ayer».
@@ -65,22 +71,22 @@ adaptador: metric.fetch(scope, api)
        └─ Code.gs api_() → requireUser_() → effectiveScope_() → loadData_() → Metrics.gs → { totals, totals_ly }
 ```
 
-- **Periodos** (`period()` del núcleo): sin periodo = del 1 de enero a hoy. Entiende hoy, ayer, esta semana, la semana pasada, últimos N días, este mes, mes pasado, meses por nombre, «de X a Y», años y «año pasado».
+- **Periodos** (`period()` del núcleo): sin periodo = del 1 de enero a hoy. Entiende hoy, ayer, esta semana, la semana pasada, últimos N días, este mes, mes pasado, meses por nombre, «de X a Y», años y «año pasado», en los dos idiomas.
 - **Servidor** (`periodRange_()`): nunca pasa de hoy; con meses sueltos solo suman esos meses; el año anterior son las mismas fechas un año antes.
-- **Errores**: el servidor devuelve `{ error }` legible, el adaptador lo lanza y el núcleo lo enseña con la opción de enviarlo al equipo de datos.
+- **Errores**: el servidor devuelve `{ error }` legible, el adaptador lo lanza y el núcleo lo enseña con la opción de enviarlo al Equipo de Datos.
 
 ## 4. Permisos
 
 | Nivel | Ve | Brisi avisa si pide |
 |---|---|---|
-| `ALL` | Todo | — |
-| `OFFICE` | Su oficina y sus agentes | Comparar oficinas, otra oficina, agentes de otra oficina |
-| `AGENT` | Sus cifras | Rankings, oficinas, otros agentes |
+| `ALL` (Dirección) | Todo | — |
+| `OFFICE` (Responsable de oficina) | Su oficina y sus agentes | Comparar oficinas, otra oficina, agentes de otra oficina |
+| `AGENT` (Agente) | Sus cifras | Rankings, oficinas, otros agentes |
 
 El servidor es la barrera: `effectiveScope_()` recorta la petición o la rechaza con `FORBIDDEN`. `getBootstrap()` da al navegador solo
 los **nombres** de todos los agentes y oficinas (sin cifras), para que Brisi reconozca «visitas de Lucía» y avise en vez de devolver por error las cifras propias.
 
-## 5. Escalado al equipo de datos
+## 5. Escalado al Equipo de Datos
 
 1. «No es esto» o un error → botón «Enviar la pregunta al Equipo de Datos».
 2. Tarjeta en el chat: qué se va a enviar, con un comentario opcional.

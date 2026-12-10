@@ -1,21 +1,54 @@
-MIT License
+Brisi Help-Desk Bot — Proprietary Licence (source-available for evaluation only)
 
-Copyright (c) 2026 Jon Ander Iglesias
+Copyright (c) 2026 Jon Ander Iglesias. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository (the source code, documentation, images, mascot design, sample
+data and every other file in it, together the "Software") is published only so
+that its design and quality can be reviewed. It is NOT open-source software.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do without asking
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   a. Read and review the Software, for example on GitHub.
+   b. Download it and run the included demo (demo/index.html), the tests or the
+      tools on your own computer, solely to evaluate the author's work, for
+      example as part of a recruitment or hiring process.
+
+2. What requires the author's prior written permission
+
+   Any other use, in whole or in part, including but not limited to:
+
+   a. copying, reproducing or storing the Software beyond what section 1 needs;
+   b. modifying it, translating it or creating derivative works from it;
+   c. deploying it, for example as a Google Apps Script project or web app, or
+      using it in any product, service, internal tool or workflow, whether
+      commercial or not;
+   d. distributing, sublicensing, selling, renting or otherwise making it
+      available to third parties;
+   e. using it, or any part of it, to train, fine-tune or evaluate machine
+      learning models, or to build datasets.
+
+   Forking the repository on GitHub creates a copy that is subject to this
+   licence: it does not grant any of the rights listed in this section.
+
+3. Permission
+
+   To ask for permission or a commercial licence, contact the author:
+   Jon Ander Iglesias — hello@jiglesias.es
+
+   Permission is only valid if given in writing (email is enough) and only for
+   the scope stated in it.
+
+4. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+   ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+   WITH THE SOFTWARE OR ITS USE.
+
+5. General
+
+   Any use not expressly allowed in section 1 is reserved. Breaching this
+   licence ends any permission you had under it. The company, people, figures
+   and data in the Software are fictitious.

@@ -1,26 +1,59 @@
 <script>
 /*
- * App anfitriona de ejemplo: «Panel Comercial» de Brisa Homes (empresa ficticia).
- * Sirve para ver a Brisi integrado en una app real de Apps Script: tres pantallas que leen del servidor
- * con App.run (memoria de 10 min compartida con Brisi) y que Brisi puede abrir con App.go(tab, preset).
+ * Sample host app: the "Sales Dashboard" of Brisa Homes (a fictitious company).
+ * It shows Brisi inside a real Apps Script app: three screens that read from the server with App.run
+ * (a 10-minute memo shared with Brisi) and that Brisi can open with App.go(tab, preset).
+ * Bilingual (English / Spanish): App.lang is the current language and App.setLang(l) switches it; the choice is
+ * remembered in the browser and Brisi follows it (App.onLang).
  */
 window.App = (function () {
   'use strict';
   const CFG = window.PUBLIC_CONFIG || {};
+  const LANGS = CFG.langs || ['en', 'es'];
+  const TX = {
+    en: { tabs: { summary: 'Summary', ranking: 'Ranking', trend: 'Trend' }, levels: { ALL: 'Management (all)', OFFICE: 'Office manager', AGENT: 'Agent' },
+      metrics: { leads: 'Leads', visits: 'Visits', valuations: 'Valuations', listings: 'Listings', offers: 'Offers', closings: 'Closings', fees: 'Fees',
+        avg_fee: 'Average fee', conversion: 'Visit → closing conversion', listing_rate: 'Listing rate' },
+      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      year: 'Year', month: 'Month', office: 'Office', figure: 'Figure', by: 'By', agent: 'Agent', all_year: 'Whole year', all_offices: 'All',
+      loading: 'Loading…', vs_ly: 'vs last year', range: 'From {from} to {to}.', ly: 'last year', trend_note: '{m} by month in {y} (colour) and last year (grey).',
+      nav: 'Screens', lang: 'Language',
+      errors: { NO_ACCESS: 'You do not have access to this app.', FORBIDDEN: 'You do not have permission to see that data.', UNKNOWN_AGENT: 'I do not know that agent.',
+        UNKNOWN_METRIC: 'I do not know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
+        INTERNAL: 'I could not calculate the figure. If it happens again, tell the Analytics Team.' } },
+    es: { tabs: { summary: 'Resumen', ranking: 'Ranking', trend: 'Evolución' }, levels: { ALL: 'Dirección (todo)', OFFICE: 'Responsable de oficina', AGENT: 'Agente' },
+      metrics: { leads: 'Leads', visits: 'Visitas', valuations: 'Valoraciones', listings: 'Captaciones', offers: 'Ofertas', closings: 'Cierres', fees: 'Honorarios',
+        avg_fee: 'Ticket medio', conversion: 'Conversión visita → cierre', listing_rate: 'Tasa de captación' },
+      months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+      year: 'Año', month: 'Mes', office: 'Oficina', figure: 'Cifra', by: 'Por', agent: 'Agente', all_year: 'Todo el año', all_offices: 'Todas',
+      loading: 'Cargando…', vs_ly: 'vs año anterior', range: 'Del {from} al {to}.', ly: 'año anterior', trend_note: '{m} por mes en {y} (color) y año anterior (gris).',
+      nav: 'Pantallas', lang: 'Idioma',
+      errors: { NO_ACCESS: 'No tienes acceso a esta aplicación.', FORBIDDEN: 'No tienes permiso para ver esos datos.', UNKNOWN_AGENT: 'No conozco a ese agente.',
+        UNKNOWN_METRIC: 'No conozco esa cifra.', RATE_LIMIT: 'Demasiadas consultas seguidas. Espera unos minutos y vuelve a probar.',
+        INTERNAL: 'No he podido calcular la cifra. Si se repite, avisa al Equipo de Datos.' } },
+  };
   const METRICS = [
-    { k: 'leads', label: 'Leads', unit: 'int' }, { k: 'visits', label: 'Visitas', unit: 'int' },
-    { k: 'valuations', label: 'Valoraciones', unit: 'int' }, { k: 'listings', label: 'Captaciones', unit: 'int' },
-    { k: 'offers', label: 'Ofertas', unit: 'int' }, { k: 'closings', label: 'Cierres', unit: 'int' },
-    { k: 'fees', label: 'Honorarios', unit: 'eur' }, { k: 'avg_fee', label: 'Ticket medio', unit: 'eur' },
-    { k: 'conversion', label: 'Conversión visita → cierre', unit: 'pct' }, { k: 'listing_rate', label: 'Tasa de captación', unit: 'pct' },
+    { k: 'leads', unit: 'int' }, { k: 'visits', unit: 'int' }, { k: 'valuations', unit: 'int' }, { k: 'listings', unit: 'int' }, { k: 'offers', unit: 'int' },
+    { k: 'closings', unit: 'int' }, { k: 'fees', unit: 'eur' }, { k: 'avg_fee', unit: 'eur' }, { k: 'conversion', unit: 'pct' }, { k: 'listing_rate', unit: 'pct' },
   ];
-  const TABS = [{ id: 'resumen', title: 'Resumen' }, { id: 'ranking', title: 'Ranking' }, { id: 'evolucion', title: 'Evolución' }];
-  const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const TABS = ['summary', 'ranking', 'trend'].map(id => ({ id, get title() { return t().tabs[id]; } }));
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? Math.round(v).toLocaleString('es-ES') + ' €' : u === 'pct' ? (v * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %' : Math.round(v).toLocaleString('es-ES');
 
-  // ---- Llamadas al servidor: lecturas get* con memoria de 10 min; una petición igual en curso se reutiliza.
+  // ---- Language: saved choice > configured default > English
+  let lang = (() => { let l = null; try { l = localStorage.getItem('brisi_lang'); } catch (e) { /* no storage */ } return LANGS.indexOf(l) >= 0 ? l : (LANGS.indexOf(CFG.defaultLang) >= 0 ? CFG.defaultLang : 'en'); })();
+  const t = () => TX[lang] || TX.en;
+  const fill = (s, v) => Object.keys(v).reduce((a, k) => a.split('{' + k + '}').join(v[k]), s);
+  /** A configured text in the current language: 'text' or { en, es }. */
+  const tr = v => (v && typeof v === 'object' ? v[lang] || v[CFG.defaultLang] || v.en || v.es || '' : v || '');
+  const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
+  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? Math.round(v).toLocaleString(loc()) + ' €' : u === 'pct' ? (v * 100).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' %' : Math.round(v).toLocaleString(loc());
+  const metricLabel = k => t().metrics[k] || k;
+  /** Text for a server error code ({ error: CODE }) in the current language. */
+  const errorText = code => t().errors[code] || t().errors.INTERNAL;
+  const listeners = [];
+
+  // ---- Server calls: get* reads with a 10-minute memo; an identical request in flight is reused.
   const MEMO = new Map();
   function run(fn, ...args) {
     const key = fn + '|' + JSON.stringify(args), hit = MEMO.get(key);
@@ -30,37 +63,55 @@ window.App = (function () {
     return p;
   }
 
-  const state = { tab: 'resumen', year: new Date().getFullYear(), month: '', office: '', metric: 'fees', by: 'agent' };
-  const api = { run, METRICS, TABS, lang: 'es', boot: null, get current() { return TABS.find(t => t.id === state.tab); }, state, go, filters: () => scopeOf() };
+  const state = { tab: 'summary', year: new Date().getFullYear(), month: '', office: '', metric: 'fees', by: 'agent' };
+  const api = { run, METRICS, TABS, boot: null, get lang() { return lang; }, setLang, onLang: fn => listeners.push(fn), tr, metricLabel, errorText,
+    get current() { return TABS.find(x => x.id === state.tab); }, state, go, filters: () => scopeOf() };
 
   function scopeOf() { return { year: state.year, months: state.month ? [Number(state.month)] : null, office: state.office || null }; }
 
   function applyTheme() {
-    const t = CFG.theme || {}, r = document.documentElement.style;
-    if (t.brand) r.setProperty('--brand', t.brand); if (t.brandDark) r.setProperty('--brand-dark', t.brandDark);
-    if (t.accent) r.setProperty('--accent', t.accent); if (t.ink) r.setProperty('--ink', t.ink);
-    if (t.muted) r.setProperty('--ink-muted', t.muted); if (t.line) r.setProperty('--hairline', t.line);
+    const th = CFG.theme || {}, r = document.documentElement.style;
+    if (th.brand) r.setProperty('--brand', th.brand); if (th.brandDark) r.setProperty('--brand-dark', th.brandDark);
+    if (th.accent) r.setProperty('--accent', th.accent); if (th.ink) r.setProperty('--ink', th.ink);
+    if (th.muted) r.setProperty('--ink-muted', th.muted); if (th.line) r.setProperty('--hairline', th.line);
+  }
+
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0 || l === lang) return;
+    lang = l;
+    try { localStorage.setItem('brisi_lang', l); } catch (e) { /* no storage */ }
+    if (api.boot) { renderShell(); render(); }
+    listeners.forEach(fn => { try { fn(l); } catch (e) { console.error(e); } });
   }
 
   function renderShell() {
-    $('brand').innerHTML = esc(CFG.companyName || '') + ' <span>· ' + esc(CFG.appName || '') + '</span>';
+    document.documentElement.lang = lang;
+    document.title = tr(CFG.appName) + (CFG.companyName ? ' · ' + CFG.companyName : '');
+    $('brand').innerHTML = esc(CFG.companyName || '') + ' <span>· ' + esc(tr(CFG.appName)) + '</span>';
     const u = api.boot.user;
-    $('user').innerHTML = esc(u.name || u.email) + '<br><span class="muted">' + esc({ ALL: 'Dirección (todo)', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }[u.level] || u.level) + '</span>';
+    $('user').innerHTML = esc(u.name || u.email) + '<br><span class="muted">' + esc(t().levels[u.level] || u.level) + '</span>';
+    $('lang').innerHTML = '';
+    $('lang').setAttribute('aria-label', t().lang);
+    LANGS.forEach(l => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = l.toUpperCase(); b.lang = l;
+      b.setAttribute('aria-pressed', String(l === lang)); b.addEventListener('click', () => setLang(l)); $('lang').appendChild(b);
+    });
     $('nav').innerHTML = '';
-    TABS.forEach(t => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = t.title; b.dataset.tab = t.id;
-      b.addEventListener('click', () => go(t.id)); $('nav').appendChild(b);
+    $('nav').setAttribute('aria-label', t().nav);
+    TABS.forEach(x => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = x.title; b.dataset.tab = x.id;
+      b.addEventListener('click', () => go(x.id)); $('nav').appendChild(b);
     });
   }
 
   function renderFilters() {
-    const y0 = new Date().getFullYear(), u = api.boot.user;
-    const opt = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
-    let h = '<label>Año<select id="f-year">' + [y0, y0 - 1].map(y => opt(y, y, state.year)).join('') + '</select></label>';
-    h += '<label>Mes<select id="f-month">' + opt('', 'Todo el año', state.month) + MONTHS.map((m, i) => opt(i + 1, m, state.month)).join('') + '</select></label>';
-    if (u.level === 'ALL') h += '<label>Oficina<select id="f-office">' + opt('', 'Todas', state.office) + api.boot.offices.map(o => opt(o.id, o.name, state.office)).join('') + '</select></label>';
-    if (state.tab !== 'resumen') h += '<label>Cifra<select id="f-metric">' + METRICS.map(m => opt(m.k, m.label, state.metric)).join('') + '</select></label>';
-    if (state.tab === 'ranking' && u.level === 'ALL') h += '<label>Por<select id="f-by">' + opt('agent', 'Agente', state.by) + opt('office', 'Oficina', state.by) + '</select></label>';
+    const y0 = new Date().getFullYear(), u = api.boot.user, T = t();
+    const opt = (v, s, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(s) + '</option>';
+    let h = '<label>' + T.year + '<select id="f-year">' + [y0, y0 - 1].map(y => opt(y, y, state.year)).join('') + '</select></label>';
+    if (state.tab !== 'trend') h += '<label>' + T.month + '<select id="f-month">' + opt('', T.all_year, state.month) + T.months.map((m, i) => opt(i + 1, m, state.month)).join('') + '</select></label>';
+    if (u.level === 'ALL') h += '<label>' + T.office + '<select id="f-office">' + opt('', T.all_offices, state.office) + api.boot.offices.map(o => opt(o.id, o.name, state.office)).join('') + '</select></label>';
+    if (state.tab !== 'summary') h += '<label>' + T.figure + '<select id="f-metric">' + METRICS.map(m => opt(m.k, metricLabel(m.k), state.metric)).join('') + '</select></label>';
+    if (state.tab === 'ranking' && u.level === 'ALL') h += '<label>' + T.by + '<select id="f-by">' + opt('agent', T.agent, state.by) + opt('office', T.office, state.by) + '</select></label>';
     $('filters').innerHTML = h;
     [['f-year', 'year', Number], ['f-month', 'month', String], ['f-office', 'office', String], ['f-metric', 'metric', String], ['f-by', 'by', String]].forEach(([id, k, cast]) => {
       const el = $(id); if (el) el.addEventListener('change', () => { state[k] = cast(el.value); render(); });
@@ -68,51 +119,54 @@ window.App = (function () {
   }
 
   function render() {
+    const T = t();
     document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'page' : 'false'));
     $('title').textContent = api.current.title;
-    if (state.tab === 'evolucion') state.month = '';
+    if (state.tab === 'trend') state.month = '';
     renderFilters();
-    const view = $('view'); view.innerHTML = '<p class="muted">Cargando…</p>';
+    const view = $('view'); view.innerHTML = '<p class="muted">' + T.loading + '</p>';
     const fail = e => { view.innerHTML = '<p class="err">' + esc((e && e.message) || e) + '</p>'; };
-    const check = R => { if (R && R.error) throw new Error(R.error); return R; };
-    if (state.tab === 'resumen') {
+    const check = R => { if (R && R.error) throw new Error(errorText(R.error)); return R; };
+    if (state.tab === 'summary') {
       run('getSummary', scopeOf()).then(check).then(R => {
         view.innerHTML = '<div class="cards">' + METRICS.map(m => {
           const v = R.totals[m.k], ly = R.totals_ly[m.k], d = ly ? (v - ly) / Math.abs(ly) : null;
-          return '<div class="card"><div class="k">' + esc(m.label) + '</div><div class="v">' + fmt(v, m.unit) + '</div>' +
-            '<div class="d ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? '&nbsp;' : (d >= 0 ? '+' : '') + (d * 100).toFixed(1) + ' % vs año anterior') + '</div></div>';
-        }).join('') + '</div><p class="muted">Del ' + R.from + ' al ' + R.to + '.</p>';
+          return '<div class="card"><div class="k">' + esc(metricLabel(m.k)) + '</div><div class="v">' + fmt(v, m.unit) + '</div>' +
+            '<div class="d ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? '&nbsp;' : (d >= 0 ? '+' : '') + (d * 100).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' % ' + T.vs_ly) + '</div></div>';
+        }).join('') + '</div><p class="muted">' + esc(fill(T.range, { from: R.from, to: R.to })) + '</p>';
       }).catch(fail);
     } else if (state.tab === 'ranking') {
       const m = METRICS.find(x => x.k === state.metric);
       run('getRanking', Object.assign(scopeOf(), { metric: state.metric, by: state.by })).then(check).then(R => {
-        view.innerHTML = '<table class="grid"><tr><th>#</th><th>' + (R.by === 'office' ? 'Oficina' : 'Agente') + '</th><th class="n">' + esc(m.label) + '</th></tr>' +
+        view.innerHTML = '<table class="grid"><tr><th>#</th><th>' + (R.by === 'office' ? T.office : T.agent) + '</th><th class="n">' + esc(metricLabel(m.k)) + '</th></tr>' +
           R.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n">' + fmt(r.value, m.unit) + '</td></tr>').join('') + '</table>';
       }).catch(fail);
     } else {
       const m = METRICS.find(x => x.k === state.metric);
       run('getTrend', { year: state.year, metric: state.metric, office: state.office || null }).then(check).then(R => {
         const max = Math.max(1, ...R.months.map(x => Math.max(x.value || 0, x.value_ly || 0)));
-        view.innerHTML = '<div class="bars">' + R.months.map(x => '<div class="b" title="' + esc(MONTHS[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (año anterior: ' + fmt(x.value_ly, m.unit) + ')') + '">' +
-          '<i style="height:' + ((x.value || 0) / max * 85) + '%"></i><em style="height:' + ((x.value_ly || 0) / max * 85) + '%"></em>' + MONTHS[x.month - 1].slice(0, 3) + '</div>').join('') +
-          '</div><p class="muted">' + esc(m.label) + ' por mes en ' + R.year + ' (color) y año anterior (gris).</p>';
+        view.innerHTML = '<div class="bars">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
+          '<i style="height:' + ((x.value || 0) / max * 85) + '%"></i><em style="height:' + ((x.value_ly || 0) / max * 85) + '%"></em>' + T.months[x.month - 1].slice(0, 3) + '</div>').join('') +
+          '</div><p class="muted">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>';
       }).catch(fail);
     }
   }
 
-  /** Cambiar de pantalla. Brisi lo usa con preset = { k: cifra, scope: periodo entendido }. */
+  /** Switch screen. Brisi uses it with preset = { k: figure, scope: understood period }. */
   function go(tab, preset) {
-    if (!TABS.some(t => t.id === tab)) return;
+    if (!TABS.some(x => x.id === tab)) return;
     state.tab = tab;
     if (preset && preset.scope) { if (preset.scope.year) state.year = preset.scope.year; state.month = preset.scope.months && preset.scope.months.length === 1 ? String(preset.scope.months[0]) : ''; }
     if (preset && preset.k && METRICS.some(m => m.k === preset.k)) state.metric = preset.k;
-    render();
+    if (api.boot) render();
   }
 
   function start() {
     applyTheme();
+    document.documentElement.lang = lang;
+    $('view').innerHTML = '<p class="muted">' + t().loading + '</p>';
     run('getBootstrap').then(R => {
-      if (R && R.error) { $('view').innerHTML = '<p class="err">' + esc(R.error) + '</p>'; return; }
+      if (R && R.error) { $('view').innerHTML = '<p class="err">' + esc(errorText(R.error)) + '</p>'; return; }
       api.boot = R; renderShell(); render();
     }).catch(e => { $('view').innerHTML = '<p class="err">' + esc((e && e.message) || e) + '</p>'; });
   }

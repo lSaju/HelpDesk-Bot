@@ -1,13 +1,13 @@
 /**
- * Control de acceso. El servidor es quien manda: cada función pública recorta la petición a lo que el usuario puede ver.
- * Brisi (en el navegador) replica estas reglas en su guard() solo para avisar antes, nunca como única barrera.
+ * Access control. The server is in charge: every public function trims the request to what the user may see.
+ * Brisi (in the browser) mirrors these rules in its guard() only to warn early, never as the only barrier.
  *
- * Niveles: ALL (todo) · OFFICE (su oficina) · AGENT (sus cifras) · NONE (sin acceso)
+ * Levels: ALL (everything) · OFFICE (their office) · AGENT (their own figures) · NONE (no access)
  */
 function currentUser_() {
   var cfg = getConfig_();
   var email = String(Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (!email && cfg.DEMO_USER_EMAIL && cfg.DATA_SOURCE === 'sample') email = String(cfg.DEMO_USER_EMAIL).toLowerCase();   // solo demo con datos sintéticos
+  if (!email && cfg.DEMO_USER_EMAIL && cfg.DATA_SOURCE === 'sample') email = String(cfg.DEMO_USER_EMAIL).toLowerCase();   // demo with synthetic data only
   if (!email) return { email: '', name: '', level: 'NONE' };
   var domain = email.split('@')[1] || '';
   if (cfg.ALLOWED_DOMAINS.length && cfg.ALLOWED_DOMAINS.indexOf(domain) < 0) return { email: email, name: '', level: 'NONE' };
@@ -22,9 +22,9 @@ function requireUser_() {
 }
 
 /**
- * Funciones de mantenimiento: solo el propietario del script (o quien despliega) y los ADMINS de la configuración.
- * Necesario porque cualquier función global sin «_» final se puede llamar desde la consola del navegador
- * (google.script.run.x()) y, con «Ejecutar como: yo», corre con los permisos de quien despliega.
+ * Maintenance functions: only the script owner (or deployer) and the ADMINS in the configuration.
+ * Needed because any global function without a trailing "_" can be called from the browser console
+ * (google.script.run.x()) and, with "Execute as: me", runs with the deployer's permissions.
  */
 function assertAdmin_() {
   var cfg = getConfig_();
@@ -34,14 +34,14 @@ function assertAdmin_() {
   throw new Error('NO_ADMIN');
 }
 
-/** «lucia.navarro@…» → «Lucia Navarro» (solo si no hay nombre en ACCESS). */
+/** "lucia.navarro@…" → "Lucia Navarro" (only if ACCESS has no name). */
 function nameFromEmail_(email) {
   return email.split('@')[0].split(/[._-]/).filter(Boolean).map(function (s) { return s.charAt(0).toUpperCase() + s.slice(1); }).join(' ');
 }
 
 /**
- * Ámbito efectivo de una petición: lo que pide (p.office, p.agent) recortado a lo que el usuario puede ver.
- * Si pide algo fuera de su alcance, error explícito (no se devuelve en silencio otra cosa).
+ * Effective scope of a request: what it asks for (p.office, p.agent) trimmed to what the user may see.
+ * Asking for something out of reach is an explicit error (nothing else is silently returned).
  */
 function effectiveScope_(user, p, data) {
   p = p || {};
@@ -61,7 +61,7 @@ function effectiveScope_(user, p, data) {
   return s;
 }
 
-/** Oficinas y agentes que el usuario puede ver (para los filtros de la app y para que Brisi reconozca nombres). */
+/** Offices and agents the user may see (for the app filters and so Brisi recognises names). */
 function visibleCatalog_(user, data) {
   var agents = data.agents.filter(function (a) {
     return user.level === 'ALL' || (user.level === 'OFFICE' && a[2] === user.office) || (user.level === 'AGENT' && a[0] === user.agent);
