@@ -1,5 +1,5 @@
 {
-  "name": "brisi-helpdesk-bot",
+  "name": "helpdesk-bot",
   "version": "1.0.0",
   "description": "Rule-based help-desk assistant (no AI, no cost) for Google Apps Script apps, shown in a demo with fictitious data.",
   "private": true,

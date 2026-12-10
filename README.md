@@ -13,7 +13,7 @@ It runs **in the user's browser and in Apps Script itself**: no AI models, no ex
 > **Note:** based on a project I built for a real-estate company. This repository is a reimplementation with fictitious data:
 > "Brisa Homes", its offices, agents, figures and processes are all made up.
 
-**Demo:** open [`demo/index.html`](demo/index.html) in your browser (no server needed). At the top you can switch users to see how permissions change, and switch the language between English and Spanish.
+**Live demo:** [lsaju.github.io/HelpDesk-Bot/demo](https://lsaju.github.io/HelpDesk-Bot/demo/) · or open [`demo/index.html`](demo/index.html) locally (no server needed). At the top you can switch users to see how permissions change, and switch the language between English and Spanish.
 
 ![Sample Sales Dashboard with Brisi comparing two agents in a question written with a typo](assets/screenshots/05-comparison-with-typos.png)
 
@@ -172,7 +172,7 @@ Screenshots of the demo (`demo/index.html`) with the fictitious data. Regenerate
 ```bash
 npm install -g @google/clasp
 clasp login
-git clone <this repository> && cd brisi-helpdesk-bot
+git clone <this repository> && cd HelpDesk-Bot
 cp config.example.js src/config.js         # then edit it (see below)
 clasp create --type webapp --title "Sales Dashboard" --rootDir src
 clasp push
@@ -248,7 +248,7 @@ Full guide (adapter, knowledge base, permissions, email and tests): [docs/INTEGR
 ## Structure
 
 ```
-brisi-helpdesk-bot/
+HelpDesk-Bot/
 ├── config.example.js        documented configuration (copy it to src/config.js)
 ├── src/                     Apps Script project (clasp rootDir)
 ├── data/sample/             synthetic data in CSV

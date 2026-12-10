@@ -13,7 +13,7 @@ Funciona **en el navegador del usuario y en el propio Apps Script**: sin modelos
 > **Nota:** basado en un proyecto que desarrollé para una empresa del sector inmobiliario. Este repositorio es una reimplementación con datos ficticios:
 > «Brisa Homes», sus oficinas, agentes, cifras y procesos son inventados.
 
-**Demo:** abre [`demo/index.html`](demo/index.html) en el navegador (no necesita servidor). Arriba puedes cambiar de usuario para ver cómo cambian los permisos, y cambiar el idioma entre inglés y español.
+**Demo en línea:** [lsaju.github.io/HelpDesk-Bot/demo](https://lsaju.github.io/HelpDesk-Bot/demo/) · o abre [`demo/index.html`](demo/index.html) en local (no necesita servidor). Arriba puedes cambiar de usuario para ver cómo cambian los permisos, y cambiar el idioma entre inglés y español.
 
 ![Panel Comercial de ejemplo con Brisi comparando a dos agentes en una pregunta escrita con una falta](assets/screenshots/05-comparison-with-typos.png)
 
@@ -172,7 +172,7 @@ Capturas de la demo (`demo/index.html`) con los datos ficticios y la interfaz en
 ```bash
 npm install -g @google/clasp
 clasp login
-git clone <este repositorio> && cd brisi-helpdesk-bot
+git clone <este repositorio> && cd HelpDesk-Bot
 cp config.example.js src/config.js         # y edítalo (ver abajo)
 clasp create --type webapp --title "Panel Comercial" --rootDir src
 clasp push
@@ -248,7 +248,7 @@ Guía completa (adaptador, base de ayuda, permisos, correo y pruebas): [docs/es/
 ## Estructura
 
 ```
-brisi-helpdesk-bot/
+HelpDesk-Bot/
 ├── config.example.js        configuración documentada (cópiala a src/config.js)
 ├── src/                     proyecto de Apps Script (rootDir de clasp)
 ├── data/sample/             datos sintéticos en CSV
