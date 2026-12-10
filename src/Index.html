@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  /* App anfitriona de ejemplo («Panel Comercial»). Brisi toma estos colores de las variables CSS (--brand, --ink...). */
+  :root { --brand: #0e7c86; --brand-dark: #0a5f67; --accent: #f2994a; --ink: #24323a; --ink-muted: #6b7a83; --on-ink: #fff;
+    --surface: #fff; --surface-alt: #f1f5f6; --hairline: #e3e8eb; --border-strong: #9fb0b8;
+    --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-head: var(--font-text); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/20px var(--font-text); color: var(--ink); background: var(--surface-alt); }
+  .top { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--surface); border-bottom: 3px solid var(--brand); }
+  .top .brand { font-weight: 700; font-size: 17px; } .top .brand span { color: var(--ink-muted); font-weight: 400; }
+  .top .user { margin-left: auto; font-size: 13px; color: var(--ink-muted); text-align: right; }
+  .layout { display: flex; min-height: calc(100vh - 51px); }
+  nav.side { width: 190px; flex: none; background: var(--surface); border-right: 1px solid var(--hairline); padding: 12px 0; }
+  nav.side button { display: block; width: 100%; padding: 9px 16px; border: 0; border-left: 3px solid transparent; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  nav.side button[aria-current="page"] { border-left-color: var(--brand); background: var(--surface-alt); font-weight: 700; }
+  main { flex: 1; padding: 20px 24px 120px; min-width: 0; }
+  h1 { margin: 0 0 14px; font-size: 22px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .filters label { font-size: 12px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 2px; }
+  .filters select { font: inherit; padding: 5px 8px; border: 1px solid var(--border-strong); background: var(--surface); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--hairline); padding: 12px 14px; }
+  .card .k { font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .card .v { font-size: 26px; line-height: 34px; font-variant-numeric: tabular-nums; }
+  .card .d { font-size: 12px; } .up { color: #1a7f37; } .down { color: #b42318; }
+  table.grid { border-collapse: collapse; width: 100%; max-width: 640px; background: var(--surface); }
+  table.grid th, table.grid td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); text-align: left; }
+  table.grid td.n, table.grid th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 220px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); }
+  .bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--ink-muted); }
+  .bars .b i { display: block; width: 70%; background: var(--brand); min-height: 1px; }
+  .bars .b em { display: block; width: 70%; background: var(--hairline); min-height: 1px; margin-top: 2px; }
+  .muted { color: var(--ink-muted); font-size: 12px; } .err { color: #b42318; }
+  @media (max-width: 700px) { nav.side { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" id="brand"></div>
+  <div class="user" id="user"></div>
+</header>
+<div class="layout">
+  <nav class="side" id="nav" aria-label="Pantallas"></nav>
+  <main>
+    <h1 id="title"></h1>
+    <div class="filters" id="filters"></div>
+    <section id="view" aria-live="polite"><p class="muted">Cargando…</p></section>
+  </main>
+</div>
+<script>window.PUBLIC_CONFIG = <?!= publicConfig ?>;</script>
+<?!= include_('App'); ?>
+<?!= include_('BrisiNlu'); ?>
+<?!= include_('BrisiKb'); ?>
+<?!= include_('BrisiCore'); ?>
+<?!= include_('BrisiAdapter'); ?>
+</body>
+</html>

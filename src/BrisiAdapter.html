@@ -1,0 +1,203 @@
+<script>
+/*
+ * ADAPTADOR DE BRISI para el «Panel Comercial» (app de ejemplo de Brisa Homes, empresa ficticia).
+ * Es lo ÚNICO propio de cada app, junto con su base de ayuda (BrisiKb). El núcleo (BrisiCore + BrisiNlu) no se toca.
+ *
+ * Reglas:
+ *   1. Brisi solo da información que la app YA ENSEÑA: cada cifra llama a la MISMA función del servidor que su pantalla
+ *      (getSummary, getRanking, getTrend), con el mismo payload. Mismos permisos, misma caché, ninguna lectura extra.
+ *   2. Los permisos los aplica el servidor. guard() los replica en el navegador solo para avisar antes y con un texto claro.
+ *   3. Las preguntas llegan normalizadas: minúsculas, sin acentos y corregidas por BrisiNlu.canon().
+ */
+(function () {
+  'use strict';
+  const boot = () => (window.App && App.boot) || {};
+  const me = () => boot().user || {};
+  const N = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const check = R => { if (R && R.error) throw new Error(R.error); return R; };
+
+  // ---- 1. Cifras. rx = cómo la pide la gente. Lo más específico primero (el núcleo usa la primera que encaja).
+  const L = (es, en) => ({ es, en });
+  const METRICS = [
+    { k: 'avg_fee', unit: 'eur', label: L('Ticket medio', 'Average fee'), rx: /\b(ticket( medio)?|honorarios? (medios?|por (cierre|operacion|venta))|comision media)\b/ },
+    { k: 'conversion', unit: 'pct', label: L('Conversión visita → cierre', 'Viewing → closing conversion'), rx: /\b(conversion|tasa de cierre|ratio (de )?(visitas? (a|en) cierres?|cierre))\b/ },
+    { k: 'listing_rate', unit: 'pct', label: L('Tasa de captación', 'Listing rate'), rx: /\b((tasa|ratio|porcentaje) de captacion|captaciones? (sobre|por) valoraciones?)\b/ },
+    { k: 'fees', unit: 'eur', label: L('Honorarios', 'Fees'), rx: /\b(honorarios|facturado|facturados|facturacion|facturamos|factura|comision(es)?|ingresos)\b/ },
+    { k: 'closings', unit: 'int', label: L('Cierres', 'Closings'), rx: /\b(cierres?|cerrado|cerrados|cerramos|vendido|vendidos|vendimos|ventas|operaciones)\b/ },
+    { k: 'offers', unit: 'int', label: L('Ofertas', 'Offers'), rx: /\b(ofertas?|ofertado|ofertados)\b/ },
+    { k: 'listings', unit: 'int', label: L('Captaciones', 'Listings'), rx: /\b(captaciones?|captado|captados|captamos|capte|captar|encargos?|cartera nueva)\b/ },
+    { k: 'valuations', unit: 'int', label: L('Valoraciones', 'Valuations'), rx: /\b(valoraciones?|valorado|valorados|valoramos|valore)\b/ },
+    { k: 'visits', unit: 'int', label: L('Visitas', 'Viewings'), rx: /\b(visitas?|visitado|visitados|visitamos|visite)\b/ },
+    { k: 'leads', unit: 'int', label: L('Leads', 'Leads'), rx: /\b(leads?|contactos?)\b/ },
+  ].map(m => Object.assign(m, {
+    tab: 'resumen',
+    fetch: (s, api) => api.run('getSummary', { year: s.year, months: s.months, from: s.from, to: s.to }).then(check)
+      .then(R => ({ value: R.totals[m.k], compare: R.totals_ly[m.k] })),
+  }));
+  const metricIn = n => METRICS.find(m => m.rx.test(n));
+
+  // ---- 2. Nombres que la app conoce (agentes y oficinas): para reconocerlos y para que BrisiNlu no los «corrija».
+  function names() {
+    const b = boot(), dir = b.directory || { agents: [], offices: [] };
+    const vis = new Set((b.agents || []).map(a => a.name));
+    const agents = dir.agents.map(name => {
+      const a = (b.agents || []).find(x => x.name === name);
+      return { name, id: a && a.id, visible: vis.has(name), full: N(name), first: N(name).split(' ')[0] };
+    });
+    const offices = dir.offices.map(name => {
+      const o = (b.offices || []).find(x => x.name === name);
+      return { name, id: o && o.id, visible: !!o, key: N(name) };
+    });
+    return { agents, offices };
+  }
+  const has = (n, w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(n);
+  function entities(n) {
+    const { agents, offices } = names();
+    const ag = agents.filter(a => has(n, a.full) || has(n, a.first));
+    const of = offices.filter(o => has(n, 'oficina ' + o.key) || has(n, o.key));
+    return { agents: ag, offices: of };
+  }
+
+  // ---- 3. Permisos (igual que el servidor). Devuelve el aviso o null.
+  const RANK = /\b(ranking|clasificacion|quien|quienes|top|mejores|peores|(mejor|peor) (agente|oficina|consultor)|que (agente|oficina|consultor)|por (agente|oficina))\b/;
+  function guard(scope, metric, n) {
+    const u = me(), e = entities(n);
+    const hidden = e.agents.concat(e.offices).filter(x => !x.visible).map(x => x.name);
+    if (u.level === 'AGENT' && (RANK.test(n) || /\boficinas?\b/.test(n)))
+      return 'Como agente ves tus propias cifras: no puedo darte rankings ni cifras de otros agentes u oficinas.';
+    if (u.level === 'OFFICE' && /\b(oficinas|por oficina|que oficina|otras? oficinas?|entre oficinas)\b/.test(n))
+      return 'Como responsable de oficina ves los datos de tu oficina: no puedo comparar oficinas ni darte cifras de otras.';
+    if (hidden.length) return 'No tienes permiso para ver las cifras de ' + hidden.join(' y ') + '. Te puedo dar las de tu ámbito.';
+    return null;
+  }
+
+  // ---- 4. Respuestas avanzadas: rankings, evolución, mejor mes, comparativas y cifras de un agente u oficina.
+  let FCTX = null;                                                     // contexto para «¿y en octubre?», «¿y Hugo?»
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  /**
+   * Decide qué hacer con una pregunta. Función pura (sin pantalla ni servidor): se prueba en Node (tests/run.mjs).
+   * it = intentOf(q) del núcleo; ctx = contexto de la respuesta anterior de figure() (para «¿y en octubre?»).
+   * Devuelve null (que responda el núcleo: cifra simple o ayuda), { deny } (sin permiso) o { mode, m, ent, by, low, top }.
+   */
+  function plan(it, ctx) {
+    if (it.what || it.how || it.where) return null;                    // «qué es / cómo se calcula / dónde» → base de ayuda
+    const n = it.n, e = entities(n);
+    let m = metricIn(n);
+    const follow = !m && !!ctx && /^(y|e|and|tambien|ahora|pero)\b|^(de|del|en|para) /.test(n);
+    const mode = /\b(mejor|peor) mes\b/.test(n) ? 'best' : /\b(evolucion|por meses|por mes|mes a mes|cada mes|mensual|tendencia)\b/.test(n) ? 'trend'
+      : (e.agents.length > 1 || e.offices.length > 1) ? 'vs' : RANK.test(n) ? 'rank' : (e.agents.length || e.offices.length) ? 'one' : follow ? ctx.mode : null;
+    if (!mode) return null;                                            // cifra «normal»: la responde el núcleo (métricas)
+    if (!m) m = follow ? ctx.m : null;
+    if (!m) {
+      if (mode === 'one' || mode === 'vs' || mode === 'rank' && !/\b(ranking|top|clasificacion)\b/.test(n)) return null;   // sin cifra: a la ayuda
+      m = METRICS.find(x => x.k === 'fees');                           // «ranking» o «evolución» a secas: honorarios
+    }
+    const deny = guard(null, m, n);
+    if (deny) return { deny };
+    const ent = follow && !e.agents.length && !e.offices.length ? ctx.e : e;
+    const by = /\b(oficinas?|por oficina|que oficina)\b/.test(n) ? 'office' : 'agent', low = /\b(peor(es)?|menos)\b/.test(n);
+    const top = Math.min(12, Number((n.match(/\btop (\d{1,2})\b/) || n.match(/\b(\d{1,2}) (mejores|peores|primeros)\b/) || [])[1]) || 5);
+    return { mode, m, ent, by, low, top, follow };
+  }
+
+  function figure(q, it, api) {
+    // Seguimiento solo si la última cifra la dio este figure() (si la dio el núcleo, el núcleo se encarga)
+    const P = plan(it, FCTX && api.context && api.context.scope === FCTX.scope ? FCTX : null);
+    if (!P) return false;
+    if (P.deny) { api.bot(api.el('p', { text: P.deny })); return true; }
+    const n = it.n, m = P.m, mode = P.mode, ent = P.ent, scope = api.period(n);
+    FCTX = { m, mode, e: ent, scope };
+    api.setContext(m, scope);
+    api.wait();
+    const base = { year: scope.year, months: scope.months, from: scope.from, to: scope.to };
+    const label = extra => ({ es: m.label.es + ' · ' + extra, en: m.label.en + ' · ' + extra });
+    const show = (mm, v) => { api.bot(api.figureAnswer(mm, scope, v)); api.feedback(q); };
+    const oneOf = x => x.id ? (ent.agents.indexOf(x) >= 0 ? { agent: x.id } : { office: x.id }) : {};
+    let p;
+    if (mode === 'rank') {
+      const by = P.by, low = P.low, top = P.top;
+      p = api.run('getRanking', Object.assign({ metric: m.k, by }, base)).then(check).then(R => {
+        const rows = (low ? R.rows.slice().reverse() : R.rows).slice(0, top).map(r => [r.name, r.value]);
+        show(Object.assign({}, m, { tab: 'ranking', label: label(by === 'office' ? 'por oficina' : 'por agente') }), { rows });
+      });
+    } else if (mode === 'trend' || mode === 'best') {
+      const who = ent.agents[0] || ent.offices[0];
+      p = api.run('getTrend', Object.assign({ year: scope.year, metric: m.k }, who ? oneOf(who) : {})).then(check).then(R => {
+        const mm = Object.assign({}, m, { tab: 'evolucion', label: label((who ? who.name + ' · ' : '') + 'por mes') });
+        if (mode === 'trend') return show(mm, { rows: R.months.map(x => [MES[x.month - 1], x.value]) });
+        const low = /\bpeor mes\b/.test(n), arr = R.months.filter(x => x.value != null).sort((a, b) => low ? a.value - b.value : b.value - a.value);
+        if (!arr.length) return show(mm, { value: null, note: 'Sin datos en ' + R.year + '.' });
+        show(Object.assign({}, mm, { label: label((low ? 'peor' : 'mejor') + ' mes' + (who ? ' de ' + who.name : '')) }),
+          { value: arr[0].value, note: MES[arr[0].month - 1] + ' de ' + R.year + '.' });
+      });
+    } else if (mode === 'vs') {
+      const list = ent.agents.length > 1 ? ent.agents : ent.offices;
+      p = Promise.all(list.map(x => api.run('getSummary', Object.assign({}, base, oneOf(x))).then(check)))
+        .then(Rs => show(Object.assign({}, m, { label: label(list.map(x => x.name).join(' vs ')) }), { rows: Rs.map((R, i) => [list[i].name, R.totals[m.k]]) }));
+    } else {
+      const who = ent.agents[0] || ent.offices[0];
+      p = api.run('getSummary', Object.assign({}, base, oneOf(who))).then(check)
+        .then(R => show(Object.assign({}, m, { label: label(who.name) }), { value: R.totals[m.k], compare: R.totals_ly[m.k] }));
+    }
+    p.catch(api.oops);
+    return true;
+  }
+
+  // ---- 5. Arranque
+  const cfg = window.PUBLIC_CONFIG || {};
+  Brisi.init({
+    appName: cfg.appName || 'Panel Comercial',
+    companyName: cfg.companyName || '',
+    name: cfg.botName || 'Brisi',
+    mail: cfg.supportEmail || '',
+    supportName: cfg.supportName || '',
+    lang: () => 'es',
+    run: (...a) => App.run(...a),                                      // la misma memoria de 10 min que las pantallas
+    kb: () => window.BRISI_KB,
+    tabs: [
+      { id: 'resumen', title: { es: 'Resumen', en: 'Summary' } },
+      { id: 'ranking', title: { es: 'Ranking', en: 'Ranking' } },
+      { id: 'evolucion', title: { es: 'Evolución', en: 'Trend' } },
+    ],
+    currentTab: () => (window.App && App.current ? App.current.id : null),
+    go: (tab, preset) => App.go(tab, preset),
+    metrics: METRICS,
+    figure,
+    guard: (scope, metric, n) => guard(scope, metric, n),
+    scopeLine: () => { const u = me(), o = (boot().offices || [])[0]; return u.level === 'ALL' ? 'toda la empresa' : u.level === 'OFFICE' ? 'oficina ' + (o ? o.name : '') : 'tus cifras'; },
+    isProper: w => { const { agents, offices } = names(); return agents.some(a => a.full.split(' ').indexOf(w) >= 0) || offices.some(o => o.key.split(' ').indexOf(w) >= 0); },
+    vocab: {
+      words: ['honorarios', 'captaciones', 'valoraciones', 'conversion', 'ticket', 'ranking', 'evolucion', 'oficina', 'agente'],
+      phrases: [
+        [/\b(comerciales|consultores|asesores|vendedores)\b/g, 'agentes'],
+        [/\b(sucursal(es)?|delegacion(es)?|tiendas?)\b/g, 'oficina'],
+        [/\b(clasificacion|podium|podio)\b/g, 'ranking'],
+      ],
+    },
+    // Ejemplos y capacidades según el nivel: no se ofrece lo que este usuario no puede pedir (getters: se leen al usarlos)
+    examples: { get es() {
+      const l = me().level;
+      return l === 'AGENT' ? ['¿Cuántas visitas llevo este mes?', '¿Cuál ha sido mi mejor mes en captaciones?']
+        : ['¿Cuánto hemos facturado este año?', '¿Quién ha captado más en octubre?'];
+    } },
+    capabilities: { get es() {
+      const l = me().level;
+      return [
+        'Cifras del panel por periodo: «cierres en marzo», «visitas la semana pasada», «honorarios de 2025».',
+        l === 'ALL' ? 'Rankings y comparativas: «top 3 en captaciones», «Lucía vs Hugo en visitas», «ranking de oficinas».'
+          : l === 'OFFICE' ? 'Rankings y comparativas de tu oficina: «top 3 en captaciones», «quién ha hecho más visitas».' : null,
+        'Evolución: «evolución de los cierres este año», «mejor mes en honorarios».',
+        'Qué significa cada cifra, cómo se calcula y en qué pantalla está.',
+        'Si no sé algo, lo envío al Equipo de Datos con nuestra conversación.',
+      ].filter(Boolean);
+    } },
+    user: () => me(),
+    context: () => { const s = (window.App && App.state) || {}; return { 'Filtros de la pantalla': [s.year, s.month ? 'mes ' + s.month : 'todo el año', s.office || 'todas las oficinas'].join(' · ') }; },
+    sendReport: 'sendBrisiReport',
+    // Precarga en segundo plano al abrir el chat: el resumen del año queda en la memoria compartida y la primera cifra sale al momento
+    onOpen: api => { api.run('getSummary', { year: new Date().getFullYear(), months: null }).catch(() => {}); },
+  });
+  // Para las pruebas y la consola. Congelado: otro script de la página no puede sustituirlo.
+  window.BrisiAdapter = Object.freeze({ plan, guard, entities, metricIn, METRICS });
+})();
+</script>

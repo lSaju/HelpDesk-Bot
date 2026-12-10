@@ -1,0 +1,15 @@
+{
+  "name": "brisi-helpdesk-bot",
+  "version": "1.0.0",
+  "description": "Asistente de ayuda sin IA y sin coste para apps de Google Apps Script (demo con datos ficticios).",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "data": "node tools/generate-sample-data.mjs",
+    "demo": "node tools/build-demo.mjs",
+    "build": "node tools/generate-sample-data.mjs && node tools/build-demo.mjs && node tests/run.mjs"
+  }
+}

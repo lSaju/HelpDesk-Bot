@@ -1,0 +1,730 @@
+<style>
+/* ===== Brisi · núcleo del asistente (portable). Sin IA ni coste: todo ocurre en el navegador. =====
+   Colores: usa las variables CSS de la app anfitriona si existen (--surface, --ink, --brand...) y, si no, estos valores por defecto. */
+.hb-panel { position: fixed; right: 20px; bottom: 20px; z-index: 900; width: 380px; max-width: calc(100vw - 32px); height: min(580px, calc(100vh - 40px));
+  background: var(--surface, #fff); color: var(--ink, #303030); border: 1px solid var(--hairline, #e5e5e5); border-top: 3px solid var(--brand, #0e7c86); display: flex; flex-direction: column;
+  box-shadow: 0 12px 32px rgba(0,0,0,.14); transform-origin: bottom right; animation: hb-in .28s cubic-bezier(.2,.8,.2,1); font-family: var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
+.hb-panel[hidden] { display: none; }
+@keyframes hb-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.hb-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--hairline, #e5e5e5); }
+.hb-head .hb-av { width: 44px; height: 44px; flex: none; }
+.hb-head .hb-name { font: 400 20px/24px var(--font-head, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
+.hb-head .hb-sub { font-size: 12px; line-height: 16px; color: var(--ink-muted, #6b6b6b); }
+.hb-head .hb-x { margin-left: auto; width: 36px; height: 36px; border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; color: var(--ink, #303030); }
+.hb-head .hb-x:hover, .hb-head .hb-x:focus-visible { background: var(--surface-alt, #f4f4f4); }
+.hb-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.hb-msg { max-width: 88%; font-size: 14px; line-height: 20px; animation: hb-msg .22s ease-out both; }
+@keyframes hb-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hb-bot { align-self: flex-start; display: grid; grid-template-columns: 28px 1fr; gap: 8px; max-width: 94%; }
+.hb-bot .hb-av { width: 28px; height: 28px; margin-top: 2px; }
+.hb-bot .hb-bub { background: var(--surface-alt, #f4f4f4); padding: 10px 12px; }
+.hb-user { align-self: flex-end; background: var(--ink, #303030); color: var(--on-ink, #fff); padding: 8px 12px; }
+.hb-bub p { margin: 0 0 6px; } .hb-bub p:last-child { margin-bottom: 0; }
+.hb-bub h4 { margin: 0 0 6px; font: 700 15px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
+.hb-bub .hb-tag { display: inline-block; margin-bottom: 6px; font: 700 11px/16px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted, #6b6b6b); }
+.hb-big { font: 400 30px/36px var(--font-head, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+.hb-note { font-size: 12px; color: var(--ink-muted, #6b6b6b); margin-top: 6px; }
+.hb-up { color: #1a7f37; } .hb-down { color: var(--brand, #0e7c86); }
+.hb-sec { margin-top: 8px; } .hb-sec b { display: block; font: 700 11px/16px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); letter-spacing: .06em; text-transform: uppercase; color: var(--brand, #0e7c86); margin-bottom: 2px; }
+.hb-go { margin-top: 10px; border: 1px solid var(--ink, #303030); background: var(--surface, #fff); padding: 6px 10px; cursor: pointer; font: 700 13px/18px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); color: var(--ink, #303030); }
+.hb-go:hover, .hb-go:focus-visible { background: var(--ink, #303030); color: var(--on-ink, #fff); }
+.hb-bub a { color: var(--ink, #303030); font-weight: 700; }
+.hb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 36px; }
+.hb-chip { border: 1px solid var(--hairline, #e5e5e5); background: var(--surface, #fff); color: var(--ink, #303030); padding: 5px 10px; font-size: 13px; line-height: 18px; cursor: pointer; text-align: left; }
+.hb-chip:hover, .hb-chip:focus-visible { border-color: var(--ink, #303030); }
+.hb-typing { display: inline-flex; gap: 4px; padding: 4px 0; } .hb-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted, #6b6b6b); animation: hb-dot 1s infinite; }
+.hb-typing i:nth-child(2) { animation-delay: .15s; } .hb-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes hb-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.hb-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--hairline, #e5e5e5); }
+.hb-form input { flex: 1; min-width: 0; border: 1px solid var(--border-strong, #9a9a9a); padding: 9px 10px; font: 14px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
+.hb-form input:focus { outline: 2px solid var(--ink, #303030); outline-offset: -1px; }
+.hb-form button { border: 0; background: var(--brand, #0e7c86); color: #fff; padding: 0 14px; cursor: pointer; font: 700 13px/1 var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
+.hb-form button:hover, .hb-form button:focus-visible { background: #0a5f67; }
+.hb-dock { padding: 0 0 8px; border-bottom: 1px solid var(--hairline, #e5e5e5); }
+.hb-dock[hidden] { display: none; }
+.hb-dock button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: none; border: 0; border-left: 3px solid transparent; text-align: left; cursor: pointer; font-size: 15px; color: inherit; }
+.hb-dock button:hover, .hb-dock button:focus-visible { background: var(--surface, #fff); border-left-color: var(--brand, #0e7c86); }
+.hb-dock .hb-av { width: 30px; height: 30px; flex: none; }
+.hb-dock small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-muted, #6b6b6b); }
+/* ===== Mascota: una hoja llevada por la brisa, con ojos y cejas ===== */
+.hb-av { display: inline-block; }
+.hb-av svg, .hb-fab svg { display: block; overflow: visible; }
+.v-stroke { fill: none; stroke: var(--brand, #0e7c86); stroke-width: 14; stroke-linecap: butt; stroke-linejoin: round; }
+.v-white { fill: #fff; stroke: #303030; stroke-width: 1.5; }
+.v-pupil { fill: #303030; }
+.v-brow { fill: none; stroke: #303030; stroke-width: 2.3; stroke-linecap: round; }
+.v-shadow { fill: #000; }
+.v-bulb circle { fill: #fff; stroke: #303030; stroke-width: 1.5; }
+.v-bulb .glow { fill: #ffd95a; stroke: none; opacity: .55; }
+.v-bulb path { fill: none; stroke: #303030; stroke-width: 1.5; stroke-linecap: round; }
+.v-ring { fill: none; stroke: #303030; stroke-width: 1.3; animation: hb-ring .45s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes hb-ring { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.6); } }
+.hb-av .v-eye { animation: hb-blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+.hb-av.think svg { animation: hb-think .9s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes hb-blink { 0%, 91%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } 96% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@keyframes hb-think { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.hb-fab { position: fixed; right: 12px; bottom: 6px; z-index: 899; width: 92px; height: 116px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hb-fab[hidden] { display: none; }
+.hb-fab .hb-fig { position: absolute; inset: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.10)); }
+.hb-fab:focus-visible { outline: 2px solid var(--ink, #303030); outline-offset: 4px; }
+.hb-fab .hb-dot { position: absolute; right: 14px; top: 26px; width: 12px; height: 12px; border-radius: 50%; background: var(--brand, #0e7c86); border: 2px solid var(--surface, #fff); transform: scale(0); transition: transform .2s; }
+.hb-fab.ping .hb-dot { transform: scale(1); animation: hb-ping 1.4s ease-out 2; }
+@keyframes hb-ping { 0% { box-shadow: 0 0 0 0 rgba(14,124,134,.5); } 100% { box-shadow: 0 0 0 10px rgba(14,124,134,0); } }
+.hb-tip { position: fixed; right: 112px; bottom: 66px; z-index: 899; max-width: 240px; padding: 8px 12px; background: var(--ink, #303030); color: var(--on-ink, #fff);
+  font: 13px/18px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; transform: translateX(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.hb-tip::after { content: ""; position: absolute; right: -6px; bottom: 14px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink, #303030); }
+.hb-tip.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i { animation: none !important; transition: none !important; } }
+@media (max-width: 600px) { .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); height: calc(100vh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+@media print { .hb-fab, .hb-tip, .hb-panel { display: none; } }
+</style>
+<script>
+/*
+ * BRISI · NÚCLEO PORTABLE. Se copia sin cambios en cada app; lo propio de cada app va en su adaptador (BrisiAdapter) y su base de ayuda (BrisiKb).
+ *
+ * Qué hace el núcleo, igual en cualquier proyecto:
+ *   - La mascota (una hoja con ojos y cejas, dibujada con un solo trazo SVG): flotante abajo a la derecha, se dibuja, saluda, mira el cursor, parpadea, piensa...
+ *   - El chat: burbujas, botones, «Consultando…» mientras espera, errores visibles, «¿Es lo que buscabas?».
+ *   - Entiende frases mal escritas (BrisiNlu.html) y busca en la base de ayuda del proyecto (qué es / cómo se calcula / dónde está).
+ *   - Cifras: el adaptador del proyecto registra sus métricas (Brisi.init({ metrics })) o responde él mismo (figure).
+ *   - «Enviar la pregunta al equipo de soporte»: correo HTML desde el servidor (BrisiMail.gs) o borrador de Gmail, con contexto e historial.
+ * Lo propio de cada app va en su adaptador (ver src/BrisiAdapter.html y docs/INTEGRACION.md).
+ * Regla: Brisi solo da información que la app ya enseña, con las mismas funciones del servidor (mismos permisos y caché).
+ * OJO: nada de apóstrofos dentro de cadenas con comilla simple.
+ */
+(function () {
+  'use strict';
+  let C = {};                                                            // configuración del proyecto (Brisi.init)
+  const MAIL0 = '';                                                    // destinatario de soporte: llega en Brisi.init({ mail })
+  const BOT = () => C.name || 'Brisi';
+  const MAIL = () => C.mail || MAIL0;
+
+  /* ---------- Utilidades (sin depender de la app) ---------- */
+  function el(tag, attrs, kids) {
+    const e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(k => {
+      const v = attrs[k]; if (v == null || v === false) return;
+      if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v);
+    });
+    [].concat(kids || []).forEach(c => c != null && e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+    return e;
+  }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lang = () => (C.lang ? C.lang() : 'es') || 'es';
+  const kbLang = () => (lang() === 'es' || lang() === 'ca' ? 'es' : 'en');
+  const pick = (o, l) => (o ? (typeof o === 'string' ? o : o[l] || o[l === 'es' ? 'en' : 'es'] || '') : '');
+  const KB = () => (C.kb ? (typeof C.kb === 'function' ? C.kb() : C.kb) : window.BRISI_KB) || [];
+  const curTab = () => (C.currentTab ? C.currentTab() : null);
+  const tabName = id => { const t = (C.tabs || []).find(x => x.id === id); return t ? pick(t.title, kbLang()) : (id && id !== 'general' ? id : ui('general')); };
+  const loc = () => (lang() === 'en' ? 'en-GB' : 'es-ES');
+  const fmt = {
+    int: v => new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v || 0),
+    dec: (v, d) => new Intl.NumberFormat(loc(), { maximumFractionDigits: d == null ? 1 : d }).format(v || 0),
+    eur: v => new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v || 0) + ' €',
+    pct: v => new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format((v || 0) * 100) + ' %',
+    days: v => new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v || 0) + (kbLang() === 'es' ? ' días' : ' days'),
+  };
+
+  /* ---------- Textos (el proyecto puede cambiar cualquiera con C.texts = { es: {...}, en: {...} }) ---------- */
+  const UI = {
+    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about {app}…', send: 'Send',
+      hello: 'Hi{who}! I am {bot}, your {app} assistant. Ask me what something means, how it is calculated, where to find it, or ask me for a figure.',
+      try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
+      what: 'What it is', how: 'How it is calculated', where: 'Where to find it', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
+      thanks: 'You are welcome! Anything else?', bye: 'See you! I will be waiting at the bottom right.', general: 'General',
+      fb_q: 'Is this what you were looking for?', fb_yes: 'Yes', fb_no: 'Not this', fb_thanks: 'Great, thanks!', fb_sorry: 'Sorry. What would you like to do?',
+      unsure: 'I am not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
+      send_data: 'Send the question to the {support}', sent_data: 'I have opened an email to the {support} with your question. Check it and send it.',
+      rep_intro: 'I will send the {support} your question, my answer, the context and our conversation ({n} messages). You will get a copy. Do you want to add a comment?', rep_ph: 'Comment (optional): what you expected, the figure you see on screen…', rep_send: 'Send to the {support}', rep_cancel: 'Cancel',
+      rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they will reply to you.', rep_fail: 'I could not send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I will not send it.', rep_hello: 'Hello, {support},',
+      loading: 'Looking it up…', still: 'Still looking it up… the first query of the day can take up to a minute.', slow: 'I got no answer from the server. Try again in a moment; if it happens again, send it to the {support}.',
+      err: 'I could not get the figure right now. Try again in a moment.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters' },
+    es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
+      hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
+      try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
+      what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
+      thanks: '¡De nada! ¿Algo más?', bye: '¡Hasta luego! Me tienes abajo a la derecha.', general: 'General',
+      fb_q: '¿Es lo que buscabas?', fb_yes: 'Sí', fb_no: 'No es esto', fb_thanks: '¡Genial, gracias!', fb_sorry: 'Perdona. ¿Qué quieres hacer?',
+      unsure: 'No estoy seguro de poder responder bien a esto.', maybe: '¿Quizá: {t}?', fb_rephrase: 'Preguntarlo de otra forma', fb_rephrase_t: 'Adelante: prueba con otras palabras, el periodo o el nombre.',
+      send_data: 'Enviar la pregunta al {support}', sent_data: 'He abierto un correo al {support} con tu pregunta. Revísalo y envíalo.',
+      rep_intro: 'Voy a enviar al {support} tu consulta, mi respuesta, el contexto y la conversación ({n} mensajes). Te llegará una copia. ¿Quieres añadir un comentario?', rep_ph: 'Comentario (opcional): qué esperabas, la cifra que ves en pantalla…', rep_send: 'Enviar al {support}', rep_cancel: 'Cancelar',
+      rep_ok: 'Enviado al {support} ({to}). Tienes una copia en tu correo ({cc}); te responderán a ti.', rep_fail: 'No he podido enviarlo desde la app ({e}). Puedo abrirlo como borrador en Gmail.', rep_gmail: 'Abrir en Gmail', rep_cancelled: 'Vale, no lo envío.', rep_hello: 'Hola, {support}:',
+      loading: 'Consultando…', still: 'Sigo consultando… la primera consulta del día puede tardar hasta un minuto.', slow: 'No me ha llegado respuesta del servidor. Prueba de nuevo en un momento; si vuelve a pasar, envíalo al {support}.',
+      err: 'Ahora no he podido sacar la cifra. Prueba en un momento.', caps_t: 'Esto es lo que sé hacer:', vs_ly: 'vs mismo periodo del año anterior', filters: 'Filtros' },
+  };
+  UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
+  UI.pt = Object.assign({}, UI.en, { sub: 'O seu assistente de {app}', send: 'Enviar' });
+  /** Nombre de pila del usuario (C.user().name: «Lucía Navarro» o «Navarro, Lucía»; si no, el correo). Vacío si no hay o es genérico. */
+  function firstName() {
+    const u = (C.user && C.user()) || {};
+    let n = String(u.name || '').trim();
+    if (n.indexOf(',') > 0) n = n.split(',')[1].trim();
+    n = n.split(/[\s·]+/)[0] || String(u.email || '').split('@')[0].split(/[._-]/)[0];
+    if (!n || /^(demo|user|usuario|test)$/i.test(n)) return '';
+    return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
+  }
+  const who = () => { const n = firstName(); return n ? ', ' + n : ''; };   // «¡Hola{who}!» → «¡Hola, Lucía!»
+  /** Espera a que C.user() tenga email o nombre (máx. 20 s) y llama a fn. */
+  function whenUser(fn, t0) {
+    t0 = t0 || Date.now();
+    const u = (C.user && C.user()) || {};
+    if (u.email || u.name || Date.now() - t0 > 20000) return fn();
+    setTimeout(() => whenUser(fn, t0), 300);
+  }
+  function ui(k, v) {
+    const T = C.texts || {}, L = lang();
+    let s = (T[L] && T[L][k]) || (UI[L] && UI[L][k]) || (T.en && T.en[k]) || UI.en[k] || k;
+    v = Object.assign({ app: C.appName || 'la app', bot: BOT(), who: who(), support: C.supportName || (lang() === 'en' ? 'support team' : 'equipo de soporte') }, v || {});
+    Object.keys(v).forEach(x => (s = s.split('{' + x + '}').join(v[x])));
+    return s;
+  }
+
+  /* ---------- Mascota: una hoja (trazo grueso, color de marca) con ojos y cejas ----------
+     El trazo es 1 punto + 6 curvas Bézier: las 5 primeras dibujan la hoja y la última es el tallo, que hace de brazo.
+     Las posturas (MP) solo mueven los puntos 16-18 (el tallo) y se interpolan en cada fotograma (Mascot). */
+  const BODY = [50,121, 22,100,16,62,34,38, 42,26,50,13,60,13, 72,13,80,26,80,44, 80,66,74,90,64,108, 60,116,56,122,54,124, 74,124,86,108,98,80];
+  const bodyPose = over => { const p = BODY.slice(); Object.keys(over).forEach(i => { p[i * 2] = over[i][0]; p[i * 2 + 1] = over[i][1]; }); return p; };
+  const pathD = p => { let s = 'M' + p[0] + ' ' + p[1]; for (let i = 2; i < p.length; i += 6) s += 'C' + p.slice(i, i + 6).map(n => Math.round(n * 100) / 100).join(' '); return s; };
+  const FACE = '<g class="v-face">' +
+    '<g class="v-eye" data-cx="51" data-cy="13"><ellipse class="v-white" cx="51" cy="13" rx="8.6" ry="10.2"/><circle class="v-pupil" cx="52" cy="14.5" r="3.6"/></g>' +
+    '<g class="v-eye" data-cx="70" data-cy="13"><ellipse class="v-white" cx="70" cy="13" rx="8.6" ry="10.2"/><circle class="v-pupil" cx="71" cy="14.5" r="3.6"/></g>' +
+    '<path class="v-brow" data-cx="51" data-cy="-3" d="M43.5 -1.5 Q51 -6 58.5 -2.5"/><path class="v-brow" data-cx="70" data-cy="-3" d="M62.5 -2.5 Q70 -6 77.5 -1.5"/></g>';
+  function mascotSvg(full) {
+    if (!full) return '<svg viewBox="4 -12 112 146" width="100%" height="100%"><g class="v-body"><path class="v-stroke" d="' + pathD(BODY) + '"/><g transform="translate(0 3)">' + FACE + '</g></g></svg>';
+    return '<svg viewBox="-14 -44 150 190" width="100%" height="100%"><ellipse class="v-shadow" cx="64" cy="137" rx="36" ry="4.5" opacity=".08"/>' +
+      '<g class="v-body"><path class="v-stroke" d="' + pathD(BODY) + '"/>' + FACE +
+      '<g class="v-bulb" opacity="0"><circle class="glow" r="13"/><circle r="7.5"/><path d="M-3 7 L-3 11 L3 11 L3 7 M-2.5 13.5 L2.5 13.5 M-2 2 Q0 -2 2 2"/>' +
+      '<path d="M0 -12 L0 -16 M10 -8 L13 -11 M-10 -8 L-13 -11 M13 1 L17 1 M-13 1 L-17 1"/></g><g class="v-fx"></g></g></svg>';
+  }
+  function avatar(cls) { const w = el('span', { class: 'hb-av' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); w.innerHTML = mascotSvg(false); return w; }
+
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MP = {
+    waveA: { 16: [76, 122], 17: [92, 100], 18: [104, 60] }, waveB: { 16: [76, 122], 17: [98, 104], 18: [120, 70] },
+    chin: { 16: [78, 120], 17: [106, 86], 18: [88, 62] }, idea: { 16: [78, 120], 17: [100, 88], 18: [106, 46] },
+    point: { 16: [78, 120], 17: [104, 92], 18: [116, 36] }, tap: { 16: [78, 122], 17: [98, 100], 18: [112, 78] },
+    tapHit: { 16: [78, 122], 17: [96, 98], 18: [106, 72] }, coil: { 16: [76, 122], 17: [106, 96], 18: [90, 100] },
+    stretch: { 16: [78, 120], 17: [98, 80], 18: [100, 42] },
+  };
+  const EASE = { io: t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, back: t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2) };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let lastMouse = null, lastMove = Date.now();
+
+  /** Motor de animación de la mascota: estado numérico interpolado y dibujado en cada fotograma (solo mientras se ve). */
+  function Mascot(host) {
+    const q = s => host.querySelector(s), qa = s => Array.prototype.slice.call(host.querySelectorAll(s));
+    const stroke = q('.v-stroke'), body = q('.v-body'), face = q('.v-face'), shadow = q('.v-shadow'), bulb = q('.v-bulb'), fxg = q('.v-fx');
+    const eyes = qa('.v-eye'), pupils = qa('.v-pupil'), brows = qa('.v-brow');
+    const S_REST = { tilt: 0, sx: 1, sy: 1, ty: 0, lBy: 0, lBr: 0, rBy: 0, rBr: 0, lid: 1, px: 0, py: 0, bulb: 0, draw: 1, eyes: 1 };
+    const S = Object.assign({ pts: BODY.slice() }, S_REST);
+    const owner = {}, tweens = new Set();
+    let tid = 0, gen = 0, busy = false, lookLock = false, raf = 0, blinkT = 0;
+    function to(target, ms, ease) {
+      return new Promise(res => {
+        const id = ++tid, from = {}, tgt = {};
+        Object.keys(target).forEach(k => { tgt[k] = k === 'pts' ? (Array.isArray(target.pts) ? target.pts : bodyPose(target.pts)) : target[k]; from[k] = k === 'pts' ? S.pts.slice() : S[k]; owner[k] = id; });
+        tweens.add({ id, from, tgt, ms: ms || 400, ease: ease || EASE.io, t0: performance.now(), res });
+      });
+    }
+    function render() {
+      stroke.setAttribute('d', pathD(S.pts));
+      if (S.draw < 1) { const L = stroke.getTotalLength(); stroke.style.strokeDasharray = L; stroke.style.strokeDashoffset = L * (1 - S.draw); } else stroke.style.strokeDasharray = '';
+      body.setAttribute('transform', 'translate(64 128) rotate(' + S.tilt + ') scale(' + S.sx + ' ' + S.sy + ') translate(-64 ' + (-128 + S.ty) + ')');
+      const fdx = S.pts[12] - 60, fdy = S.pts[13] - 10;
+      face.setAttribute('transform', 'translate(' + fdx + ' ' + fdy + ') translate(60 12) scale(' + S.eyes + ') translate(-60 -12)');
+      eyes.forEach(e => { const cx = +e.dataset.cx, cy = +e.dataset.cy; e.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(1 ' + Math.max(.06, S.lid) + ') translate(' + -cx + ' ' + -cy + ')'); });
+      pupils.forEach(p => p.setAttribute('transform', 'translate(' + S.px + ' ' + S.py + ')'));
+      [[S.lBy, S.lBr], [S.rBy, S.rBr]].forEach((v, i) => brows[i].setAttribute('transform', 'translate(0 ' + v[0] + ') rotate(' + v[1] + ' ' + brows[i].dataset.cx + ' ' + brows[i].dataset.cy + ')'));
+      bulb.setAttribute('transform', 'translate(' + (60 + fdx) + ' ' + (-24 + fdy - 6 * S.bulb) + ') scale(' + Math.max(.001, S.bulb) + ')');
+      bulb.setAttribute('opacity', Math.min(1, S.bulb));
+      const lift = Math.max(0, -S.ty);
+      shadow.setAttribute('rx', 36 * (1 - lift / 60) * S.sx); shadow.setAttribute('opacity', .08 * (1 - lift / 40) * S.draw);
+    }
+    function loop(now) {
+      tweens.forEach(tw => {
+        const u = Math.min(1, (now - tw.t0) / tw.ms), e = tw.ease(u);
+        Object.keys(tw.tgt).forEach(k => {
+          if (owner[k] !== tw.id) return;
+          if (k === 'pts') for (let i = 0; i < S.pts.length; i++) S.pts[i] = tw.from.pts[i] + (tw.tgt.pts[i] - tw.from.pts[i]) * e;
+          else S[k] = tw.from[k] + (tw.tgt[k] - tw.from[k]) * e;
+        });
+        if (u >= 1) { tweens.delete(tw); tw.res(); }
+      });
+      if (!lookLock && lastMouse && !REDUCED) {                          // la mirada sigue al cursor
+        const r = host.getBoundingClientRect(), over = host.parentNode.matches(':hover');
+        const dx = over ? 0 : lastMouse.clientX - (r.left + r.width * .5), dy = over ? 0 : lastMouse.clientY - (r.top + r.height * .3);
+        const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260);
+        S.px += (dx / d * 3.2 * m - S.px) * .18; S.py += (dy / d * 3.4 * m - S.py) * .18;
+      }
+      render(); raf = requestAnimationFrame(loop);
+    }
+    function blink() {
+      blinkT = setTimeout(async () => {
+        if (raf && !busy && S.lid > .9) { await to({ lid: .06 }, 70); await to({ lid: 1 }, 110); if (Math.random() < .25) { await to({ lid: .06 }, 70); await to({ lid: 1 }, 110); } }
+        if (raf) blink();
+      }, 2500 + Math.random() * 3500);
+    }
+    function ring(x, y) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'v-ring'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 6); fxg.appendChild(c); setTimeout(() => c.remove(), 500); }
+    const BROWS0 = { lBy: 0, lBr: 0, rBy: 0, rBr: 0 };
+    const rest = () => to(Object.assign({ pts: BODY, tilt: 0, sx: 1, sy: 1, ty: 0, lid: 1, bulb: 0 }, BROWS0), 450);
+    const A = {
+      async appear(ok) { S.draw = 0; S.eyes = 0; S.bulb = 0; await to({ draw: 1 }, 1100); if (!ok()) return; await to({ eyes: 1 }, 380, EASE.back); if (!ok()) return; await to({ lBy: -3, rBy: -3 }, 160); await to(BROWS0, 220); await A.wave(ok); },
+      async wave(ok) { await to({ pts: MP.waveA, tilt: -3, lBy: -2.5, rBy: -2.5 }, 320); for (let i = 0; i < 3 && ok(); i++) { await to({ pts: MP.waveB }, 220); await to({ pts: MP.waveA }, 220); } },
+      async search(ok) {
+        lookLock = true;
+        await to({ lBy: 2, rBy: 2, lBr: 9, rBr: -9, tilt: -6, px: -3, py: .5, pts: MP.coil }, 380); if (!ok()) return;
+        await sleep(500); await to({ tilt: 6, px: 3 }, 520); if (!ok()) return;
+        await sleep(450); await to({ tilt: 0, px: 0, py: 2.6, sy: .97 }, 380); if (!ok()) return;
+        await sleep(500); await to({ lBy: -3, rBy: -3, lBr: 0, rBr: 0, py: 0, sy: 1 }, 260);
+      },
+      async think(ok) {
+        lookLock = true;
+        await to({ pts: MP.chin, tilt: 4, px: 2, py: -2.6, rBy: -3.5, rBr: 6, lBy: 1 }, 520); if (!ok()) return;
+        await to({ tilt: 2 }, 300); await to({ tilt: 5 }, 300); await to({ tilt: 3 }, 300); if (!ok()) return;
+        await Promise.all([to({ bulb: 1 }, 420, EASE.back), to({ pts: MP.idea, tilt: -2, lBy: -3.5, rBy: -3.5, lBr: 0, rBr: 0, px: 0, py: 0, ty: -4 }, 380, EASE.back)]);
+        await to({ ty: 0 }, 260); await sleep(1500); await to({ bulb: 0 }, 260);
+      },
+      async point(ok) { lookLock = true; await to({ pts: MP.point, tilt: -5, px: 2, py: -2.8, lBy: -2, rBy: -2 }, 420, EASE.back); if (!ok()) return; for (let i = 0; i < 2 && ok(); i++) { await to({ ty: -2 }, 160); await to({ ty: 0 }, 160); } await sleep(900); },
+      async tap(ok) { lookLock = true; await to({ pts: MP.tap, sx: 1.04, sy: 1.04, px: 0, py: 0, lBy: -2, rBy: -2 }, 320); if (!ok()) return; for (let i = 0; i < 3 && ok(); i++) { await to({ pts: MP.tapHit }, 90, EASE.in); ring(S.pts[36], S.pts[37]); await to({ pts: MP.tap }, 160, EASE.out); } await sleep(500); },
+      async stretch(ok) { lookLock = true; await to({ pts: MP.stretch, sy: 1.1, sx: .94, lid: .08, lBy: -3, rBy: -3, ty: -2 }, 700); if (!ok()) return; await sleep(650); await to({ pts: BODY, sy: .97, sx: 1.02, ty: 0 }, 350); await to({ sy: 1, sx: 1, lid: 1 }, 250); },
+      async hop(ok) { await to({ sy: .9, sx: 1.06 }, 130); if (!ok()) return; await to({ sy: 1.05, sx: .97, ty: -16, lBy: -2.5, rBy: -2.5 }, 230, EASE.out); await to({ ty: 0, sy: 1, sx: 1 }, 240, EASE.in); await to({ sy: .93, sx: 1.04 }, 90); await to({ sy: 1, sx: 1 }, 160); },
+    };
+    return {
+      get busy() { return busy; }, moves: Object.keys(A),
+      async play(name) { const g = ++gen, ok = () => g === gen && !!raf; busy = true; try { await A[name](ok); } finally { if (ok()) { await rest(); lookLock = false; busy = false; } } },
+      hover(on) { if (!busy) to(on ? { lBy: -2.5, rBy: -2.5 } : BROWS0, 220); },
+      start() { if (raf) return; raf = requestAnimationFrame(loop); blink(); },
+      stop() { cancelAnimationFrame(raf); raf = 0; clearTimeout(blinkT); gen++; tweens.forEach(t => t.res()); tweens.clear(); Object.assign(S, S_REST, { pts: BODY.slice() }); busy = false; lookLock = false; render(); },
+    };
+  }
+
+  /* ---------- Brisi flotante ---------- */
+  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0;
+  const FAB_TX = {
+    en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I am {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I am here if you need me', hi: 'Hi{who}! Need a figure?',
+      search: ['Looks like you are looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure does not add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
+    es: { aria: 'Abrir a {bot}, el asistente de {app}', intro: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Haz clic en mí y pregúntame cualquier cifra o duda.', hover: '¡Pregúntame!', back: 'Aquí sigo si me necesitas', hi: '¡Hola{who}! ¿Te busco alguna cifra?',
+      search: ['Parece que buscas una cifra. ¿Te ayudo?'], think: ['¡Idea! Pregúntame cómo se calcula una cifra.'], point: ['Si una cifra no te cuadra, pregúntame.'], tap: ['Toc, toc… ¿Sigues ahí?'], stretch: ['Uf, cuántos datos hoy…'], wave: ['¡Hola{who}! ¿Te busco alguna cifra?'] },
+  };
+  function fx(k) {
+    const T = (C.fabTexts && (C.fabTexts[lang()] || C.fabTexts.en)) || {}, B = FAB_TX[lang()] || FAB_TX.en;
+    const v = T[k] || B[k] || FAB_TX.en[k];
+    const sub = s => String(s).split('{app}').join(C.appName || 'la app').split('{bot}').join(BOT()).split('{who}').join(who());
+    return Array.isArray(v) ? v.map(sub) : v && sub(v);
+  }
+  const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  function buildFab() {
+    fab = el('button', { class: 'hb-fab', type: 'button', hidden: true });
+    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span>';
+    tip = el('div', { class: 'hb-tip', role: 'status', 'aria-live': 'polite' });
+    M = Mascot(fab.querySelector('.hb-fig'));
+    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); if (!REDUCED) M.play('hop'); setTimeout(() => open(), REDUCED ? 0 : 380); });
+    fab.addEventListener('mouseenter', () => { M.hover(true); if (!M.busy) say(fx('hover'), 0); });
+    fab.addEventListener('mouseleave', () => { M.hover(false); hideTip(); });
+    document.body.append(fab, tip);
+    document.addEventListener('mousemove', e => { lastMouse = e; lastMove = Date.now(); }, { passive: true });
+  }
+  function showFab(greet) {
+    if (!fab) return;
+    fab.hidden = false; fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria');
+    M.start(); if (REDUCED) return;
+    M.play('appear');
+    // El saludo espera a que la app tenga el usuario (suele llegar del servidor después), para decir «¡Hola, Lucía!». Como mucho 20 s.
+    setTimeout(() => whenUser(() => say(greet === 'intro' ? fx('intro') : greet ? fx('back') : fx('hi'), greet === 'intro' ? 6500 : 2600)), 1500);
+    schedule(9000);
+  }
+  function hideFab() { if (!fab) return; fab.hidden = true; hideTip(); clearTimeout(fabTimer); M.stop(); }
+  function say(text, ms) { if (!tip || !fab || fab.hidden) return; clearTimeout(tipTimer); tip.textContent = text; tip.classList.add('show'); if (ms) tipTimer = setTimeout(hideTip, ms); }
+  function hideTip() { if (tip) tip.classList.remove('show'); }
+  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED) return; fabTimer = setTimeout(playIdle, ms || 9000 + Math.random() * 7000); }
+  function playIdle() {
+    if (!fab || fab.hidden) return;
+    if (fab.matches(':hover') || document.hidden || M.busy) return schedule();
+    const s = Date.now() - lastMove > 45000 ? 'tap' : pickOne(['search', 'search', 'think', 'think', 'wave', 'hop', 'point', 'stretch']);
+    const t = fx(s);
+    if (t) setTimeout(() => say(pickOne([].concat(t)), 3200), s === 'think' ? 1700 : 300);
+    if (s === 'hop') { fab.classList.add('ping'); setTimeout(() => fab && fab.classList.remove('ping'), 2900); }
+    M.play(s).then(() => schedule());
+  }
+
+  /* ---------- Entender la pregunta y buscar en la ayuda (sin IA) ---------- */
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%&]+/g, ' ').trim();
+  const STOP = new Set(('el la los las un una unos unas de del al a en y o que es son se como donde cual cuales por para con sin mi mis tu tus me te lo le les ' +
+    'esto esta este estos estas eso hay ver veo puedo puede saber quiero sale salen significa calcula calculan calculo encuentro encontrar ' +
+    'the a an of in on at to and or is are what how where which do does can i my me you it this that find see calculated calculate mean means ' +
+    'pestana tab dato datos cifra numero cuanto cuantos cuantas cuanta').split(' '));
+  const stem = w => (w.length > 4 ? w.replace(/(es|s)$/, '') : w);
+  const toks = s => norm(s).split(' ').filter(w => w && !STOP.has(w)).map(stem);
+  const RX = {
+    how: /\b(como se (calcula|calculan|cuenta|cuentan|obtiene|obtienen|mide|miden|saca|sacan|define|definen)|como (calcula|cuenta|funciona)|calculo|formula|de donde sale|how (is|are|do|does)|calculat\w*|computed)\b/,
+    where: /\b(donde|en que (pestana|parte|sitio|pantalla)|where|find|encuentro|localizo|lo veo|se ve)\b/,
+    what: /\b(que (es|son|significa|quiere decir)|significa|definicion|what (is|are|does)|meaning|define)\b/,
+    data: /\b(cuant[oa]s?|how (many|much)|dime (el|la|los|las) (cifra|numero|total)|que (cifra|numero|total)|numero (de|total)|number of)\b/,
+    hello: /^(hola|buenas|buenos dias|buenas tardes|hello|hi|hey|bon dia|ola)\b/,
+    caps: /\b(que (sabes|puedes) hacer|que haces|en que (me )?(puedes )?ayudar|ayudame|ayuda|help|como funcionas|quien eres|que (te )?puedo preguntar|dame ejemplos|what can you do)\b/,
+    thanks: /\b(gracias|thanks|thank you|merci|grazie|obrigad)/,
+    bye: /\b(adios|hasta luego|bye|chao|ciao)\b/,
+  };
+  const isProper = w => !!(C.isProper && C.isProper(w));
+  function intentOf(q) {
+    q = String(q || '').replace(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/g, ' d$1x$2y$3 ');   // fechas: sobreviven a norm()
+    const n = window.VNLU ? window.VNLU.canon(norm(q), isProper) : norm(q);
+    return { q, n, how: RX.how.test(n), where: RX.where.test(n), what: RX.what.test(n), data: RX.data.test(n), hello: RX.hello.test(n), thanks: RX.thanks.test(n), bye: RX.bye.test(n), caps: RX.caps.test(n) };
+  }
+  let INDEX = null;
+  function index() {
+    if (INDEX && INDEX.n === KB().length) return INDEX;
+    INDEX = { n: KB().length, items: KB().map(e => {
+      const phrases = [].concat((e.terms && e.terms.en) || [], (e.terms && e.terms.es) || [], pick(e.title, 'en'), pick(e.title, 'es')).map(norm).filter(Boolean);
+      const uniq = Array.from(new Set(phrases));
+      const tk = uniq.map(p => p.split(' ').filter(w => w && !STOP.has(w)).map(stem));
+      return { e, phrases: uniq, toks: tk, vocab: new Set([].concat.apply([], tk)) };
+    }) };
+    const df = {}; INDEX.items.forEach(x => x.vocab.forEach(w => { df[w] = (df[w] || 0) + 1; }));
+    INDEX.idf = w => Math.log(1 + INDEX.n / (df[w] || 1));
+    return INDEX;
+  }
+  function search(q, it) {
+    const n = ' ' + it.n + ' ', qt = toks(q), qs = new Set(qt), cur = curTab(), qj = qt.join(' ');
+    const I = index(), qw = qt.reduce((a, w) => a + I.idf(w), 0) || 1;
+    const covers = (x, v) => x.vocab.has(v) || (v.length >= 5 && Array.from(x.vocab).some(w => w.length >= 5 && (v.startsWith(w) || w.startsWith(v))));
+    return I.items.map(x => {
+      const ps = x.phrases.map((p, i) => {
+        const pt = x.toks[i];
+        if (pt.length && pt.join(' ') === qj) return (p === it.n.trim() ? 11 : 8) + 2 * pt.length;
+        if (p.length > 2 && n.indexOf(' ' + p + ' ') >= 0) return 3 + 2 * p.split(' ').length;
+        if (!pt.length) return 0;
+        const hit = pt.filter(w => qs.has(w) || qt.some(v => v.length >= 5 && w.length >= 5 && (v.startsWith(w) || w.startsWith(v)))).length;
+        if (hit === pt.length) return 2.5 + 2 * pt.length;
+        return hit ? hit / pt.length * (1 + pt.length * .6) : 0;
+      }).filter(v => v > 0).sort((a, b) => b - a);
+      if (!ps.length) return { x, s: 0 };
+      const cov = qt.reduce((a, v) => a + (covers(x, v) ? I.idf(v) : 0), 0) / qw;
+      let s = ps[0] + .25 * ps.slice(1, 4).reduce((a, b) => a + b, 0) + 3 * cov;
+      if (x.e.tab === cur) s *= 1.2;
+      if (x.e.tab === 'general' && !(it.what || it.how || it.where)) s *= .9;
+      if (it.how && pick(x.e.how, 'es')) s *= 1.05;
+      return { x, s, cov };
+    }).filter(r => r.s > 0).sort((a, b) => b.s - a.s);
+  }
+
+  /* ---------- Periodo de la pregunta (genérico: el adaptador puede usar el suyo) ---------- */
+  const MONTHS = [['enero', 'january', 'gener', 'jan', 'ene'], ['febrero', 'february', 'febrer', 'feb'], ['marzo', 'march', 'marc', 'mar'], ['abril', 'april', 'abr', 'apr'],
+    ['mayo', 'may', 'maig'], ['junio', 'june', 'juny', 'jun'], ['julio', 'july', 'juliol', 'jul'], ['agosto', 'august', 'agost', 'ago', 'aug'],
+    ['septiembre', 'setiembre', 'september', 'setembre', 'sep', 'sept'], ['octubre', 'october', 'oct'], ['noviembre', 'november', 'novembre', 'nov'], ['diciembre', 'december', 'desembre', 'dic', 'dec']];
+  const MNAME = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = () => (C.today ? C.today() : new Date());
+  /** { year, months: [1..12], from, to (ISO), label } — sin periodo: del 1 de enero a hoy. */
+  function period(n) {
+    const t = today(), Y = t.getFullYear(), L = kbLang(), MN = MNAME[L];
+    const w = ' ' + n + ' ';
+    const day = (d, lab) => ({ year: d.getFullYear(), months: [d.getMonth() + 1], from: iso(d), to: iso(d), label: lab });
+    if (/ (hoy|today|avui) /.test(w)) return day(t, L === 'es' ? 'hoy' : 'today');
+    if (/ (ayer|yesterday|ahir) /.test(w)) { const d = new Date(t); d.setDate(d.getDate() - 1); return day(d, L === 'es' ? 'ayer' : 'yesterday'); }
+    let m = w.match(/ ultim[oa]s (\d{1,3}) (dias|days) /);
+    if (m) { const d = new Date(t); d.setDate(d.getDate() - (+m[1] - 1)); return { year: d.getFullYear(), from: iso(d), to: iso(t), label: (L === 'es' ? 'últimos ' : 'last ') + m[1] + (L === 'es' ? ' días' : ' days') }; }
+    if (/ (esta semana|this week) /.test(w) || / semana pasada | last week /.test(w)) {
+      const d = new Date(t), dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow);
+      if (/ semana pasada | last week /.test(w)) { d.setDate(d.getDate() - 7); const e = new Date(d); e.setDate(e.getDate() + 6); return { year: d.getFullYear(), from: iso(d), to: iso(e), label: L === 'es' ? 'semana pasada' : 'last week' }; }
+      return { year: d.getFullYear(), from: iso(d), to: iso(t), label: L === 'es' ? 'esta semana' : 'this week' };
+    }
+    let year = Y; const ym = w.match(/ (20\d\d) /);
+    if (ym) year = +ym[1]; else if (/ (ano pasado|last year|any passat) /.test(w)) year = Y - 1;
+    if (/ (este mes|this month|aquest mes) /.test(w)) return { year: Y, months: [t.getMonth() + 1], label: MN[t.getMonth()] + ' ' + Y };
+    if (/ (mes pasado|last month|mes passat) /.test(w)) { const d = new Date(Y, t.getMonth() - 1, 1); return { year: d.getFullYear(), months: [d.getMonth() + 1], label: MN[d.getMonth()] + ' ' + d.getFullYear() }; }
+    const months = [];
+    w.split(' ').forEach(x => { const i = MONTHS.findIndex(a => a.indexOf(x) >= 0 && x.length >= 3); if (i >= 0 && months.indexOf(i + 1) < 0) months.push(i + 1); });
+    const range = w.match(/ de (\w+) a (\w+) /);
+    if (range) { const a = MONTHS.findIndex(x => x.indexOf(range[1]) >= 0), b = MONTHS.findIndex(x => x.indexOf(range[2]) >= 0); if (a >= 0 && b >= a) { const r = []; for (let i = a; i <= b; i++) r.push(i + 1); return { year, months: r, label: MN[a] + ' – ' + MN[b] + ' ' + year }; } }
+    if (months.length) return { year, months: months.sort((a, b) => a - b), label: months.map(i => MN[i - 1]).join(', ') + ' ' + year };
+    return { year, months: null, label: year === Y ? (L === 'es' ? '1 ene hasta hoy' : '1 Jan to today') : String(year), ytd: year === Y };
+  }
+
+  /* ---------- Chat ---------- */
+  let panel, log, input, dock, greeted = false, LAST = null, CTX = null, LAST_ERR = '';
+  const HISTORY = [];
+  const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const remember = (who, text) => { text = String(text || '').replace(/\s+/g, ' ').trim(); if (text) { HISTORY.push({ t: hhmm(), who, text }); if (HISTORY.length > 80) HISTORY.shift(); } };
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  let waitTimer = 0, waitTimer2 = 0;
+  function showWait() {
+    if (log.querySelector('.hb-wait')) return;
+    const t = el('small', { class: 'hb-wait-t', style: 'margin-left:8px;color:var(--ink-muted,#6b6b6b)', text: ui('loading') });
+    const bub = el('div', { class: 'hb-bub' }, [el('span', { class: 'hb-typing' }, [el('i'), el('i'), el('i')]), t]);
+    log.appendChild(el('div', { class: 'hb-msg hb-bot hb-wait' }, [avatar('think'), bub])); scroll();
+    clearTimeout(waitTimer); clearTimeout(waitTimer2);
+    waitTimer = setTimeout(() => { t.textContent = ui('still'); }, 25000);
+    waitTimer2 = setTimeout(() => { if (log.querySelector('.hb-wait')) { hideWait(); LAST_ERR = 'Sin respuesta del servidor en 4 min'; bot(el('p', { text: ui('slow') })); } }, 240000);
+  }
+  function hideWait() { clearTimeout(waitTimer); clearTimeout(waitTimer2); log.querySelectorAll('.hb-wait').forEach(e => e.remove()); }
+  function bot(content) {
+    hideWait();
+    const bub = el('div', { class: 'hb-bub' }); [].concat(content).forEach(c => c && bub.appendChild(typeof c === 'string' ? el('p', { text: c }) : c));
+    log.appendChild(el('div', { class: 'hb-msg hb-bot' }, [avatar(), bub])); scroll();
+    remember('bot', bub.innerText || bub.textContent);
+  }
+  function user(text) { log.appendChild(el('div', { class: 'hb-msg hb-user', text })); scroll(); remember('user', text); }
+  function chips(list) {
+    hideWait(); if (!list || !list.length) return;
+    const box = el('div', { class: 'hb-chips' });
+    list.forEach(c => { const b = el('button', { class: 'hb-chip', type: 'button', text: c.label }); b.addEventListener('click', () => { box.remove(); c.run(); }); box.appendChild(b); });
+    log.appendChild(box); scroll();
+  }
+  function oops(err) {
+    const msg = String((err && (err.message || err)) || 'error').slice(0, 300);
+    LAST_ERR = msg + (err && err.stack ? ' | ' + String(err.stack).split('\n').slice(1, 4).map(s => s.trim()).join(' | ') : '');
+    try { console.error(BOT(), err); } catch (e) { /* nada */ }
+    bot([el('p', { text: ui('err') }), el('p', { style: 'font-size:11px;color:var(--ink-muted,#6b6b6b)', text: msg })]);
+    const q = (HISTORY.filter(h => h.who === 'user').slice(-1)[0] || {}).text || '';
+    LAST = { q, a: '' };
+    chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]);
+  }
+  window.addEventListener('unhandledrejection', evt => { if (log && log.querySelector('.hb-wait')) oops(evt.reason); });
+  const mailLink = () => '<a href="mailto:' + MAIL() + '">' + MAIL() + '</a>';
+  function think(fn) { showWait(); setTimeout(() => { try { fn(); } catch (err) { oops(err); } }, 0); }   // sin espera artificial: responde en cuanto puede
+  function goButton(tab, preset) {
+    if (!tab || !C.go || !(C.tabs || []).some(t => t.id === tab)) return null;
+    const b = el('button', { class: 'hb-go', type: 'button', text: ui('go', { tab: tabName(tab) }) + ' →' });
+    b.addEventListener('click', () => C.go(tab, preset));
+    return b;
+  }
+
+  /* ---------- Cifras: métricas registradas por el adaptador ----------
+     metric = { k, rx: /\b(captaciones?|listings?)\b/, label: { es, en }, tab, unit: 'int'|'eur'|'pct'|'dec'|'days', lower (menos es mejor),
+                fetch: (scope, api) => Promise<number | { value, compare, note, rows: [[nombre, valor]] }> } */
+  const metricOf = n => (C.metrics || []).find(m => m.rx.test(n));
+  function figureAnswer(m, scope, v) {
+    const f = fmt[m.unit || 'int'] || fmt.int;
+    const o = typeof v === 'number' ? { value: v } : (v || {});
+    const parts = [el('span', { class: 'hb-tag', text: tabName(m.tab) }), el('h4', { text: pick(m.label, kbLang()) + ' · ' + scope.label })];
+    if (o.rows && o.rows.length) {
+      const ol = el('ol', { style: 'margin:4px 0 0;padding-left:20px' });
+      o.rows.forEach(r => ol.appendChild(el('li', {}, [r[0] + ': ', el('b', { text: f(r[1]) })])));
+      parts.push(ol);
+    } else parts.push(el('div', { class: 'hb-big', text: f(o.value) }));
+    if (o.compare != null && o.value != null) {
+      const d = o.compare ? (o.value - o.compare) / Math.abs(o.compare) : null, good = d == null ? null : (m.lower ? d < 0 : d > 0);
+      if (d != null) parts.push(el('p', { class: good ? 'hb-up' : 'hb-down', style: 'font-size:13px', text: (d > 0 ? '↗ +' : '↘ ') + fmt.pct(d) + ' ' + ui('vs_ly') + ' (' + f(o.compare) + ')' }));
+    }
+    if (o.note) parts.push(el('p', { class: 'hb-note', text: o.note }));
+    if (C.scopeLine) { const s = C.scopeLine(scope); if (s) parts.push(el('p', { class: 'hb-note', text: ui('filters') + ': ' + s })); }
+    const go = goButton(m.tab, { k: m.k, scope }); if (go) parts.push(go);
+    return parts;
+  }
+  /** true si la pregunta era de una cifra registrada (y ya se está respondiendo). */
+  function runMetric(q, it) {
+    if (it.what || it.how || it.where) return false;                    // «qué es / cómo se calcula / dónde» → ayuda
+    let m = metricOf(it.n), scope;
+    if (!m && CTX && /^(y |and |i )|^(de|del|en|para) /.test(it.n)) { m = CTX.m; }   // seguimiento: «¿y en octubre?»
+    if (!m) return false;
+    scope = (C.period || period)(it.n);
+    // Permisos: C.guard(scope, m, n, q) (n = pregunta normalizada, sin acentos) devuelve un texto si este usuario no puede ver esa cifra (p. ej. un TL que pide otro equipo).
+    const deny = C.guard && C.guard(scope, m, it.n, q);
+    if (deny) { bot(el('p', { text: String(deny) })); return true; }
+    CTX = { m, scope };
+    showWait();
+    Promise.resolve().then(() => m.fetch(scope, API)).then(v => { bot(figureAnswer(m, scope, v)); feedback(q); }).catch(oops);
+    return true;
+  }
+
+  /* ---------- ¿Ha servido? ---------- */
+  const lastBotText = () => { const m = log.querySelectorAll('.hb-msg.hb-bot:not(.hb-wait)'); return m.length ? m[m.length - 1].innerText.trim() : ''; };
+  function feedback(q) {
+    log.querySelectorAll('.hb-fb').forEach(e => e.remove());
+    LAST = { q, a: lastBotText() };
+    const row = el('div', { class: 'hb-fb hb-chips', style: 'font-size:12px;color:var(--ink-muted,#6b6b6b);display:flex;gap:6px;align-items:center;flex-wrap:wrap' });
+    const yes = el('button', { class: 'hb-chip', type: 'button', text: ui('fb_yes') }), no = el('button', { class: 'hb-chip', type: 'button', text: ui('fb_no') });
+    yes.addEventListener('click', () => { row.innerHTML = ''; row.appendChild(el('span', { text: ui('fb_thanks') })); });
+    no.addEventListener('click', () => { row.remove(); user(ui('fb_no')); notThis(q); });
+    row.append(el('span', { text: ui('fb_q') }), yes, no); log.appendChild(row); scroll();
+  }
+  function notThis(q, best) {
+    const it = intentOf(q), shown = LAST && LAST.a;
+    bot(el('p', { text: best ? ui('unsure') : ui('fb_sorry') }));
+    const alts = search(it.n, it).filter(r => r.s >= 2.5 && (!shown || shown.indexOf(pick(r.x.e.title, kbLang())) < 0)).slice(0, best ? 1 : 2);
+    const acts = alts.map(r => ({ label: ui('maybe', { t: pick(r.x.e.title, kbLang()) }), run: () => { user(pick(r.x.e.title, kbLang())); answer(r.x.e, it); feedback(q); } }));
+    acts.push({ label: ui('fb_rephrase'), run: () => { bot(el('p', { text: ui('fb_rephrase_t') })); input.focus(); } });
+    acts.push({ label: ui('send_data') + ' →', run: () => sendToData(q) });
+    chips(acts);
+  }
+  /** Contexto del correo: [dato, valor]. El adaptador puede añadir más con C.context() → { Dato: valor }. */
+  function reportCtx(q) {
+    let it = null; try { it = intentOf(q); } catch (e) { /* nada */ }
+    const m = it && metricOf(it.n), extra = (C.context && C.context()) || {};
+    return [['Aplicación', C.appName || '–'], ['Pantalla abierta', curTab() ? tabName(curTab()) : '–'], ['Idioma', lang()],
+      ['Cómo lo ha entendido ' + BOT(), it ? (m ? 'cifra: ' + pick(m.label, 'es') + ' · periodo: ' + (C.period || period)(it.n).label : 'pregunta de ayuda → «' + it.n + '»') : '–']]
+      .concat(Object.keys(extra).map(k => [k, String(extra[k])]), [['Navegador', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140)]]).filter(r => r[1]);
+  }
+  /** «Enviar la pregunta al {support}».
+      Con C.sendReport (nombre de la función del servidor, ver src/BrisiMail.gs): tarjeta en el chat para revisar y añadir un comentario;
+      el servidor manda el correo en HTML (BrisiMail.gs), con copia al usuario. Si falla, o sin C.sendReport, borrador de Gmail en texto plano. */
+  function sendToData(q) {
+    if (!C.sendReport) return gmailDraft(q, '');
+    const ans = LAST && LAST.q === q && LAST.a ? LAST.a.replace(/\s+\n/g, '\n').slice(0, 1500) : '';
+    const hist = HISTORY.slice(), err = LAST_ERR;
+    const txt = el('textarea', { rows: '3', maxlength: '1000', placeholder: ui('rep_ph'), style: 'width:100%;box-sizing:border-box;margin:8px 0;border:1px solid #cfcfcf;padding:6px 8px;font:13px/18px inherit;resize:vertical' });
+    const send = el('button', { class: 'hb-go', type: 'button', style: 'margin-top:0;background:var(--brand,#0e7c86);color:#fff;border-color:var(--brand,#0e7c86)', text: ui('rep_send') + ' →' });
+    const cancel = el('button', { class: 'hb-chip', type: 'button', style: 'margin-left:6px', text: ui('rep_cancel') });
+    bot([el('p', { text: ui('rep_intro', { n: hist.length }) }), txt, el('div', {}, [send, cancel])]);
+    const done = () => { txt.disabled = true; send.disabled = true; cancel.disabled = true; };
+    cancel.addEventListener('click', () => { done(); bot(el('p', { text: ui('rep_cancelled') })); });
+    send.addEventListener('click', () => {
+      done(); showWait();
+      run(C.sendReport, { q, answer: ans, comment: txt.value, err, ctx: reportCtx(q), history: hist, app: C.appName || '' })
+        .then(r => bot(el('p', { text: ui('rep_ok', { to: (r && r.to) || MAIL(), cc: (r && r.cc) || '' }) })))
+        .catch(e => {
+          bot(el('p', { text: ui('rep_fail', { e: String((e && e.message) || e).slice(0, 120) }) }));
+          chips([{ label: ui('rep_gmail') + ' →', run: () => gmailDraft(q, txt.value) }]);
+        });
+    });
+    setTimeout(() => txt.focus(), 50);
+  }
+  /** Plan B: borrador de Gmail en texto plano (Gmail no admite HTML por enlace). Lo envía el usuario. */
+  function gmailDraft(q, comment) {
+    const me = (C.user && C.user()) || {}, now = new Date(), pad = n => String(n).padStart(2, '0');
+    const when = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear() + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const LINE = '────────────────────────────────────────', sec = (n, t) => ['', LINE, n + '. ' + t, LINE];
+    const ans = LAST && LAST.q === q && LAST.a ? LAST.a.slice(0, 900) : '(' + BOT() + ' no encontró una respuesta)';
+    let it = null; try { it = intentOf(q); } catch (e) { /* nada */ }
+    const m = it && metricOf(it.n);
+    const extra = (C.context && C.context()) || {};
+    const ctx = ['• Aplicación: ' + (C.appName || '–'), '• Usuario: ' + (me.name ? me.name + ' · ' : '') + (me.email || '–') + (me.level ? ' (acceso ' + me.level + ')' : ''), '• Fecha y hora: ' + when,
+      '• Pantalla abierta: ' + (curTab() ? tabName(curTab()) : '–'), '• Idioma: ' + lang(),
+      '• Cómo lo ha entendido ' + BOT() + ': ' + (it ? (m ? 'cifra: ' + pick(m.label, 'es') + ' · periodo: ' + (C.period || period)(it.n).label : 'pregunta de ayuda → «' + it.n + '»') : '–')]
+      .concat(Object.keys(extra).map(k => '• ' + k + ': ' + extra[k]), LAST_ERR ? ['• Error técnico: ' + LAST_ERR] : [], ['• Navegador: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140)]);
+    const head = [ui('rep_hello'), '',
+      'Os escribo porque ' + BOT() + ', el asistente de ' + (C.appName || 'la aplicación') + ', no ha resuelto correctamente la consulta que indico a continuación. Os adjunto el contexto y el historial de la conversación para que podáis revisarlo y mejorar sus respuestas.']
+      .concat(sec(1, 'CONSULTA'), ['«' + q + '»'], comment ? sec('1b', 'COMENTARIO').concat([comment]) : [], sec(2, 'RESPUESTA DE ' + BOT().toUpperCase()), [ans], sec(3, 'CONTEXTO'), ctx, sec(4, 'HISTORIAL DE LA CONVERSACIÓN'));
+    const foot = ['', LINE, '', 'Muchas gracias. Quedo a la espera de vuestra respuesta.', '', 'Un saludo,', me.name || (me.email || '').split('@')[0] || '', '', [C.companyName, C.appName, BOT()].filter(Boolean).join(' · ')];
+    let hist = HISTORY.map(h => '[' + h.t + '] ' + (h.who === 'user' ? 'Usuario' : BOT()) + ': ' + (h.text.length > 450 ? h.text.slice(0, 450) + '…' : h.text)), cut = 0;
+    const build = () => head.concat(hist.length ? hist : ['(sin mensajes)'], foot).join('\n');
+    let body = build();
+    while (encodeURIComponent(body).length > 7000 && hist.length > 2) { hist.shift(); cut++; body = build(); }
+    if (cut) { hist.unshift('(… ' + cut + ' mensajes anteriores omitidos por longitud)'); body = build(); }
+    const subj = BOT() + ' · ' + (C.appName ? C.appName + ' · ' : '') + 'Consulta sin resolver: «' + (q.length > 70 ? q.slice(0, 70) + '…' : q) + '»';
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=' + encodeURIComponent(MAIL()) + '&su=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), '_blank', 'noopener');
+    bot(el('p', { html: esc(ui('sent_data')) + ' (' + mailLink() + ')' }));
+  }
+
+  /* ---------- Respuestas de ayuda ---------- */
+  function answer(e, it) {
+    const L = kbLang(), parts = [el('span', { class: 'hb-tag', text: tabName(e.tab) + (e.view ? ' · ' + e.view : '') }), el('h4', { text: pick(e.title, L) })];
+    let order = ['what', 'how', 'where'];
+    if (it.data || it.where) order = ['where', 'what', 'how']; else if (it.how) order = ['how', 'what', 'where'];
+    order.forEach((k, i) => {
+      const txt = pick(e[k], L); if (!txt) return;
+      const sec = el('div', { class: 'hb-sec' }, [el('b', { text: ui(k) })]);
+      if (i === 0 && k === 'where' && it.data) sec.appendChild(el('p', { text: ui('data_note') }));
+      const p = el('p'); p.innerHTML = esc(txt).split(MAIL()).join(mailLink()); sec.appendChild(p); parts.push(sec);
+    });
+    const go = e.tab && e.tab !== 'general' ? goButton(e.tab) : null; if (go) parts.push(go);
+    bot(parts);
+  }
+  function suggestions() {
+    const L = kbLang(), cur = curTab();
+    const ex = (C.examples && (C.examples[lang()] || C.examples.es)) || [];
+    const pool = KB().filter(e => e.tab === cur).slice(0, 3 - Math.min(2, ex.length));
+    const extra = KB().filter(e => e.tab === 'general').slice(0, Math.max(0, 3 - pool.length - Math.min(2, ex.length)));
+    const list = ex.slice(0, 2).map(x => ({ label: x, run: () => ask(x) })).concat(pool.concat(extra).map((e, i) => {
+      const k = ['q_what', 'q_how', 'q_where'][i % 3], x = pick(e.title, L).replace(/^(La|El|Los|Las|The) /, a => a.toLowerCase());   // «¿Qué es la pantalla…?»
+      return { label: ui(k, { x }), run: () => { user(ui(k, { x })); answer(e, { how: k === 'q_how', where: k === 'q_where', what: k === 'q_what' }); } };
+    }));
+    if (list.length) { bot(el('p', { text: ui('try') })); chips(list); }
+  }
+  function capsAnswer() {
+    const caps = (C.capabilities && (C.capabilities[lang()] || C.capabilities.es)) || [];
+    const ul = el('ul', { style: 'margin:4px 0 0;padding-left:18px' }); caps.forEach(c => ul.appendChild(el('li', { text: c })));
+    bot([el('p', { text: ui('caps_t') }), ul]); suggestions();
+  }
+
+  function ask(q) {
+    log.querySelectorAll('.hb-fb').forEach(e => e.remove());
+    user(q);
+    let it; try { it = intentOf(q); } catch (err) { return oops(err); }
+    think(() => {
+      if (it.caps && !metricOf(it.n)) return capsAnswer();
+      if (C.figure && C.figure(q, it, API)) return;                    // el adaptador responde él mismo (cifras avanzadas)
+      if (runMetric(q, it)) return;                                    // métricas registradas
+      const res = search(it.n, it), best = res[0];
+      const weak = best && !it.what && !it.how && !it.where && best.cov < .5 && best.s < 8;
+      if (!best || best.s < 2.5 || weak) {
+        if (it.thanks) return bot(el('p', { text: ui('thanks') }));
+        if (it.bye) return bot(el('p', { text: ui('bye') }));
+        if (it.hello) { bot(el('p', { text: ui('hello') })); return suggestions(); }
+        LAST = { q, a: '' };
+        return notThis(q, true);
+      }
+      answer(best.x.e, it);
+      const rel = res.slice(1).filter(r => r.s >= best.s * .55 && r.x.e.id !== best.x.e.id).slice(0, 3);
+      if (rel.length) {
+        log.appendChild(el('div', { class: 'hb-chips', style: 'font-size:12px;color:var(--ink-muted,#6b6b6b)', text: ui('also') }));
+        chips(rel.map(r => ({ label: pick(r.x.e.title, kbLang()) + (r.x.e.tab !== 'general' ? ' · ' + tabName(r.x.e.tab) : ''), run: () => { user(pick(r.x.e.title, kbLang())); answer(r.x.e, it); } })));
+      }
+      feedback(q);
+    });
+  }
+
+  /* ---------- Interfaz ---------- */
+  function texts() {
+    if (!panel) return;
+    panel.querySelector('.hb-sub').textContent = ui('sub');
+    const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
+    input.placeholder = ui('ph'); panel.querySelector('.hb-form button').textContent = ui('send');
+    if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
+  }
+  function build() {
+    panel = el('section', { class: 'hb-panel', role: 'dialog', 'aria-label': BOT(), hidden: true });
+    const x = el('button', { class: 'hb-x', type: 'button', text: '×' }); x.addEventListener('click', close);
+    panel.append(el('div', { class: 'hb-head' }, [avatar(), el('div', {}, [el('div', { class: 'hb-name', text: BOT() }), el('div', { class: 'hb-sub' })]), x]));
+    log = el('div', { class: 'hb-log', role: 'log', 'aria-live': 'polite' });
+    input = el('input', { type: 'text', maxlength: '300', autocomplete: 'off' });
+    const form = el('form', { class: 'hb-form' }, [input, el('button', { type: 'submit' })]);
+    form.addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); if (q) { input.value = ''; ask(q); } });
+    panel.append(log, form);
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    document.body.appendChild(panel);
+    const anchor = C.dockAfter && document.querySelector(C.dockAfter);   // botón para reabrirlo en el menú (opcional)
+    if (anchor) {
+      dock = el('div', { class: 'hb-dock' });
+      const db = el('button', { type: 'button' }, [avatar(), el('span', {}, [el('span', { class: 'hb-open' }), el('small', { class: 'hb-open-sub' })])]);
+      db.addEventListener('click', open); dock.appendChild(db); anchor.parentNode.insertBefore(dock, anchor.nextSibling);
+    }
+    buildFab(); texts();
+    if (C.onLangChange) C.onLangChange(texts);
+    showFab('intro');
+  }
+  function open(silent) {
+    panel.hidden = false; if (dock) dock.hidden = true; hideFab();
+    if (!greeted) { greeted = true; whenUser(() => { bot(el('p', { text: ui('hello') })); suggestions(); }); }
+    if (C.onOpen) try { C.onOpen(API); } catch (e) { /* nada */ }      // p. ej. precargar opciones mientras el usuario escribe
+    if (silent !== true) setTimeout(() => input.focus(), 50);
+  }
+  function close() { panel.hidden = true; if (dock) dock.hidden = false; showFab(true); }
+
+  /* ---------- Llamadas al servidor: google.script.run con memoria de 10 min (sin coste) ---------- */
+  const RUN_MEMO = new Map();
+  function run(fn) {
+    if (C.run) return C.run.apply(null, arguments);                    // la app ya tiene su App.run: se usa ese
+    const args = Array.prototype.slice.call(arguments, 1), key = fn + '|' + JSON.stringify(args), hit = RUN_MEMO.get(key);
+    if (hit && Date.now() - hit.t < 600000) return hit.p;
+    const p = new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null, args))
+      .catch(e => { RUN_MEMO.delete(key); throw e; });
+    RUN_MEMO.set(key, { t: Date.now(), p }); return p;
+  }
+
+  const API = { el, esc, bot, user, chips, wait: showWait, oops, ui, fmt, norm, intentOf, period, search, answer, feedback, run, lang, kbLang, pick,
+    figureAnswer, setContext: (m, scope) => { CTX = { m, scope }; }, get context() { return CTX; }, MONTHS };
+
+  /** Arranque: Brisi.init({ appName, ... }) — ver core/BrisiAdapter.template.html */
+  function init(cfg) {
+    C = cfg || {};
+    if (window.VNLU && C.vocab) window.VNLU.extend(C.vocab);
+    const go = () => setTimeout(build, 0);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  }
+  window.Brisi = { init, open: () => open(), close: () => close(), ask: q => { open(); ask(q); }, parse: q => { const it = intentOf(q), m = metricOf(it.n); return { n: it.n, it, metric: m && m.k, scope: m ? (C.period || period)(it.n) : null, kb: m ? null : ((search(it.n, it)[0] || {}).x || {}).e }; },
+    api: API, mascotSvg, Mascot };
+  Object.freeze(window.Brisi);   // otro script de la página no puede sustituir la API de Brisi
+})();
+</script>

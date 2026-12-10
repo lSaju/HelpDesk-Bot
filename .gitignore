@@ -1,0 +1,30 @@
+# Configuración real: nunca al repositorio (la plantilla es config.example.js)
+src/config.js
+config.js
+.env
+.env.*
+
+# clasp: ID del script y credenciales (la plantilla es .clasp.json.example)
+.clasp.json
+.clasprc.json
+**/.clasprc.json
+creds.json
+credentials*.json
+client_secret*.json
+token*.json
+*.pem
+*.key
+
+# Datos reales y exportaciones (solo se versionan los datos sintéticos de data/sample/)
+*.csv
+*.xlsx
+*.xls
+*.pdf
+!data/sample/*.csv
+
+# Sistema y editores
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
