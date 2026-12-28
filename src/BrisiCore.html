@@ -696,7 +696,7 @@
       const y = / ((last|previous|past) year|(ano|year) (pasado|anterior)|the year before|el ano pasado) /.test(w) ? Y - 1 : Y;
       return months(y, [M], MN[M - 1] + ' ' + y, 'month');
     }
-    if (has(/ (mes pasado|last month|previous month|mes anterior|el otro mes|mes passat|ultimo mes) /)) { const d = new Date(Y, t.getMonth() - 1, 1); return months(d.getFullYear(), [d.getMonth() + 1], MN[d.getMonth()] + ' ' + d.getFullYear(), 'month'); }
+    if (has(/ (mes pasado|last month|previous month|prior month|the month before|mes anterior|el otro mes|mes passat|ultimo mes) /)) { const d = new Date(Y, t.getMonth() - 1, 1); return months(d.getFullYear(), [d.getMonth() + 1], MN[d.getMonth()] + ' ' + d.getFullYear(), 'month'); }
     const found = []; words.forEach((x, i) => { const k = monthAt(words, i); if (k >= 0) found.push({ i, k: k + 1 }); });
     const yr = w.match(/ (20\d\d) /), explicitYear = yr ? +yr[1] : null;
     // "since March" / "desde marzo" = from 1 March (its last occurrence) to today
@@ -722,7 +722,7 @@
         if (ya && yb) { y1 = ya; y2 = yb; }
         else if (yb || explicitYear) { y2 = yb || explicitYear; y1 = wrap ? y2 - 1 : y2; }
         else if (ya) { y1 = ya; y2 = wrap ? y1 + 1 : y1; }
-        else if (wrap) { y1 = Y - 1; y2 = Y; }                                       // "November to February": the last one that has ended (or is ending)
+        else if (wrap) { y2 = b.k < M ? Y : Y - 1; y1 = y2 - 1; }                   // "November to February": the last one that has ended, never into the future
         else { y1 = a.k <= M ? Y : Y - 1; y2 = y1; }                                   // the most recent occurrence that has started
         if (y1 === y2) { const ms = []; for (let i = a.k; i <= b.k; i++) ms.push(i); return months(y1, ms, MN[a.k - 1] + ' – ' + MN[b.k - 1] + ' ' + y1, 'months'); }
         return out(D(y1, a.k, 1), D(y2, b.k, last(y2, b.k)), MN[a.k - 1] + ' ' + y1 + ' – ' + MN[b.k - 1] + ' ' + y2, 'range');
@@ -743,7 +743,7 @@
     if (explicitYear) return { year: explicitYear, months: null, label: String(explicitYear), kind: 'year', explicit: true, future: explicitYear > Y, ytd: explicitYear === Y };
     if (has(/ (since|desde) (last year|el ano pasado|ano pasado|the start of last year) /)) return out(D(Y - 1, 1, 1), T0, es ? 'desde el 1 ene ' + (Y - 1) : 'since 1 Jan ' + (Y - 1), 'range');
     if (has(/ (year before last|ano antepasado|antepasado) /)) return { year: Y - 2, months: null, label: String(Y - 2), kind: 'year', explicit: true, future: false };
-    if (has(/ (ano pasado|last year|previous year|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
+    if (has(/ (ano pasado|last year|previous year|prior year|the year before|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
     const ytdWords = has(/ (this year|este ano|ytd|year to date|aquest any|so far|(since|from) the (start|beginning) of (the|this) year|(desde|a partir de) (el )?(principio|principios|inicio|comienzo) (de|del) ano|en lo que va de ano|lo que va de ano|lo que llevamos de ano|en el ano) /);
     return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, kind: 'ytd', explicit: ytdWords, unknown: !ytdWords && PERIOD_CUE.test(w) };
   }

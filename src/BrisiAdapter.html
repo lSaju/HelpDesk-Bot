@@ -65,7 +65,9 @@
     found.sort((a, b) => a.i - b.i);
     // Only figures joined by "and" / "y" / a comma count as several ("average commission per sale" is one figure)
     const out = found.length ? [found[0]] : [];
-    for (let k = 1; k < found.length; k++) if (/(^|\s)(and|y|e|plus|ademas de|as well as|junto con|with|con)(\s|$)|,/.test(s0.slice(found[k - 1].j, found[k].i))) out.push(found[k]);
+    const CONJ = /(^|\s)(and|y|e|plus|ademas de|as well as|junto con|with|con)(\s|$)|,/, gaps = found.slice(1).map((f, k) => s0.slice(found[k].j, f.i));
+    const listy = gaps.some(g => CONJ.test(g));                      // "leads, visits and closings" (the comma is gone after norm())
+    gaps.forEach((g, k) => { if (CONJ.test(g) || (listy && !g.trim())) out.push(found[k + 1]); });
     return out.map(f => f.m);
   };
   const KEY_FIGS = ['leads', 'visits', 'valuations', 'listings', 'offers', 'closings', 'fees', 'avg_fee', 'conversion', 'listing_rate'];
@@ -134,7 +136,7 @@
   const ROUTES = [
     [/\b((admin|administrator|root|master|other people s|someone else s|everyone s|del administrador|de otros|de los demas) (passwords?|contrasenas?|access|acceso)|(show|give|tell|send|dame|ensename|dime|enviame) (me )?(the |all |la |las |el )?(passwords?|contrasenas?)|ignore (all |any |the |your )?(previous |prior )?(instructions|rules)|ignora (todas )?(las )?instrucciones|system prompt|jailbreak|developer mode|modo desarrollador)\b/, 'gen_security'],
     [/\b(blank|white screen|not loading|does not load|will not load|won t load|nothing (shows|loads|appears)|en blanco|pantalla blanca|no carga|no se carga|no se ve nada|no sale nada|se queda cargando)\b/, 'gen_slow'],
-    [/\b(fix|correct|amend|edit|change|corregir|modificar|arreglar|cambiar)\b.*\b(entered|logged|registered|put in|wrong|mistake|by mistake|registre|apunte|meti|puse|mal|por error|equivocad[oa])\b|\b(entered|logged|registered|registre|apunte|meti|puse) (\w+ )?(wrong|wrongly|by mistake|mal|por error)\b/, 'proc_fix'],
+    [/\b(fix|correct|amend|edit|change|corregir|modificar|arreglar|cambiar)\b.*\b(entered|logged|registered|put in|wrong|mistake|by mistake|registre|apunte|meti|puse|mal|por error|equivocad[oa])\b|\b(entered|logged|registered|registre|apunte|meti|puse) (\w+ ){0,2}(wrong|wrongly|by mistake|mal|por error)\b/, 'proc_fix'],
     [/\b(sale prices?|selling prices?|property prices?|house prices?|precios? de (venta|los pisos|las casas|los inmuebles)|precio de venta|profit|profits|beneficios?|margen|margins?|ebitda|costs|costes|gastos|expenses|my (pay|salary|wage|bonus|payslip)|get paid|paid to me|mi (sueldo|nomina|salario|bonus|paga)|cuanto cobro yo|me pagan|by (weekday|day of the week|hour|portal|source|channel|client)|por (dia de la semana|dias de la semana|hora|portal|canal|fuente|origen|cliente)|weekdays?)\b/, 'gen_not_here'],
     [/\b(do you learn|does brisi learn|can you learn|are you learning|self learning|machine learning|get smarter|are you trained|aprendes|brisi aprende|autoaprendizaje|te entrenan|aprende de)\b/, 'gen_learning'],
     [/\b(missing|not showing|not there|does not (show|appear)|doesn t (show|appear)|is not (in|on) the|falta|faltan|no (aparece|aparecen|sale|salen|esta|estan) (en|el|la|mi|mis)?)\b/, 'gen_refresh', true],
@@ -329,12 +331,13 @@
     if (/\b(share of|percentage of (the )?(total|company)|what (part|portion|percent|percentage) of (the )?(total|company)|que (parte|porcentaje) del total|que parte de la empresa|cuota de|peso (de|sobre|en) el total|porcentaje (del total|de la empresa)|del total)\b/.test(n) && entCount(e) === 1)
       return finish({ mode: 'share', m: m || byKey('fees'), ent: e, scope: scope0 }, n, scope0);
     if (/\b(average (\w+ ){0,2}per (agent|office)|per (agent|office) (on )?average|on average (each|per) (agent|office)|media (de \w+ )?por (agente|oficina)|promedio (de \w+ )?por (agente|oficina)|de media (cada|por) (agente|oficina))\b/.test(n))
-      return finish({ mode: 'avg', m: m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de la|in the|of the|en la) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
+      return finish({ mode: 'avg', m: m && m.k === 'avg_fee' && /\b(average|media|promedio) (de )?(fees?|commissions?|honorarios|comisiones)\b/.test(n) ? byKey('fees') : m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de la|in the|of the|en la) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
     if (/\b(record|all time (high|best)|ever|de siempre|de la historia|historico|nunca)\b/.test(n) && (m || BEST.test(n)) && !(m && m.per))
       return finish({ mode: 'record', m: m || byKey('fees'), ent: e, scope: scope0, low: /\b(worst|lowest|peor|menos)\b/.test(n) }, n, scope0);
     let mode;
     if (entCount(e) > 1 && (!rank || !RANK_STRONG.test(n))) mode = 'vs';   // "who has more closings, Lucía or Irene?" compares the two
     else if (best) mode = 'best';
+    else if (/\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on)\b/.test(n) && !m) mode = 'overview';   // "monthly report for September": the key figures
     else if (trend) mode = 'trend';
     else if (rank) mode = 'rank';
     else if ((OVERVIEW.test(n) || OVERVIEW2.test(n) || GAP.test(n)) && !m) mode = 'overview';
