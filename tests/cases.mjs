@@ -243,7 +243,7 @@ const MGMT_EN = [
   ['give me examples', 'caps'],
   ['asdfgh', 'talk nonsense'],
   ['purple elephant dancing', 'talk nonsense'],
-  ['what is the meaning of life', 'unsure'],
+  ['what is the meaning of life', 'talk oos'],
   // ---- adversarial sweeps (new phrasing)
   ['visits last fortnight', 'figure one visits label=last_14_days'],
   ['fees since the start of the year', 'figure one fees kind=ytd'],
@@ -520,7 +520,7 @@ const OFFICE_EN = [
   ['2025 vs 2024', 'figure pvs -'],
   ['thanks', 'talk thanks'],
   ['what can you do', 'caps'],
-  ['what can i see', 'kb gen_access'],
+  ['what can i see', 'info'],
   ['julia vs bruno', 'figure vs - ent=Julia_Ortega+Bruno_Lozano'],
   ['who is my best agent', 'figure rank fees'],
   ['how is my team doing', 'figure overview -'],
@@ -550,7 +550,7 @@ const OFFICE_ES = [
   ['gracias', 'talk thanks'],
   ['ayuda', 'caps'],
   ['cifras de toda la empresa', 'figure overview -'],
-  ['que puedo ver', 'kb gen_access'],
+  ['que puedo ver', 'info'],
   ['compara mi oficina con el puerto', 'deny'],
 ];
 const AGENT_EN = [
