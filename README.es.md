@@ -58,6 +58,7 @@ Es menos flexible que un modelo de lenguaje, pero es **predecible, auditable y c
 por la noche, una petición a Claude propone palabras nuevas para cosas que Brisi ya sabe («pisos colocados» → cierres). La IA no
 recibe herramientas ni datos; cada propuesta se valida en código y solo se aplica sola cuando no puede cambiar lo que ya funcionaba.
 Coste: desde menos de 0,10 USD al mes (Claude Haiku 5.5) hasta unos 3 USD como máximo (Claude Opus 5.5). Ver [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md).
+**No está activado ni en este repositorio ni en la demo: no hay ninguna clave ni cuenta conectada. Se incluye como opción preparada y documentada.**
 
 ---
 

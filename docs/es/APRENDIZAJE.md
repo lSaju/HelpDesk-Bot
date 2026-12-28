@@ -6,6 +6,8 @@ Brisi funciona con reglas: es predecible y auditable, pero una forma de pregunta
 Este módulo opcional permite que Brisi aprenda de esas preguntas **cada noche, sola, sin dar a una IA acceso a nada más**.
 Viene desactivado (`LEARN_ENABLED: false`) y el resto de Brisi funciona igual con él activado o no.
 
+**No está activado ni en este repositorio ni en la demo: no hay ninguna clave ni cuenta conectada. Se incluye como opción preparada y documentada.**
+
 ## Cómo funciona
 
 ```

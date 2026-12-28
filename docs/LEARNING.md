@@ -6,6 +6,8 @@ Brisi is rule-based: predictable and auditable, but a phrasing nobody foresaw ge
 lets Brisi learn from those questions **every night, on its own, without giving an AI access to anything else**.
 It is off by default (`LEARN_ENABLED: false`) and the rest of Brisi works the same with it on or off.
 
+**Not enabled in this repository or in the demo: no API key or account is connected. It is included as a ready, documented option.**
+
 ## How it works
 
 ```
