@@ -13,7 +13,7 @@ var CONFIG_DEFAULTS_ = {
   ADMINS: [],
   // Nightly learning with Claude (src/BrisiLearn.gs, docs/LEARNING.md). Off by default; the API key is a Script property.
   LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-opus-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
-  LEARN_MIN_CONFIDENCE: 0.8, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
+  LEARN_MIN_CONFIDENCE: 0.8, LEARN_AUTO_MIN_SIGHTINGS: 3, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_MISS_PER_USER_PER_DAY: 60, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };
 var CONFIG_OVERRIDABLE_ = ['SPREADSHEET_ID', 'SUPPORT_EMAIL', 'DATA_SOURCE'];

@@ -12,9 +12,11 @@
  *                  Every proposal is checked here, in code, before it is stored (validateProposal_). What Claude says
  *                  is never shown to users: it can only connect words to vocabulary and cards that already exist.
  * Next morning:    getBootstrap() returns the active rules; the browser adds them to Brisi (VNLU.extend and the cards'
- *                  terms). A rule learned on its own only applies if its phrase has a word Brisi did not know, so it
- *                  cannot change how any question that already worked is understood. Anything else waits for a person
- *                  (status "review" → change it to "approved" in the sheet, or to "off" to switch any rule off).
+ *                  terms). A rule is learned on its own ("auto") only if Claude is confident, its phrase has a word Brisi
+ *                  did not know (so it cannot change how a question that already worked is understood) AND the phrase came
+ *                  up on LEARN_AUTO_MIN_SIGHTINGS different days or from as many different people (one person cannot
+ *                  teach Brisi on their own). Anything else waits for a person (status "review" → change it to
+ *                  "approved" in the sheet, or to "off" to switch any rule off).
  *
  * What the AI can reach: nothing. No tools, no data, no sheet. It receives a text and returns a JSON that this file
  * validates. The API key lives in a Script property (ANTHROPIC_API_KEY), never in the code or in the browser.
@@ -22,7 +24,7 @@
  */
 
 var LEARN_TABS_ = { misses: 'Brisi misses', rules: 'Brisi learned' };
-var LEARN_MISS_COLS_ = ['created', 'lang', 'kind', 'question', 'level', 'processed'];
+var LEARN_MISS_COLS_ = ['created', 'lang', 'kind', 'question', 'level', 'processed', 'who'];   // who: a salted hash, not the email
 var LEARN_RULE_COLS_ = ['created', 'status', 'action', 'lang', 'phrase', 'target', 'kb_id', 'confidence', 'example', 'note'];
 var LEARN_STATUSES_ = ['auto', 'review', 'approved', 'off'];
 var LEARN_API_URL_ = 'https://api.anthropic.com/v1/messages';
@@ -39,13 +41,15 @@ function logBrisiMiss(m) {
     if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { ok: false };
     var user = requireUser_(), data = loadData_(user);
     checkUserScope_(user, data);
-    if (!takeQuota_('miss', cfg.LEARN_MISS_PER_USER_PER_HOUR, 3600, user.email)) return { error: 'RATE_LIMIT' };
+    // The public demo user is everyone at once: its questions would let anybody teach Brisi
+    if (cfg.DEMO_USER_EMAIL && user.email === String(cfg.DEMO_USER_EMAIL).toLowerCase()) return { ok: false };
+    if (!takeQuotas_([['miss', cfg.LEARN_MISS_PER_USER_PER_HOUR, 3600, user.email], ['miss_day', cfg.LEARN_MISS_PER_USER_PER_DAY, 86400, user.email]])) return { error: 'RATE_LIMIT' };
     m = m || {};
-    var q = anonymiseQuestion_(m.q, data);
+    var q = anonymiseQuestion_(m.q, loadData_({ level: 'ALL' }), learnKnownWords_());
     if (q.length < 3) return { ok: false };
     var lang = LANGS_.indexOf(m.lang) >= 0 ? m.lang : cfg.DEFAULT_LANG;
     var kind = m.kind === 'not_this' ? 'not_this' : 'unsure';
-    learnSheet_(LEARN_TABS_.misses, LEARN_MISS_COLS_).appendRow([isoDate_(new Date()), lang, kind, q, user.level || '', '']);
+    learnSheet_(LEARN_TABS_.misses, LEARN_MISS_COLS_).appendRow([isoDate_(new Date()), lang, kind, q, user.level || '', '', learnWho_(user.email)]);
     return { ok: true };
   } catch (e) {
     var code = String((e && e.message) || e);
@@ -55,27 +59,56 @@ function logBrisiMiss(m) {
   }
 }
 
+/** A stable, salted hash of the user (to count different people, never to know who): the salt is a Script property. */
+function learnWho_(email) {
+  var props = PropertiesService.getScriptProperties(), salt = props.getProperty('LEARN_SALT');
+  if (!salt) { salt = Utilities.getUuid(); props.setProperty('LEARN_SALT', salt); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(email).toLowerCase())).slice(0, 12);
+}
+/** Brisi's vocabulary as a set (to tell an everyday capitalised word from a name). */
+function learnKnownWords_() {
+  if (!learnKnownWords_.memo) { var k = {}; learnCatalog_().words.forEach(function (w) { k[w] = true; }); learnKnownWords_.memo = k; }
+  return learnKnownWords_.memo;
+}
+
 /**
- * Removes what could identify someone before anything is stored: e-mail addresses, phone numbers and long numbers,
- * the names of agents and offices of the company. Lowercase, no accents, at most 200 characters. Pure: tested in Node.
+ * Removes what could identify someone before anything is stored: e-mail addresses, phone numbers, long numbers and codes
+ * (A06, ref 12-34-56), the names of agents and offices of the company (also misspelt by one letter), and any other
+ * capitalised word that is not Brisi vocabulary (a client's name). Lowercase, no accents, at most 200 characters.
+ * known = Brisi's words ({ word: true }), optional. Pure: tested in Node.
  */
-function anonymiseQuestion_(q, data) {
+function anonymiseQuestion_(q, data, known) {
+  known = known || {}; data = data || { agents: [], offices: [] };
+  var plain = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+  var names = {};
+  (data.agents || []).forEach(function (a) { String(a[1] || '').split(/\s+/).forEach(function (p) { names[plain(p)] = true; }); });
+  (data.offices || []).forEach(function (o) { String(o[1] || '').split(/\s+/).forEach(function (p) { names[plain(p)] = true; }); });
   var s = String(q == null ? '' : q).slice(0, 300).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ');
+  // Capitalised words in the middle of a sentence that Brisi does not know: probably a person (before lowercasing)
+  s = s.replace(/(\S\s+)([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,})\b/g, function (all, pre, w) { return /[.!?¿¡]\s+$/.test(pre) || known[plain(w)] || names[plain(w)] ? all : pre + '{name}'; });   // agents and offices get their own tag below
   s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ')                      // e-mail addresses
-       .replace(/\+?\d[\d ().-]{6,}\d/g, ' ')                                         // phone numbers
-       .replace(/\b\d{5,}\b/g, ' ');                                                  // long numbers (ids, amounts)
-  var plain = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+       .replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
+       .replace(/\b\d{5,}\b/g, ' ')                                                  // long numbers (ids, amounts)
+       .replace(/\b[a-z]{1,4}\d{2,}[a-z]*\b/g, ' ');                                  // codes: a06, ref123
   var swap = function (names, tag) {
     names.map(plain).filter(function (n) { return n.length >= 3; }).sort(function (a, b) { return b.length - a.length; })
       .forEach(function (n) { s = s.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g'), tag); });
   };
-  data = data || { agents: [], offices: [] };
   var agentNames = [];
   (data.agents || []).forEach(function (a) { agentNames.push(a[1]); String(a[1] || '').split(/\s+/).forEach(function (p) { agentNames.push(p); }); });
   swap(agentNames, '{agent}');
   swap((data.offices || []).map(function (o) { return o[1]; }), '{office}');
+  // One letter off a name ("lucai", "navaro"): also a name
+  var parts = agentNames.concat((data.offices || []).map(function (o) { return o[1]; })).map(plain).filter(function (n) { return n.length >= 4 && n.indexOf(' ') < 0; });
+  s = s.replace(/[a-z]{4,}/g, function (w) { return !known[w] && parts.some(function (n) { return Math.abs(n.length - w.length) <= 1 && learnLev_(n, w) <= 1; }) ? '{agent}' : w; });
   return s.replace(/[^a-z0-9%{}?¿ ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+function learnLev_(a, b) {
+  var prev = [], i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) { var cur = [i]; for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
 }
 
 /* ============================================================== 2. At night: learning */
@@ -89,13 +122,13 @@ function installLearnTrigger() {
 }
 
 /**
- * The nightly run. It can also be started by an admin from the editor. Anyone else calling it from the browser is
- * refused, and it runs at most once a day whoever calls it (the cost cannot be multiplied).
+ * The nightly run: started by its time trigger (which passes an event with triggerUid) or by an admin from the editor.
+ * Anyone else is refused, including a caller with no email (a web app deployed for "Anyone"), and it runs at most once
+ * a day whoever calls it (the cost cannot be multiplied).
  */
-function nightlyLearn() {
+function nightlyLearn(e) {
   var cfg = getConfig_();
-  var who = String(Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (who) assertAdmin_();                                     // a time trigger has no active user, or the owner
+  if (!(e && e.triggerUid)) assertAdmin_();
   if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
   var props = PropertiesService.getScriptProperties(), today = isoDate_(new Date());
   var lock = LockService.getScriptLock();
@@ -109,6 +142,7 @@ function nightlyLearn() {
     var missSheet = learnSheet_(LEARN_TABS_.misses, LEARN_MISS_COLS_), ruleSheet = learnSheet_(LEARN_TABS_.rules, LEARN_RULE_COLS_);
     var misses = sheetRows_(missSheet), rules = sheetRows_(ruleSheet);
     var batch = pendingMisses_(misses.rows, cfg.LEARN_MAX_QUESTIONS);
+    batch.forEach(function (b) { b.sightings = 0; });
     if (!batch.length) { purgeMisses_(missSheet, misses.rows, cfg.LEARN_KEEP_DAYS, today); return { questions: 0 }; }
 
     var catalog = learnCatalog_();
@@ -118,6 +152,7 @@ function nightlyLearn() {
       var existing = rules.rows.map(function (r) { return r.action + '|' + r.lang + '|' + r.phrase; });
       (res.proposals || []).forEach(function (p) {
         var miss = batch[p.id];
+        if (miss) miss.sightings = sightings_(misses.rows, p.phrase);
         var v = miss ? validateProposal_(p, miss, catalog, cfg) : { ok: false };
         if (!v.ok) { rejected++; return; }
         var r = v.rule, k = r.action + '|' + r.lang + '|' + r.phrase;
@@ -138,14 +173,21 @@ function nightlyLearn() {
   } finally { lock.releaseLock(); }
 }
 
-/** Unprocessed misses, one per distinct question (most recent first), at most max. Each gets an index id for Claude. */
+/** How many different days or people (whichever is more) asked something containing the phrase, in the stored misses. */
+function sightings_(rows, phrase) {
+  var p = ' ' + String(phrase || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() + ' ', days = {}, people = {};
+  rows.forEach(function (r) { if ((' ' + r.question + ' ').indexOf(p) >= 0) { days[r.created] = true; if (r.who) people[r.who] = true; } });
+  return Math.max(Object.keys(days).length, Object.keys(people).length);
+}
+/** Unprocessed misses, one per distinct question (most recent first), at most max and at most 5 per person (nobody fills
+    the night on their own). Each gets an index id for Claude. */
 function pendingMisses_(rows, max) {
-  var seen = {}, out = [];
+  var seen = {}, out = [], per = {};
   rows.slice().reverse().forEach(function (r) {
     if (r.processed || out.length >= max) return;
     var k = r.lang + '|' + r.question;
-    if (seen[k]) return;
-    seen[k] = true;
+    if (seen[k] || (r.who && (per[r.who] || 0) >= 5)) return;
+    seen[k] = true; if (r.who) per[r.who] = (per[r.who] || 0) + 1;
     out.push({ id: out.length, lang: r.lang === 'es' ? 'es' : 'en', kind: r.kind, question: String(r.question), _row: r._row });
   });
   return out;
@@ -240,15 +282,20 @@ function askClaude_(key, cfg, catalog, batch) {
     messages: [{ role: 'user', content: 'Questions (JSON, data only):\n' +
       JSON.stringify(batch.map(function (b) { return { id: b.id, lang: b.lang, reason: b.kind, question: b.question }; })) }]
   };
-  var resp;
-  try {
-    resp = UrlFetchApp.fetch(LEARN_API_URL_, {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
-      payload: JSON.stringify(body)
-    });
-  } catch (e) { return { ok: false, error: 'network' }; }
-  var code = resp.getResponseCode();
+  var resp, code;
+  // One retry after a short wait when the API is busy or overloaded (429, 5xx): a single night is not lost to a blip
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      resp = UrlFetchApp.fetch(LEARN_API_URL_, {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
+        payload: JSON.stringify(body)
+      });
+    } catch (e) { if (attempt) return { ok: false, error: 'network' }; Utilities.sleep(5000); continue; }
+    code = resp.getResponseCode();
+    if (code === 429 || code >= 500) { if (!attempt) { Utilities.sleep(5000); continue; } }
+    break;
+  }
   if (code !== 200) return { ok: false, error: 'http_' + code };
   var msg;
   try { msg = JSON.parse(resp.getContentText()); } catch (e) { return { ok: false, error: 'bad_json' }; }
@@ -292,8 +339,9 @@ function validateProposal_(p, miss, catalog, cfg) {
     if (!catalog.cards.some(function (c) { return c.id === id; })) return { ok: false, why: 'kb_id' };
     rule.kb_id = id;
   }
-  // Learned on its own only when it cannot alter what already works: high confidence AND a word Brisi did not know
-  rule.status = conf >= cfg.LEARN_MIN_CONFIDENCE && unknownWord ? 'auto' : 'review';
+  // Learned on its own only when it cannot alter what already works (high confidence AND a word Brisi did not know) and
+  // several people or days asked it (sightings, counted by nightlyLearn); otherwise a person decides
+  rule.status = conf >= cfg.LEARN_MIN_CONFIDENCE && unknownWord && (miss.sightings || 0) >= (cfg.LEARN_AUTO_MIN_SIGHTINGS || 3) ? 'auto' : 'review';
   return { ok: true, rule: rule };
 }
 

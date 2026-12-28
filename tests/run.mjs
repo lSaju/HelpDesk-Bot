@@ -509,7 +509,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     assert.equal(r('getBootstrap().learned.length'), 0);
     assert.equal(r('publicConfig_().learning'), false);
     L.__SHIM.user = '';
-    assert.equal(r('nightlyLearn().skipped'), 'disabled');
+    assert.equal(r('nightlyLearn({ triggerUid: "t1" }).skipped'), 'disabled');
     assert.equal(L.__SHIM.fetched.length, 0);
     assert.deepEqual(Object.keys(L.__SHIM.books), []);
   });
@@ -527,7 +527,8 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     r('logBrisiMiss({ q: "otra", kind: "unsure", lang: "es" })');
     assert.equal(r('logBrisiMiss({ q: "una mas", kind: "unsure", lang: "es" }).error'), 'RATE_LIMIT');
     const rows = tab('Brisi misses');
-    assert.equal(J(rows[0]), J(['created', 'lang', 'kind', 'question', 'level', 'processed']));
+    assert.equal(J(rows[0]), J(['created', 'lang', 'kind', 'question', 'level', 'processed', 'who']));
+    assert.ok(rows[1][6] && rows[1][6] === rows[2][6] && !/noa|brisa/.test(rows[1][6]), 'the same person, by a salted hash only');
     assert.equal(J(rows[1].slice(1, 5)), J(['es', 'unsure', 'cuantos pisos colocados llevo', 'AGENT']));
     assert.ok(!J(rows).includes('noa') && !J(rows).includes('<') && !J(rows).includes('brisahomes'), J(rows));
     assert.equal(rows[2][1], 'en'); assert.equal(rows[2][2], 'not_this');
@@ -540,9 +541,10 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
   test('the guard: only phrases from the question, only known words as target, only real cards; doubtful → review', () => {
     const c = r('learnCatalog_()');
     L.__CAT = c;
-    const v = (p, q, lang = 'es') => r(`validateProposal_(${J(p)}, { question: ${J(q)}, lang: '${lang}' }, __CAT, getConfig_())`);
+    const v = (p, q, lang = 'es', sightings = 3) => r(`validateProposal_(${J(p)}, { question: ${J(q)}, lang: '${lang}', sightings: ${sightings} }, __CAT, getConfig_())`);
     const good = v({ action: 'rewrite', phrase: 'pisos colocados', target: 'cierres', kb_id: '', confidence: 0.92, note: 'placed = sold' }, 'cuantos pisos colocados llevo');
     assert.equal(good.ok, true); assert.equal(good.rule.status, 'auto'); assert.equal(good.rule.target, 'cierres');
+    assert.equal(v({ action: 'rewrite', phrase: 'pisos colocados', target: 'cierres', kb_id: '', confidence: 0.92, note: '' }, 'cuantos pisos colocados llevo', 'es', 1).rule.status, 'review', 'asked by one person on one day: a person decides');
     assert.equal(v({ action: 'rewrite', phrase: 'pisos colocados', target: 'cierres', kb_id: '', confidence: 0.6, note: '' }, 'cuantos pisos colocados llevo').rule.status, 'review');
     assert.equal(v({ action: 'rewrite', phrase: 'cuantos cierres', target: 'honorarios', kb_id: '', confidence: 0.99, note: '' }, 'cuantos cierres hay').rule.status, 'review', 'all-known phrase never auto');
     const bad = [
@@ -579,7 +581,8 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     L.__SHIM.user = NOA;
     assert.throws(() => r('nightlyLearn()'), /NO_ADMIN/);
     L.__SHIM.user = '';
-    assert.equal(r('nightlyLearn().skipped'), 'no_api_key');
+    assert.throws(() => r('nightlyLearn()'), /NO_ADMIN/, 'no email and no trigger (a web app open to anyone): refused');
+    assert.equal(r('nightlyLearn({ triggerUid: "t1" }).skipped'), 'no_api_key');
     assert.equal(L.__SHIM.fetched.length, 0);
     delete L.__SHIM.props.LEARN_LAST_RUN;
   });
@@ -587,7 +590,8 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     L.__SHIM.props.ANTHROPIC_API_KEY = 'sk-test-123';
     L.__SHIM.fetch = reply();
     L.__SHIM.user = '';
-    const res = r('nightlyLearn()');
+    enable('BRISI_CONFIG.LEARN_AUTO_MIN_SIGHTINGS = 1;');
+    const res = r('nightlyLearn({ triggerUid: "t1" })');
     assert.equal(res.questions, 3, J(res));
     assert.equal(res.auto, 1, J(res)); assert.equal(res.review, 0); assert.equal(res.rejected, 2);
     assert.equal(L.__SHIM.fetched.length, 1);
@@ -603,7 +607,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     assert.equal(J(rules[1].slice(1, 7)), J(['auto', 'rewrite', 'es', 'pisos colocados', 'cierres', '']));
     assert.ok(tab('Brisi misses').slice(1).every(x => x[5] === '2026-06-15'), 'misses marked as processed');
     assert.equal(L.__SHIM.sent.at(-1).to, 'data@brisahomes.example'); assert.match(L.__SHIM.sent.at(-1).subject, /1 learned, 0 to review/);
-    assert.equal(r('nightlyLearn().skipped'), 'already_ran_today');
+    assert.equal(r('nightlyLearn({ triggerUid: "t1" }).skipped'), 'already_ran_today');
     assert.equal(L.__SHIM.fetched.length, 1, 'cost cannot be multiplied');
   });
   test('nightly run: a refusal or a broken answer stores nothing', () => {
@@ -612,7 +616,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
       L.__SHIM.user = MGMT; r('logBrisiMiss({ q: "how many deals did we nail " + Math.random(), kind: "unsure", lang: "en" })');
       L.__SHIM.user = '';
       L.__SHIM.fetch = bad;
-      const before = tab('Brisi learned').length, res = r('nightlyLearn()');
+      const before = tab('Brisi learned').length, res = r('nightlyLearn({ triggerUid: "t1" })');
       assert.ok(res.error, J(res)); assert.equal(tab('Brisi learned').length, before);
     }
   });
