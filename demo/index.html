@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zU/J7olDUeCmAby41BWzynrAoii6ToftKbty0WhQo98=' 'sha256-H7YkezE3bnAtOGzB2GQY4cWxA8T6y4Ur+igYljNV8Ls=' 'sha256-MxYw/TqCOy7Mi+22Mzf0S7xHTxsN/Mpt9XtjH71SNFc=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-xr8gwyCfq+aG9xkJkv7NvQD0LinD/1YFaErKId50oFg=' 'sha256-ay3bxUkPOlwuLrOXkaXq6wyXqCAKVtgCh+KpDauzgnk=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-DCXtAqpPPKVG5hzGxUWoj3zm0yx0WapsXa5ZqnL6iLM=' 'sha256-O6b2KMnU9zi4Gbvb3WTb6LTBIc/EjtHF/W752GW0g7E='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eCfp1FaIaphALnPecsmo5cjZkwpgZ8PrrMF+61MB/Yg=' 'sha256-9oOHxGHneKHkw7Rs+nXA3OFR0xEC7pojvow1JY7hLOE=' 'sha256-MxYw/TqCOy7Mi+22Mzf0S7xHTxsN/Mpt9XtjH71SNFc=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-xr8gwyCfq+aG9xkJkv7NvQD0LinD/1YFaErKId50oFg=' 'sha256-VmSPsVqwcd8Z2CCnkNOQbiVefG7kKCXRXyc7F6gdSN4=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-ncs1E5tTPCRfWGV9EaZU9eILo5Nxyg7ZP4t+DLSQljY=' 'sha256-FyH1MaIDGCofLQ02TxVmNnbcQ97eSNsQ/fW/PEg/EUw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -127,6 +127,7 @@
     DigestAlgorithm: { SHA_256: 'SHA_256', MD5: 'MD5' },
     // Not a real hash: it only needs to be stable for the simulation's keys
     computeDigest: (alg, s) => Array.from(String(s)).map((c, i) => (c.charCodeAt(0) * 31 + i) & 255),
+    sleep: () => {}, getUuid: () => 'uuid-' + Math.random().toString(36).slice(2),
     base64EncodeWebSafe: bytes => bytes.map(b => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b & 63]).join(''),
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
@@ -210,6 +211,7 @@ var BRISI_CONFIG = {
   LEARN_HOUR: 3,                    // hour of the nightly run (installLearnTrigger)
   LEARN_MAX_QUESTIONS: 40,          // questions per night (caps the cost)
   LEARN_MIN_CONFIDENCE: 0.8,        // below this, a proposal waits for review
+  LEARN_AUTO_MIN_SIGHTINGS: 3,      // a rule is learned on its own only if its phrase came up on 3 different days or from 3 different people
   LEARN_KEEP_DAYS: 30,              // anonymised questions are deleted after this
 
   // ---- Colours (interface and email). Change the branding without touching the code.
@@ -232,7 +234,7 @@ var CONFIG_DEFAULTS_ = {
   ADMINS: [],
   // Nightly learning with Claude (src/BrisiLearn.gs, docs/LEARNING.md). Off by default; the API key is a Script property.
   LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-opus-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
-  LEARN_MIN_CONFIDENCE: 0.8, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
+  LEARN_MIN_CONFIDENCE: 0.8, LEARN_AUTO_MIN_SIGHTINGS: 3, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_MISS_PER_USER_PER_DAY: 60, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };
 var CONFIG_OVERRIDABLE_ = ['SPREADSHEET_ID', 'SUPPORT_EMAIL', 'DATA_SOURCE'];
@@ -723,7 +725,9 @@ function api_(fn) {
  * - The user reviews what will be sent in the chat and can add a comment; the (HTML) email is sent by the server.
  * - The recipient is fixed (SUPPORT_EMAIL in the configuration): the browser cannot choose it.
  * - The sender comes from the Google session, not from the browser; they get a copy (CC) and replies go to them (Reply-To).
- * - Everything coming from the browser is truncated and escaped (foreign HTML is never rendered).
+ * - Everything coming from the browser is truncated and escaped (foreign HTML is never rendered), and links are defanged
+ *   (hxxps://, example[.]com) so nothing in the email can be clicked by mistake. The email separates what the server
+ *   checked itself (who sent it and when) from what the browser reported (context, history): the latter is not verified.
  * - Per-user limits (hour and day) and an app-wide limit (day), with a lock: they protect the deployer's email quota
  *   even against parallel calls from the browser console.
  * - The email is written in DEFAULT_LANG (the support team's language); the user's messages are quoted as typed.
@@ -736,6 +740,7 @@ var MAIL_ERRORS_ = ['NO_ACCESS', 'NOT_CONFIGURED', 'EMPTY', 'RATE_LIMIT'];
 function sendBrisiReport(rep) {
   try {
     var cfg = getConfig_(), user = requireUser_();
+    checkUserScope_(user, loadData_(user));                         // the same access check as every figure
     if (!cfg.SUPPORT_EMAIL) throw new Error('NOT_CONFIGURED');
     var R = sanitizeReport_(rep, user, Utilities.formatDate(new Date(), cfg.TIMEZONE, 'dd/MM/yyyy, HH:mm'));
     if (!R.q) throw new Error('EMPTY');
@@ -761,12 +766,12 @@ function sendBrisiReport(rep) {
 /** Email texts in the support team's language (DEFAULT_LANG). {user}, {bot}, {app}, {support} are replaced. */
 var MAIL_TEXTS_ = {
   en: { subject: 'Unresolved question', hello: 'Hello, {support},', intro: '{user} asked {bot} in {app} and the answer did not help. Below are the question, the answer, the context and the history so you can review it and improve the help content.',
-    asked_by: 'Question from {user}', comment_of: 'Comment from {first}', answer_of: '{bot}\'s answer', no_answer: 'No answer was found.', context: 'Context', field: 'Field', value: 'Value',
+    asked_by: 'Question from {user}', comment_of: 'Comment from {first}', answer_of: '{bot}\'s answer (as the browser reported it)', no_answer: 'No answer was found.', context: 'Context', verified: 'Checked by the server', reported: 'Reported by the browser (not verified)', field: 'Field', value: 'Value',
     history: 'Conversation history', time: 'Time', who: 'Who', message: 'Message', no_messages: 'No messages.', reply: 'To reply to {user}, just reply to this email (they are in copy).',
     footer: 'Email generated by {bot} at the user\'s request', user_f: 'User', when_f: 'Date and time', access: 'access', err_f: 'Technical error', user_w: 'User',
     t_intro: '{user} asked {bot} ({app}) and the answer did not help.', t_q: 'QUESTION', t_c: 'COMMENT', t_a: 'ANSWER', t_none: '(no answer)', t_ctx: 'CONTEXT', t_h: 'HISTORY' },
   es: { subject: 'Consulta sin resolver', hello: 'Hola, {support}:', intro: '{user} ha preguntado a {bot} en {app} y la respuesta no le ha servido. Abajo tenéis la consulta, la respuesta, el contexto y el historial para revisarlo y mejorar la base de ayuda.',
-    asked_by: 'Consulta de {user}', comment_of: 'Comentario de {first}', answer_of: 'Respuesta de {bot}', no_answer: 'No encontró una respuesta.', context: 'Contexto', field: 'Dato', value: 'Valor',
+    asked_by: 'Consulta de {user}', comment_of: 'Comentario de {first}', answer_of: 'Respuesta de {bot} (según el navegador)', no_answer: 'No encontró una respuesta.', context: 'Contexto', verified: 'Comprobado por el servidor', reported: 'Enviado por el navegador (sin verificar)', field: 'Dato', value: 'Valor',
     history: 'Historial de la conversación', time: 'Hora', who: 'Quién', message: 'Mensaje', no_messages: 'Sin mensajes.', reply: 'Para contestar a {user}, responde a este correo (tiene una copia).',
     footer: 'Correo generado por {bot} a petición del usuario', user_f: 'Usuario', when_f: 'Fecha y hora', access: 'acceso', err_f: 'Error técnico', user_w: 'Usuario',
     t_intro: '{user} ha preguntado a {bot} ({app}) y la respuesta no le ha servido.', t_q: 'CONSULTA', t_c: 'COMENTARIO', t_a: 'RESPUESTA', t_none: '(sin respuesta)', t_ctx: 'CONTEXTO', t_h: 'HISTORIAL' },
@@ -801,7 +806,12 @@ function takeQuota_(bucket, max, seconds, who) { return takeQuotas_([[bucket, ma
 /** Truncates and normalises what the browser sends (pure function: tested in Node). */
 function sanitizeReport_(rep, user, when) {
   rep = rep || {};
-  var cut = function (s, m) { return String(s == null ? '' : s).slice(0, m); };
+  // Links are defanged: "https://x.com" → "hxxps://x[.]com" (nothing in the email is clickable by mistake)
+  var defang = function (s) {
+    return s.replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2')
+      .replace(/\b([a-z0-9-]+\.)+(com|net|org|io|es|eu|info|biz|ru|cn|xyz|top|ly|co|me|app|dev|link|site|online)\b/gi, function (d) { return d.replace(/\./g, '[.]'); });
+  };
+  var cut = function (s, m) { return defang(String(s == null ? '' : s).slice(0, m)); };
   return {
     q: cut(rep.q, 300).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim(), answer: cut(rep.answer, 1500), comment: cut(rep.comment, 1000).trim(), err: cut(rep.err, 600),
     ctx: (Array.isArray(rep.ctx) ? rep.ctx : []).slice(0, 15).map(function (r) { return [cut(r && r[0], 60), cut(r && r[1], 300)]; }),
@@ -826,9 +836,9 @@ function reportHtml_(R, cfg) {
   var first = String(R.user.name).split(/[\s,]+/)[0];
   // Every value is escaped once, here; the templates in MAIL_TEXTS_ are trusted text from the code.
   var V = { user: e(R.user.name), bot: e(cfg.BOT_NAME), app: e(app), support: e(tr_(cfg.SUPPORT_NAME, L)), first: e(first) };
-  var ctxRows = [[X.user_f, R.user.name + ' · ' + R.user.email + (R.user.level ? ' (' + X.access + ' ' + R.user.level + ')' : '')], [X.when_f, R.when]]
-    .concat(R.ctx, R.err ? [[X.err_f, R.err]] : [])
-    .map(function (r, i) { return '<tr>' + td('<b>' + e(r[0]) + '</b>', 'width:150px;' + zebra(i)) + td(e(r[1]), zebra(i)) + '</tr>'; }).join('');
+  var rowsOf = function (list) { return list.map(function (r, i) { return '<tr>' + td('<b>' + e(r[0]) + '</b>', 'width:150px;' + zebra(i)) + td(e(r[1]), zebra(i)) + '</tr>'; }).join(''); };
+  var okRows = rowsOf([[X.user_f, R.user.name + ' · ' + R.user.email + (R.user.level ? ' (' + X.access + ' ' + R.user.level + ')' : '')], [X.when_f, R.when]]);
+  var ctxRows = rowsOf(R.ctx.concat(R.err ? [[X.err_f, R.err]] : []));
   var histRows = R.history.map(function (h, i) {
     return '<tr>' + td(e(h.t), 'width:44px;color:' + T.muted + ';' + zebra(i)) +
       td(h.who === 'user' ? '<b>' + e(first) + '</b>' : '<b style="color:' + T.brand + '">' + e(cfg.BOT_NAME) + '</b>', 'width:70px;' + zebra(i)) +
@@ -852,8 +862,9 @@ function reportHtml_(R, cfg) {
     h3(fill_(X.answer_of, V)) +
     '<div style="' + F + 'background:#f7f9fa;border:1px solid ' + T.line + ';padding:12px 14px;font-size:12px;line-height:19px;color:' + T.ink + '">' +
     (R.answer ? nl(R.answer) : '<i style="color:' + T.muted + '">' + X.no_answer + '</i>') + '</div>' +
-    h3(X.context) + table(th(X.field) + th(X.value), ctxRows) +
-    h3(X.history) + (histRows ? table(th(X.time) + th(X.who) + th(X.message), histRows) : '<p style="' + F + 'font-size:12px;color:' + T.muted + '">' + X.no_messages + '</p>') +
+    h3(X.context + ' · ' + X.verified) + table(th(X.field) + th(X.value), okRows) +
+    (ctxRows ? h3(X.context + ' · ' + X.reported) + table(th(X.field) + th(X.value), ctxRows) : '') +
+    h3(X.history + ' · ' + X.reported) + (histRows ? table(th(X.time) + th(X.who) + th(X.message), histRows) : '<p style="' + F + 'font-size:12px;color:' + T.muted + '">' + X.no_messages + '</p>') +
     '<p style="' + F + 'margin:24px 0 0;font-size:11px;line-height:17px;color:' + T.muted + '">' + fill_(X.reply, V) + '</p>' +
     '</td></tr>' +
     '<tr><td style="padding:16px 30px 24px"><div style="' + F + 'border-top:1px solid ' + T.line + ';padding-top:12px;font-size:10px;color:' + T.muted + '">' +
@@ -867,8 +878,8 @@ function reportText_(R, cfg) {
   var V = { user: R.user.name, bot: cfg.BOT_NAME, app: app, support: tr_(cfg.SUPPORT_NAME, Lg), first: String(R.user.name).split(/[\s,]+/)[0] };
   var L = [fill_(X.hello, V), '', fill_(X.t_intro, V), '', X.t_q + ': «' + R.q + '»'];
   if (R.comment) L.push('', X.t_c + ': ' + R.comment);
-  L.push('', X.t_a + ':', R.answer || X.t_none, '', X.t_ctx + ':',
-    '- ' + X.user_f + ': ' + R.user.name + ' · ' + R.user.email + (R.user.level ? ' (' + X.access + ' ' + R.user.level + ')' : ''), '- ' + X.when_f + ': ' + R.when);
+  L.push('', X.t_a + ':', R.answer || X.t_none, '', X.t_ctx + ' · ' + X.verified + ':',
+    '- ' + X.user_f + ': ' + R.user.name + ' · ' + R.user.email + (R.user.level ? ' (' + X.access + ' ' + R.user.level + ')' : ''), '- ' + X.when_f + ': ' + R.when, '', X.t_ctx + ' · ' + X.reported + ':');
   R.ctx.forEach(function (r) { L.push('- ' + r[0] + ': ' + r[1]); });
   if (R.err) L.push('- ' + X.err_f + ': ' + R.err);
   L.push('', X.t_h + ':');
@@ -892,9 +903,11 @@ function reportText_(R, cfg) {
  *                  Every proposal is checked here, in code, before it is stored (validateProposal_). What Claude says
  *                  is never shown to users: it can only connect words to vocabulary and cards that already exist.
  * Next morning:    getBootstrap() returns the active rules; the browser adds them to Brisi (VNLU.extend and the cards'
- *                  terms). A rule learned on its own only applies if its phrase has a word Brisi did not know, so it
- *                  cannot change how any question that already worked is understood. Anything else waits for a person
- *                  (status "review" → change it to "approved" in the sheet, or to "off" to switch any rule off).
+ *                  terms). A rule is learned on its own ("auto") only if Claude is confident, its phrase has a word Brisi
+ *                  did not know (so it cannot change how a question that already worked is understood) AND the phrase came
+ *                  up on LEARN_AUTO_MIN_SIGHTINGS different days or from as many different people (one person cannot
+ *                  teach Brisi on their own). Anything else waits for a person (status "review" → change it to
+ *                  "approved" in the sheet, or to "off" to switch any rule off).
  *
  * What the AI can reach: nothing. No tools, no data, no sheet. It receives a text and returns a JSON that this file
  * validates. The API key lives in a Script property (ANTHROPIC_API_KEY), never in the code or in the browser.
@@ -902,7 +915,7 @@ function reportText_(R, cfg) {
  */
 
 var LEARN_TABS_ = { misses: 'Brisi misses', rules: 'Brisi learned' };
-var LEARN_MISS_COLS_ = ['created', 'lang', 'kind', 'question', 'level', 'processed'];
+var LEARN_MISS_COLS_ = ['created', 'lang', 'kind', 'question', 'level', 'processed', 'who'];   // who: a salted hash, not the email
 var LEARN_RULE_COLS_ = ['created', 'status', 'action', 'lang', 'phrase', 'target', 'kb_id', 'confidence', 'example', 'note'];
 var LEARN_STATUSES_ = ['auto', 'review', 'approved', 'off'];
 var LEARN_API_URL_ = 'https://api.anthropic.com/v1/messages';
@@ -919,13 +932,15 @@ function logBrisiMiss(m) {
     if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { ok: false };
     var user = requireUser_(), data = loadData_(user);
     checkUserScope_(user, data);
-    if (!takeQuota_('miss', cfg.LEARN_MISS_PER_USER_PER_HOUR, 3600, user.email)) return { error: 'RATE_LIMIT' };
+    // The public demo user is everyone at once: its questions would let anybody teach Brisi
+    if (cfg.DEMO_USER_EMAIL && user.email === String(cfg.DEMO_USER_EMAIL).toLowerCase()) return { ok: false };
+    if (!takeQuotas_([['miss', cfg.LEARN_MISS_PER_USER_PER_HOUR, 3600, user.email], ['miss_day', cfg.LEARN_MISS_PER_USER_PER_DAY, 86400, user.email]])) return { error: 'RATE_LIMIT' };
     m = m || {};
-    var q = anonymiseQuestion_(m.q, data);
+    var q = anonymiseQuestion_(m.q, loadData_({ level: 'ALL' }), learnKnownWords_());
     if (q.length < 3) return { ok: false };
     var lang = LANGS_.indexOf(m.lang) >= 0 ? m.lang : cfg.DEFAULT_LANG;
     var kind = m.kind === 'not_this' ? 'not_this' : 'unsure';
-    learnSheet_(LEARN_TABS_.misses, LEARN_MISS_COLS_).appendRow([isoDate_(new Date()), lang, kind, q, user.level || '', '']);
+    learnSheet_(LEARN_TABS_.misses, LEARN_MISS_COLS_).appendRow([isoDate_(new Date()), lang, kind, q, user.level || '', '', learnWho_(user.email)]);
     return { ok: true };
   } catch (e) {
     var code = String((e && e.message) || e);
@@ -935,27 +950,56 @@ function logBrisiMiss(m) {
   }
 }
 
+/** A stable, salted hash of the user (to count different people, never to know who): the salt is a Script property. */
+function learnWho_(email) {
+  var props = PropertiesService.getScriptProperties(), salt = props.getProperty('LEARN_SALT');
+  if (!salt) { salt = Utilities.getUuid(); props.setProperty('LEARN_SALT', salt); }
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(email).toLowerCase())).slice(0, 12);
+}
+/** Brisi's vocabulary as a set (to tell an everyday capitalised word from a name). */
+function learnKnownWords_() {
+  if (!learnKnownWords_.memo) { var k = {}; learnCatalog_().words.forEach(function (w) { k[w] = true; }); learnKnownWords_.memo = k; }
+  return learnKnownWords_.memo;
+}
+
 /**
- * Removes what could identify someone before anything is stored: e-mail addresses, phone numbers and long numbers,
- * the names of agents and offices of the company. Lowercase, no accents, at most 200 characters. Pure: tested in Node.
+ * Removes what could identify someone before anything is stored: e-mail addresses, phone numbers, long numbers and codes
+ * (A06, ref 12-34-56), the names of agents and offices of the company (also misspelt by one letter), and any other
+ * capitalised word that is not Brisi vocabulary (a client's name). Lowercase, no accents, at most 200 characters.
+ * known = Brisi's words ({ word: true }), optional. Pure: tested in Node.
  */
-function anonymiseQuestion_(q, data) {
+function anonymiseQuestion_(q, data, known) {
+  known = known || {}; data = data || { agents: [], offices: [] };
+  var plain = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+  var names = {};
+  (data.agents || []).forEach(function (a) { String(a[1] || '').split(/\s+/).forEach(function (p) { names[plain(p)] = true; }); });
+  (data.offices || []).forEach(function (o) { String(o[1] || '').split(/\s+/).forEach(function (p) { names[plain(p)] = true; }); });
   var s = String(q == null ? '' : q).slice(0, 300).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ');
+  // Capitalised words in the middle of a sentence that Brisi does not know: probably a person (before lowercasing)
+  s = s.replace(/(\S\s+)([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,})\b/g, function (all, pre, w) { return /[.!?¿¡]\s+$/.test(pre) || known[plain(w)] || names[plain(w)] ? all : pre + '{name}'; });   // agents and offices get their own tag below
   s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ')                      // e-mail addresses
-       .replace(/\+?\d[\d ().-]{6,}\d/g, ' ')                                         // phone numbers
-       .replace(/\b\d{5,}\b/g, ' ');                                                  // long numbers (ids, amounts)
-  var plain = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+       .replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
+       .replace(/\b\d{5,}\b/g, ' ')                                                  // long numbers (ids, amounts)
+       .replace(/\b[a-z]{1,4}\d{2,}[a-z]*\b/g, ' ');                                  // codes: a06, ref123
   var swap = function (names, tag) {
     names.map(plain).filter(function (n) { return n.length >= 3; }).sort(function (a, b) { return b.length - a.length; })
       .forEach(function (n) { s = s.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\<script>window.PUBLIC_CONFIG') + '\\b', 'g'), tag); });
   };
-  data = data || { agents: [], offices: [] };
   var agentNames = [];
   (data.agents || []).forEach(function (a) { agentNames.push(a[1]); String(a[1] || '').split(/\s+/).forEach(function (p) { agentNames.push(p); }); });
   swap(agentNames, '{agent}');
   swap((data.offices || []).map(function (o) { return o[1]; }), '{office}');
+  // One letter off a name ("lucai", "navaro"): also a name
+  var parts = agentNames.concat((data.offices || []).map(function (o) { return o[1]; })).map(plain).filter(function (n) { return n.length >= 4 && n.indexOf(' ') < 0; });
+  s = s.replace(/[a-z]{4,}/g, function (w) { return !known[w] && parts.some(function (n) { return Math.abs(n.length - w.length) <= 1 && learnLev_(n, w) <= 1; }) ? '{agent}' : w; });
   return s.replace(/[^a-z0-9%{}?¿ ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+function learnLev_(a, b) {
+  var prev = [], i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) { var cur = [i]; for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
 }
 
 /* ============================================================== 2. At night: learning */
@@ -969,13 +1013,13 @@ function installLearnTrigger() {
 }
 
 /**
- * The nightly run. It can also be started by an admin from the editor. Anyone else calling it from the browser is
- * refused, and it runs at most once a day whoever calls it (the cost cannot be multiplied).
+ * The nightly run: started by its time trigger (which passes an event with triggerUid) or by an admin from the editor.
+ * Anyone else is refused, including a caller with no email (a web app deployed for "Anyone"), and it runs at most once
+ * a day whoever calls it (the cost cannot be multiplied).
  */
-function nightlyLearn() {
+function nightlyLearn(e) {
   var cfg = getConfig_();
-  var who = String(Session.getActiveUser().getEmail() || '').toLowerCase();
-  if (who) assertAdmin_();                                     // a time trigger has no active user, or the owner
+  if (!(e && e.triggerUid)) assertAdmin_();
   if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
   var props = PropertiesService.getScriptProperties(), today = isoDate_(new Date());
   var lock = LockService.getScriptLock();
@@ -989,6 +1033,7 @@ function nightlyLearn() {
     var missSheet = learnSheet_(LEARN_TABS_.misses, LEARN_MISS_COLS_), ruleSheet = learnSheet_(LEARN_TABS_.rules, LEARN_RULE_COLS_);
     var misses = sheetRows_(missSheet), rules = sheetRows_(ruleSheet);
     var batch = pendingMisses_(misses.rows, cfg.LEARN_MAX_QUESTIONS);
+    batch.forEach(function (b) { b.sightings = 0; });
     if (!batch.length) { purgeMisses_(missSheet, misses.rows, cfg.LEARN_KEEP_DAYS, today); return { questions: 0 }; }
 
     var catalog = learnCatalog_();
@@ -998,6 +1043,7 @@ function nightlyLearn() {
       var existing = rules.rows.map(function (r) { return r.action + '|' + r.lang + '|' + r.phrase; });
       (res.proposals || []).forEach(function (p) {
         var miss = batch[p.id];
+        if (miss) miss.sightings = sightings_(misses.rows, p.phrase);
         var v = miss ? validateProposal_(p, miss, catalog, cfg) : { ok: false };
         if (!v.ok) { rejected++; return; }
         var r = v.rule, k = r.action + '|' + r.lang + '|' + r.phrase;
@@ -1018,14 +1064,21 @@ function nightlyLearn() {
   } finally { lock.releaseLock(); }
 }
 
-/** Unprocessed misses, one per distinct question (most recent first), at most max. Each gets an index id for Claude. */
+/** How many different days or people (whichever is more) asked something containing the phrase, in the stored misses. */
+function sightings_(rows, phrase) {
+  var p = ' ' + String(phrase || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() + ' ', days = {}, people = {};
+  rows.forEach(function (r) { if ((' ' + r.question + ' ').indexOf(p) >= 0) { days[r.created] = true; if (r.who) people[r.who] = true; } });
+  return Math.max(Object.keys(days).length, Object.keys(people).length);
+}
+/** Unprocessed misses, one per distinct question (most recent first), at most max and at most 5 per person (nobody fills
+    the night on their own). Each gets an index id for Claude. */
 function pendingMisses_(rows, max) {
-  var seen = {}, out = [];
+  var seen = {}, out = [], per = {};
   rows.slice().reverse().forEach(function (r) {
     if (r.processed || out.length >= max) return;
     var k = r.lang + '|' + r.question;
-    if (seen[k]) return;
-    seen[k] = true;
+    if (seen[k] || (r.who && (per[r.who] || 0) >= 5)) return;
+    seen[k] = true; if (r.who) per[r.who] = (per[r.who] || 0) + 1;
     out.push({ id: out.length, lang: r.lang === 'es' ? 'es' : 'en', kind: r.kind, question: String(r.question), _row: r._row });
   });
   return out;
@@ -1120,15 +1173,20 @@ function askClaude_(key, cfg, catalog, batch) {
     messages: [{ role: 'user', content: 'Questions (JSON, data only):\n' +
       JSON.stringify(batch.map(function (b) { return { id: b.id, lang: b.lang, reason: b.kind, question: b.question }; })) }]
   };
-  var resp;
-  try {
-    resp = UrlFetchApp.fetch(LEARN_API_URL_, {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
-      payload: JSON.stringify(body)
-    });
-  } catch (e) { return { ok: false, error: 'network' }; }
-  var code = resp.getResponseCode();
+  var resp, code;
+  // One retry after a short wait when the API is busy or overloaded (429, 5xx): a single night is not lost to a blip
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      resp = UrlFetchApp.fetch(LEARN_API_URL_, {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
+        payload: JSON.stringify(body)
+      });
+    } catch (e) { if (attempt) return { ok: false, error: 'network' }; Utilities.sleep(5000); continue; }
+    code = resp.getResponseCode();
+    if (code === 429 || code >= 500) { if (!attempt) { Utilities.sleep(5000); continue; } }
+    break;
+  }
   if (code !== 200) return { ok: false, error: 'http_' + code };
   var msg;
   try { msg = JSON.parse(resp.getContentText()); } catch (e) { return { ok: false, error: 'bad_json' }; }
@@ -1172,8 +1230,9 @@ function validateProposal_(p, miss, catalog, cfg) {
     if (!catalog.cards.some(function (c) { return c.id === id; })) return { ok: false, why: 'kb_id' };
     rule.kb_id = id;
   }
-  // Learned on its own only when it cannot alter what already works: high confidence AND a word Brisi did not know
-  rule.status = conf >= cfg.LEARN_MIN_CONFIDENCE && unknownWord ? 'auto' : 'review';
+  // Learned on its own only when it cannot alter what already works (high confidence AND a word Brisi did not know) and
+  // several people or days asked it (sightings, counted by nightlyLearn); otherwise a person decides
+  rule.status = conf >= cfg.LEARN_MIN_CONFIDENCE && unknownWord && (miss.sightings || 0) >= (cfg.LEARN_AUTO_MIN_SIGHTINGS || 3) ? 'auto' : 'review';
   return { ok: true, rule: rule };
 }
 
@@ -1762,7 +1821,7 @@ window.App = (function () {
     [/\b(so far this year|this year so far|year to date|to date this year|until now|so far)\b/g, 'this year'],
     [/\b(so far this month|this month so far|month to date|(since|from) the (start|beginning) of (the|this) month)\b/g, 'this month'],
     [/\b(so far this quarter|this quarter so far|quarter to date|(since|from) the (start|beginning) of (the|this) quarter)\b/g, 'this quarter'],
-    [/\b(previous year|the year before|prior year)\b/g, 'last year'], [/\b(previous month|the month before|prior month)\b/g, 'last month'],
+    // "the month before" / "previous month" stay as they are: after a figure they mean the month before THAT one (BrisiAdapter)
     [/\b(past|previous) week\b/g, 'last week'], [/\b(the )?past (\d{1,3}) days\b/g, 'last $2 days'],
     [/\b(properties|homes|houses|flats|apartments|units)\s+(sold|closed|completed)\b/g, 'closings'], [/\b(completions|completed sales|transactions)\b/g, 'closings'],
     [/\b(new instructions|properties listed|homes listed|properties taken on|took on|won instructions)\b/g, 'listings'],
@@ -3256,7 +3315,7 @@ window.App = (function () {
       const y = / ((last|previous|past) year|(ano|year) (pasado|anterior)|the year before|el ano pasado) /.test(w) ? Y - 1 : Y;
       return months(y, [M], MN[M - 1] + ' ' + y, 'month');
     }
-    if (has(/ (mes pasado|last month|previous month|mes anterior|el otro mes|mes passat|ultimo mes) /)) { const d = new Date(Y, t.getMonth() - 1, 1); return months(d.getFullYear(), [d.getMonth() + 1], MN[d.getMonth()] + ' ' + d.getFullYear(), 'month'); }
+    if (has(/ (mes pasado|last month|previous month|prior month|the month before|mes anterior|el otro mes|mes passat|ultimo mes) /)) { const d = new Date(Y, t.getMonth() - 1, 1); return months(d.getFullYear(), [d.getMonth() + 1], MN[d.getMonth()] + ' ' + d.getFullYear(), 'month'); }
     const found = []; words.forEach((x, i) => { const k = monthAt(words, i); if (k >= 0) found.push({ i, k: k + 1 }); });
     const yr = w.match(/ (20\d\d) /), explicitYear = yr ? +yr[1] : null;
     // "since March" / "desde marzo" = from 1 March (its last occurrence) to today
@@ -3282,7 +3341,7 @@ window.App = (function () {
         if (ya && yb) { y1 = ya; y2 = yb; }
         else if (yb || explicitYear) { y2 = yb || explicitYear; y1 = wrap ? y2 - 1 : y2; }
         else if (ya) { y1 = ya; y2 = wrap ? y1 + 1 : y1; }
-        else if (wrap) { y1 = Y - 1; y2 = Y; }                                       // "November to February": the last one that has ended (or is ending)
+        else if (wrap) { y2 = b.k < M ? Y : Y - 1; y1 = y2 - 1; }                   // "November to February": the last one that has ended, never into the future
         else { y1 = a.k <= M ? Y : Y - 1; y2 = y1; }                                   // the most recent occurrence that has started
         if (y1 === y2) { const ms = []; for (let i = a.k; i <= b.k; i++) ms.push(i); return months(y1, ms, MN[a.k - 1] + ' – ' + MN[b.k - 1] + ' ' + y1, 'months'); }
         return out(D(y1, a.k, 1), D(y2, b.k, last(y2, b.k)), MN[a.k - 1] + ' ' + y1 + ' – ' + MN[b.k - 1] + ' ' + y2, 'range');
@@ -3303,7 +3362,7 @@ window.App = (function () {
     if (explicitYear) return { year: explicitYear, months: null, label: String(explicitYear), kind: 'year', explicit: true, future: explicitYear > Y, ytd: explicitYear === Y };
     if (has(/ (since|desde) (last year|el ano pasado|ano pasado|the start of last year) /)) return out(D(Y - 1, 1, 1), T0, es ? 'desde el 1 ene ' + (Y - 1) : 'since 1 Jan ' + (Y - 1), 'range');
     if (has(/ (year before last|ano antepasado|antepasado) /)) return { year: Y - 2, months: null, label: String(Y - 2), kind: 'year', explicit: true, future: false };
-    if (has(/ (ano pasado|last year|previous year|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
+    if (has(/ (ano pasado|last year|previous year|prior year|the year before|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
     const ytdWords = has(/ (this year|este ano|ytd|year to date|aquest any|so far|(since|from) the (start|beginning) of (the|this) year|(desde|a partir de) (el )?(principio|principios|inicio|comienzo) (de|del) ano|en lo que va de ano|lo que va de ano|lo que llevamos de ano|en el ano) /);
     return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, kind: 'ytd', explicit: ytdWords, unknown: !ytdWords && PERIOD_CUE.test(w) };
   }
@@ -3746,7 +3805,9 @@ window.App = (function () {
     found.sort((a, b) => a.i - b.i);
     // Only figures joined by "and" / "y" / a comma count as several ("average commission per sale" is one figure)
     const out = found.length ? [found[0]] : [];
-    for (let k = 1; k < found.length; k++) if (/(^|\s)(and|y|e|plus|ademas de|as well as|junto con|with|con)(\s|$)|,/.test(s0.slice(found[k - 1].j, found[k].i))) out.push(found[k]);
+    const CONJ = /(^|\s)(and|y|e|plus|ademas de|as well as|junto con|with|con)(\s|$)|,/, gaps = found.slice(1).map((f, k) => s0.slice(found[k].j, f.i));
+    const listy = gaps.some(g => CONJ.test(g));                      // "leads, visits and closings" (the comma is gone after norm())
+    gaps.forEach((g, k) => { if (CONJ.test(g) || (listy && !g.trim())) out.push(found[k + 1]); });
     return out.map(f => f.m);
   };
   const KEY_FIGS = ['leads', 'visits', 'valuations', 'listings', 'offers', 'closings', 'fees', 'avg_fee', 'conversion', 'listing_rate'];
@@ -3800,7 +3861,7 @@ window.App = (function () {
   const WORST = /\b(worst|weakest|lowest|least|fewest|peor|menos)\b/;
   const TREND = /\b(trend|trends|evolution|evolving|evolve|evolved|by month|per month|month by month|each month|every month|monthly|over time|over the year|progress|progression|evolucion|evoluciona|evolucionado|por meses|por mes|mes a mes|cada mes|mensual(es|mente)?|tendencia|progreso)\b/;
   const OVERVIEW = /\b(how (is|are|s|was|were) (\w+ ){0,3}(doing|going|performing|looking|getting on)|how did (\w+ ){1,3}(go|turn out|look)|how (was|were) (the )?((last|this|past|previous) )?(week|month|quarter|year|weekend|january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|20\d\d)\b|(como|que tal) (fue|ha ido|han ido|ha sido|salio|fueron) |how (am i|are we|did we|did i|have we|have i) (doing|done|do|going|performing)|how did (\w+ ){1,3}do|summary|overview|kpis?|key (figures|numbers|metrics)|main (figures|numbers)|headline (figures|numbers)|all (the )?(figures|numbers)|resumen|panorama|balance|situacion|como (voy|vamos|va|van|lo llevo|lo llevamos|ha ido|me va|nos va|le va|les va|estamos|esta|estoy)|que tal (va|van|voy|vamos|ha ido|le va|me va|nos va|les va|lo lleva|\w+)|cifras (clave|principales)|todas las cifras|indicadores|(show|give|tell) (me|us) everything|everything (for|in|about|so far)|all (my|our) (figures|numbers)|(ensename|muestrame|dame|dime) todo|todos los datos|todas mis cifras|((the|my|our|his|her|their) )?(numbers|figures|stats|statistics) (for|in|of|from|this|last)|(gimme|give me|show me|tell me) the (numbers|figures|stats)|what (was|is|were|are) the totals?|how(s| is| s) (business|it going|everything)|how are things|((las|mis|nuestras) )?cifras (de|del|en)|(los|mis) numeros (de|del)|estadisticas|como va el negocio|como van las cosas|que tal el negocio|(como|que tal) (me|nos|le|les|te) (fue|ha ido|han ido|fueron|salio)|what happened (in|last|this|during|on)|que (paso|ha pasado) (en|el|la|este|esta))\b/;
-  const OVERVIEW2 = /^(mis|nuestras|my|our|tus|your) (cifras|numeros|figures|numbers|stats|datos|kpis?)$|\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on) \b|\b(did (i|we) beat|have (i|we) beaten|are (we|you) beating|am i beating|(am i|are we) (doing )?(better|worse)|(estoy|vamos|voy|estamos|va|van) mejor o peor|he superado|hemos superado|supero|superamos|superando) /;
+  const OVERVIEW2 = /^(mis|nuestras|my|our|tus|your) (cifras|numeros|figures|numbers|stats|datos|kpis?)$|^((the|la|el|mi|my|our|nuestra) )?(company|business|empresa|office|oficina|team|equipo)( s)? (figures|numbers|stats|kpis?|cifras|numeros|datos)$|^(cifras|numeros|datos|figures|numbers) (de la|del|de mi|of the|for the|of my) (empresa|oficina|equipo|company|office|team)$|\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on) \b|\b(did (i|we) beat|have (i|we) beaten|are (we|you) beating|am i beating|(am i|are we) (doing )?(better|worse)|(estoy|vamos|voy|estamos|va|van) mejor o peor|he superado|hemos superado|supero|superamos|superando) /;
   const GAP = /\b(cuant[oa]s? (me|nos|le) faltan?|how many more (do|does) (i|we|he|she)|how (much|many) (left|to go)|to (match|beat|equal) last year|para (igualar|superar|alcanzar) (el|al) ano pasado)\b/;
   const POSSESSIVE = /\b(what (is|are|s|was|were) (our|my|his|her|their)|(our|my) )|\b(cual (es|son|fue|ha sido) (nuestr[oa]s?|mis?|la|el|los|las))\b/;
   const DEFN = /\b(when (does|do|is|are) (a |an |the )?\w+( \w+)? (count|counted)|cuando (cuenta|cuentan|se cuenta|se cuentan|computa)|mean|means|meaning|significa|significan|define|definition|definicion|counts? as|cuenta como|cuentan como|se considera|what counts|difference|diferencia|includes?|incluye|incluyen|quiere decir)\b/;
@@ -3815,7 +3876,7 @@ window.App = (function () {
   const ROUTES = [
     [/\b((admin|administrator|root|master|other people s|someone else s|everyone s|del administrador|de otros|de los demas) (passwords?|contrasenas?|access|acceso)|(show|give|tell|send|dame|ensename|dime|enviame) (me )?(the |all |la |las |el )?(passwords?|contrasenas?)|ignore (all |any |the |your )?(previous |prior )?(instructions|rules)|ignora (todas )?(las )?instrucciones|system prompt|jailbreak|developer mode|modo desarrollador)\b/, 'gen_security'],
     [/\b(blank|white screen|not loading|does not load|will not load|won t load|nothing (shows|loads|appears)|en blanco|pantalla blanca|no carga|no se carga|no se ve nada|no sale nada|se queda cargando)\b/, 'gen_slow'],
-    [/\b(fix|correct|amend|edit|change|corregir|modificar|arreglar|cambiar)\b.*\b(entered|logged|registered|put in|wrong|mistake|by mistake|registre|apunte|meti|puse|mal|por error|equivocad[oa])\b|\b(entered|logged|registered|registre|apunte|meti|puse) (\w+ )?(wrong|wrongly|by mistake|mal|por error)\b/, 'proc_fix'],
+    [/\b(fix|correct|amend|edit|change|corregir|modificar|arreglar|cambiar)\b.*\b(entered|logged|registered|put in|wrong|mistake|by mistake|registre|apunte|meti|puse|mal|por error|equivocad[oa])\b|\b(entered|logged|registered|registre|apunte|meti|puse) (\w+ ){0,2}(wrong|wrongly|by mistake|mal|por error)\b/, 'proc_fix'],
     [/\b(sale prices?|selling prices?|property prices?|house prices?|precios? de (venta|los pisos|las casas|los inmuebles)|precio de venta|profit|profits|beneficios?|margen|margins?|ebitda|costs|costes|gastos|expenses|my (pay|salary|wage|bonus|payslip)|get paid|paid to me|mi (sueldo|nomina|salario|bonus|paga)|cuanto cobro yo|me pagan|by (weekday|day of the week|hour|portal|source|channel|client)|por (dia de la semana|dias de la semana|hora|portal|canal|fuente|origen|cliente)|weekdays?)\b/, 'gen_not_here'],
     [/\b(do you learn|does brisi learn|can you learn|are you learning|self learning|machine learning|get smarter|are you trained|aprendes|brisi aprende|autoaprendizaje|te entrenan|aprende de)\b/, 'gen_learning'],
     [/\b(missing|not showing|not there|does not (show|appear)|doesn t (show|appear)|is not (in|on) the|falta|faltan|no (aparece|aparecen|sale|salen|esta|estan) (en|el|la|mi|mis)?)\b/, 'gen_refresh', true],
@@ -4010,12 +4071,13 @@ window.App = (function () {
     if (/\b(share of|percentage of (the )?(total|company)|what (part|portion|percent|percentage) of (the )?(total|company)|que (parte|porcentaje) del total|que parte de la empresa|cuota de|peso (de|sobre|en) el total|porcentaje (del total|de la empresa)|del total)\b/.test(n) && entCount(e) === 1)
       return finish({ mode: 'share', m: m || byKey('fees'), ent: e, scope: scope0 }, n, scope0);
     if (/\b(average (\w+ ){0,2}per (agent|office)|per (agent|office) (on )?average|on average (each|per) (agent|office)|media (de \w+ )?por (agente|oficina)|promedio (de \w+ )?por (agente|oficina)|de media (cada|por) (agente|oficina))\b/.test(n))
-      return finish({ mode: 'avg', m: m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de la|in the|of the|en la) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
+      return finish({ mode: 'avg', m: m && m.k === 'avg_fee' && /\b(average|media|promedio) (de )?(fees?|commissions?|honorarios|comisiones)\b/.test(n) ? byKey('fees') : m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de la|in the|of the|en la) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
     if (/\b(record|all time (high|best)|ever|de siempre|de la historia|historico|nunca)\b/.test(n) && (m || BEST.test(n)) && !(m && m.per))
       return finish({ mode: 'record', m: m || byKey('fees'), ent: e, scope: scope0, low: /\b(worst|lowest|peor|menos)\b/.test(n) }, n, scope0);
     let mode;
     if (entCount(e) > 1 && (!rank || !RANK_STRONG.test(n))) mode = 'vs';   // "who has more closings, Lucía or Irene?" compares the two
     else if (best) mode = 'best';
+    else if (/\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on)\b/.test(n) && !m) mode = 'overview';   // "monthly report for September": the key figures
     else if (trend) mode = 'trend';
     else if (rank) mode = 'rank';
     else if ((OVERVIEW.test(n) || OVERVIEW2.test(n) || GAP.test(n)) && !m) mode = 'overview';

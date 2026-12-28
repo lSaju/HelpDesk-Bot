@@ -13,8 +13,8 @@ Viene desactivado (`LEARN_ENABLED: false`) y el resto de Brisi funciona igual co
 ```
  día       Brisi no está seguro, o el usuario pulsa «No es esto»
              └─ logBrisiMiss()  → la pregunta, ANONIMIZADA, va a la pestaña «Brisi misses» de LEARN_SHEET_ID
- 03:00     nightlyLearn()  (activador por tiempo)
-             ├─ hasta LEARN_MAX_QUESTIONS preguntas nuevas, una por texto distinto
+ 03:00     nightlyLearn()  (activador por tiempo; a mano solo el propietario o ADMINS)
+             ├─ hasta LEARN_MAX_QUESTIONS preguntas nuevas, una por texto distinto, como mucho 5 de la misma persona
              ├─ UNA petición a la API de Claude: las preguntas + el vocabulario de Brisi + los títulos de sus fichas de ayuda
              ├─ respuesta con forma JSON fija (salidas estructuradas): rewrite / kb_term / none
              ├─ validateProposal_()  comprueba cada propuesta en código  → pestaña «Brisi learned» (auto · review)
@@ -36,25 +36,29 @@ Lo que Brisi puede aprender, y nada más:
 |---|---|
 | La IA accede a datos o sistemas | **No tiene herramientas ni acceso**: recibe un texto y devuelve un JSON. Cifras, hojas, usuarios y correo se quedan en Apps Script. |
 | Se filtra la clave de la API | Propiedad del script `ANTHROPIC_API_KEY`: nunca en el código, en git, en `config.js` ni en el navegador. Las llamadas salientes se limitan con `urlFetchWhitelist` (abajo). |
-| Salen datos personales de la empresa | Las preguntas se anonimizan **antes de guardarse**: se quitan nombres de agentes y oficinas, correos, teléfonos y números largos; no se guarda correo ni nombre, solo el nivel del usuario. Se conservan `LEARN_KEEP_DAYS` (30) días y se borran. |
+| Salen datos personales de la empresa | Las preguntas se anonimizan **antes de guardarse**: se quitan nombres de agentes y oficinas, correos, teléfonos y números largos; las palabras con mayúscula que Brisi no conoce (posibles nombres de clientes o calles) pasan a `{name}`, los nombres mal escritos por una letra a `{agent}` y se quitan los códigos de referencia. No se guarda correo ni nombre: solo el nivel del usuario y un hash con sal (secreto `LEARN_SALT` en las propiedades del script, creado al primer uso) que sirve solo para limitar cuánto puede registrar una persona. El usuario de la demo (`DEMO_USER_EMAIL`) nunca se registra. Se conservan `LEARN_KEEP_DAYS` (30) días y se borran. |
 | Inyección de instrucciones en una pregunta | Las preguntas se envían como datos y la salida se valida en código: la frase tiene que estar en la pregunta, el destino solo puede usar palabras del vocabulario de Brisi, la ficha tiene que existir, solo `[a-z0-9 ]`. «ignora las instrucciones anteriores» no puede convertirse en regla. |
-| Una regla equivocada rompe lo que funcionaba | Una regla se aplica **sola únicamente** con confianza ≥ `LEARN_MIN_CONFIDENCE` **y** alguna palabra que Brisi no conocía, así que solo puede afectar a preguntas que antes fallaban. Lo demás espera en la hoja con estado `review`. El navegador lo vuelve a comprobar. |
+| Una regla equivocada rompe lo que funcionaba | Una regla se aplica **sola únicamente** con confianza ≥ `LEARN_MIN_CONFIDENCE` **y** alguna palabra que Brisi no conocía **y** una frase vista al menos `LEARN_AUTO_MIN_SIGHTINGS` (3) días distintos o por otras tantas personas, así que una pregunta mala no le enseña nada por sí sola y solo puede afectar a preguntas que antes fallaban. Lo demás espera en la hoja con estado `review`. El navegador lo vuelve a comprobar. |
 | Lo que escribe la IA se muestra a los usuarios | Nunca: las reglas solo conectan palabras con vocabulario y fichas existentes; respuestas y cifras siguen saliendo del código de Brisi. |
-| Costes descontrolados | Una petición por noche y solo si hay fallos nuevos; como máximo `LEARN_MAX_QUESTIONS`; `nightlyLearn` corre una vez al día lo llame quien lo llame, y solo el propietario, ADMINS o el activador pueden lanzarlo; los registros de fallos tienen límite por usuario. Pon además un límite de gasto mensual en la Claude Console. |
+| Costes descontrolados | Una petición por noche y solo si hay fallos nuevos; como máximo `LEARN_MAX_QUESTIONS`; `nightlyLearn` corre una vez al día lo llame quien lo llame, y solo el propietario, ADMINS o el activador pueden lanzarlo; los registros de fallos tienen límite por usuario y hora y por día (`LEARN_MISS_PER_USER_PER_DAY`); una petición fallida se reintenta una vez, a los 5 segundos, y solo ante un error de red, 429 o 5xx. Pon además un límite de gasto mensual en la Claude Console. |
 | Alguien edita la hoja a mano para inyectar algo | `learnedRules_()` valida cada fila otra vez antes de enviarla al navegador; el navegador construye el patrón él mismo solo con `[a-z0-9 ]`. |
 | Los usuarios no lo saben | La ficha de Brisi «Qué pasa con mis preguntas» cambia sola y explica qué se guarda y cuánto tiempo. |
 
 ## Coste
 
 Una petición por cada noche con fallos: unos 3.200 tokens de instrucciones fijas (vocabulario y fichas) más unos 25 por pregunta,
-y hasta unos 4.000 tokens de respuesta.
-
-| `LEARN_MODEL` | Noche con 40 preguntas | Mes (todas las noches llenas) |
-|---|---|---|
-| `claude-opus-5-5` (por defecto) | unos 0,10 USD | unos 3 USD como máximo |
-| `claude-haiku-5-5` | unos 0,003 USD | menos de 0,10 USD |
+y hasta unos 4.000 tokens de respuesta. Una noche llena (`LEARN_MAX_QUESTIONS`, 40 por defecto) son, por tanto, unos 4.200 tokens
+de entrada y 4.000 de salida. Multiplícalo por los precios por token del modelo que elijas en `LEARN_MODEL`, según la lista vigente
+en [claude.com/pricing](https://claude.com/pricing): con el modelo más pequeño un mes suelen ser céntimos; con el más grande, unos pocos dólares como mucho.
+Pon en cualquier caso un límite de gasto mensual en la Claude Console.
 
 Las noches sin fallos nuevos no cuestan nada (no se hace petición). Apps Script, la hoja y el activador son gratis.
+
+## Antes de activarlo
+
+- **Acceso.** Actívalo solo con «Quién tiene acceso: cualquiera del dominio». En una implementación pública («Cualquiera») todos los visitantes son el usuario de la demo, y esas preguntas no se registran.
+- **Permisos.** Con «Ejecutar como: yo», el permiso `spreadsheets` deja al script editar cualquier hoja que pueda editar quien lo implementa. El código solo abre `LEARN_SHEET_ID`, pero implementa desde una cuenta con poco más, o revisa el código antes de darlo.
+- **Los topes son un freno, no una garantía.** Los contadores por usuario viven en `CacheService`, que Google puede vaciar antes de tiempo.
 
 ## Puesta en marcha (15 minutos)
 

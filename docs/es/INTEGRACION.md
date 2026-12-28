@@ -30,7 +30,8 @@ Mira también cómo se cambia de pantalla, si hay un wrapper de `google.script.r
 |---|---|---|
 | `src/BrisiNlu.html` | `BrisiNlu` | No |
 | `src/BrisiCore.html` | `BrisiCore` | No |
-| `src/BrisiMail.gs` | `BrisiMail.gs` | No (usa `getConfig_()` y `requireUser_()`: adáptalos a tu control de acceso) |
+| `src/BrisiMail.gs` | `BrisiMail.gs` | No (usa `getConfig_()`, `requireUser_()`, `loadData_()` y `checkUserScope_()`: adáptalos a tu control de acceso) |
+| `src/BrisiLearn.gs` | `BrisiLearn.gs` | No. Opcional y apagado por defecto: no lo copies si no quieres aprendizaje nocturno ([APRENDIZAJE.md](APRENDIZAJE.md)) |
 | `src/BrisiAdapter.html` | `BrisiAdapter` | Sí: es tu adaptador |
 | `src/BrisiKb.html` | `BrisiKb` | Sí: son tus fichas |
 
@@ -116,7 +117,7 @@ Una ficha por pantalla, cifra, gráfico, filtro y regla, más las generales: qu�
 
 ## 5. Correo al Equipo de Datos
 
-1. Copia `BrisiMail.gs` y adapta `requireUser_()` / `getConfig_()` a tu proyecto (o copia también `Config.gs` y `Access.gs`).
+1. Copia `BrisiMail.gs` y adapta `requireUser_()`, `getConfig_()`, `loadData_()` y `checkUserScope_()` a tu proyecto (o copia también `Config.gs` y `Access.gs`).
 2. Añade `https://www.googleapis.com/auth/script.send_mail` a `oauthScopes` de `appsscript.json`.
 3. En el adaptador: `sendReport: 'sendBrisiReport'`. Sin él, Brisi abre un borrador de Gmail.
 
