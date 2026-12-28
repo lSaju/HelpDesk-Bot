@@ -33,17 +33,25 @@ Short words are only corrected if they sound exactly the same, so that "hacer" d
 ## 2. Choosing the answer
 
 ```
-ask(q)
- ├─ "what can you do"                    → capabilities + examples
- ├─ adapter.figure()  ← plan(it, ctx)    → ranking / comparison / trend / best month / agent or office
- ├─ runMetric()                          → registered metric (rx) + period + guard → fetch → answer
- │                                         follow-up: "and in October?" reuses the previous metric
- └─ search() in the knowledge base       → article + "you may also be interested in" + "Is this what you were looking for?"
-                                           not confident enough → alternatives / rephrase / escalate
+ask(q) → decide(q, context)                      pure: no screen, no server (tested in Node with hundreds of questions)
+ ├─ small talk ("hi", "thanks", "are you a robot?", "ok", "jaja")      → a short friendly answer, no escalation offer
+ ├─ "what can you do" / "help"                                          → capabilities + examples for this user's level
+ ├─ adapter.plan(intent, context)                                       → { type: 'figure', mode, metric, people/offices, period… }
+ │    modes: one · overview (key figures) · rank (top / bottom) · vs (people or offices) · pvs (two periods) · trend · best month
+ │    follow-ups: "and in October?", "and Hugo?", "and by office?" inherit what they do not say from the context
+ │    { type: 'deny' } (permissions) · { type: 'future' } (a period that has not started) · null (it is a help question)
+ └─ search() in the knowledge base               → article + "you may also be interested in" + "Is this what you were looking for?"
+                                                   not confident enough → alternatives / rephrase / escalate
+ask() then runs the decision: adapter.execute() calls the server and renders it with api.figureAnswer().
 ```
 
-`plan()` is a pure function: it takes the intent and the previous context and returns `null`, `{ deny }` or the plan (mode, metric, entities, order, top N).
-That is why it can be tested in Node without a browser or a server.
+`plan()` sends to the knowledge base anything that is a help question even if it names a figure: "how is it calculated",
+"where is it", "what does it mean / what counts as", "how do I…", forecasts, fixing data. "What is conversion?" is a definition;
+"what is our conversion?", "what is the conversion this year?" and "what is Lucía's conversion?" are figures.
+
+The **context** of each answer (figure, period, people, mode, order, top N) is kept for the next question. A short message
+("in March?", "Hugo?") or one that starts with "and…", "what about…", "y…" inherits it; a complete new question starts from scratch.
+After a help article about a figure, "and in March?" asks for that figure.
 
 ### Search scoring (`search()`)
 
@@ -51,7 +59,8 @@ For each article, the question is compared with its phrases (title + `terms`):
 
 | Match | Points |
 |---|---|
-| The question is exactly the phrase | 8 + 2 × words (11 + … if literal) |
+| The question is literally one of the phrases | 16 + 2 × words |
+| The question has the same words as the phrase | 8 + 2 × words (11 + … if literal) |
 | The phrase appears inside the question | 3 + 2 × words |
 | All the words of the phrase are in the question | 2.5 + 2 × words |
 | Partial match | proportional |
@@ -59,7 +68,7 @@ For each article, the question is compared with its phrases (title + `terms`):
 The best phrase counts in full and the next three at 25 %. Then it is adjusted:
 
 - **Coverage with idf**: how much of the question's words (weighted by rarity) the article covers. Adds up to 3 points.
-- **Context**: ×1.2 if the article belongs to the screen currently open; ×0.9 for general articles if the question isn't a what/how/where question.
+- **Context**: ×1.2 if the article belongs to the screen currently open; ×0.9 for general articles if the question isn't a what/how/where/how-to question.
 
 Below 2.5 points, or with low coverage on a question that isn't a help question, Brisi doesn't answer blindly.
 
@@ -71,7 +80,7 @@ adapter: metric.fetch(scope, api)
        └─ Code.gs api_() → requireUser_() → effectiveScope_() → loadData_() → Metrics.gs → { totals, totals_ly }
 ```
 
-- **Periods** (the core's `period()`): no period = from 1 January to today. It understands today, yesterday, this week, last week, last N days, this month, last month, months by name, "from X to Y", years and "last year", in both languages.
+- **Periods** (the core's `period()`): no period = from 1 January to today (in the first week of January, a question with no period uses last year and says so). It understands today, yesterday, this/last week, weekends, last N days/weeks/months/years, "N weeks ago", this/last month, months by name and lists of months, "from November to February" (crossing the year), quarters (Q1–Q4, T1–T4, "third quarter", "last quarter"), halves, seasons, "since March", "until June", dates (15/03, 15/03/2025, 2025-03-15, "15 March", "between 1/3 and 15/3"), years, "last year" and "the year before last", in both languages. A month or date without a year is the most recent one that has already started. A period that has not started yet comes back with `future: true` (Brisi says there are no figures yet); a period word it does not understand, with `unknown: true` (Brisi says so). Impossible dates (31/4, 29/2 in a non-leap year) are not understood rather than moved to another day.
 - **Server** (`periodRange_()`): never goes past today; with individual months only those months are added up; the previous year is the same dates one year earlier.
 - **Errors**: the server returns a readable `{ error }`, the adapter throws it and the core shows it with the option to send it to the Analytics Team.
 
@@ -83,7 +92,7 @@ adapter: metric.fetch(scope, api)
 | `OFFICE` (Office manager) | Their office and its agents | Comparing offices, another office, agents from another office |
 | `AGENT` (Agent) | Their own figures | Rankings, offices, other agents |
 
-The server is the barrier: `effectiveScope_()` trims the request or rejects it with `FORBIDDEN`. `getBootstrap()` gives the browser only
+The server is the barrier: `effectiveScope_()` trims the request or rejects it with `FORBIDDEN` (or `UNKNOWN_AGENT`). It is fail-closed: an unknown level, an `OFFICE` user without a valid office or an `AGENT` without a valid agent id get `NO_ACCESS`, never a wider scope; `DEFAULT_LEVEL` can only be `NONE` or `ALL`. Browser parameters go through `cleanParams_()` (types, sizes, valid dates and months) before use. `getBootstrap()` gives the browser only
 the **names** of all agents and offices (no figures), so that Brisi recognises "Lucía's visits" and warns, instead of mistakenly returning the user's own figures.
 
 ## 5. Escalation to the Analytics Team
@@ -95,9 +104,9 @@ the **names** of all agents and offices (no figures), so that Brisi recognises "
 
 ## 6. Data and cache
 
-- `Data.gs` reads the sheet's three tabs once and stores the result in `CacheService` in 90 KB chunks (the limit is 100 KB per key), for at most 6 hours.
+- `Data.gs` reads the sheet's three tabs once and stores the result in `CacheService` in 90 KB chunks (the limit is 100 KB per key), for at most 6 hours. Only one execution reads the sheet at a time (script lock); the others wait and take the copy.
 - `clearDataCache()` empties it (for a trigger after the sheet is updated).
-- With `DATA_SOURCE: 'sample'` it uses `SampleData.gs`, shifted to the current year so the demo always has "this year".
+- With `DATA_SOURCE: 'sample'` it uses `SampleData.gs`: a deterministic generator (6 offices, 30 agents, the current year and the 3 before it, one row per agent and working day, no activity on Sundays, 1 January or 25 December, 29 February only in leap years). With `SHIFT_SAMPLE_TO_CURRENT_YEAR` the years follow today's date, so "last year" and "two years ago" always exist, also on 1 January. `tools/generate-sample-data.mjs` writes the same data to `data/sample/*.csv` (2023–2026) for importing into a sheet and for the tests.
 
 ## 7. Mascot
 
@@ -107,7 +116,10 @@ only while it is visible. The poses (`MP`) move the last three points. The gaze 
 
 ## 8. Tests
 
-`node tests/run.mjs` runs the real code in Node `vm` contexts, with the Google services mocked (`tools/gas-shim.js`):
+`node tests/run.mjs` runs the real code in Node `vm` contexts, with the Google services mocked (`tools/gas-shim.js`) and, where needed, a fake "today":
 
-- **Server**: every figure against an independent recalculation from the CSVs, periods, ratios, ranking, trend, the three access levels and email (escaping, trimming and limit).
-- **Assistant**: more than 50 real questions with typos, slang, chat abbreviations and periods, checking the metric, the period, the advanced mode, the help article and the permission warnings.
+- **Server**: every figure against an independent recalculation from the CSVs, periods, ratios (and `null` when they cannot be calculated), ranking, trend; the three access levels and the fail-closed rules (unknown level, missing or wrong office/agent, inherited keys such as `constructor`); request cleaning; email (escaping, trimming, one-line subject, error codes, quota refunded when sending fails); the synthetic data on 1 January, 2 March and 29 February.
+- **Host app**: language switch, error texts, and the "Go to" button keeping the period, person and office of the answer (and ignoring what the user cannot see).
+- **Periods**: dozens of questions on awkward dates (1 and 5 January, 2 March, 29 February, a Monday, a Sunday).
+- **Assistant**: a regression suite (`tests/cases.mjs`) of question → expected decision for the three user levels, in English and Spanish, with typos, slang, follow-up conversations, small talk, permissions and help questions.
+- **Showcase**: every example and capability Brisi advertises is run against the server on those awkward dates and must give a non-zero answer.

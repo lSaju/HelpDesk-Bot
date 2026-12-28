@@ -17,8 +17,15 @@ function loadData_(user) {
     if (!data) {
       // Only what costs is counted (reading the sheet, not the cache): curbs abuse without bothering normal use
       if (user && !takeQuota_('read', cfg.SHEET_READS_PER_USER_PER_HOUR, 3600, user.email)) throw new Error('RATE_LIMIT');
-      data = readSpreadsheet_(cfg);
-      cachePutJson_(DATA_CACHE_KEY_, data, cfg.CACHE_SECONDS);
+      // Single flight: when the cache expires, one execution reads the sheet and the others wait for its copy
+      var lock = LockService.getScriptLock(), locked = lock.tryLock(20000);
+      try {
+        data = locked ? cacheGetJson_(DATA_CACHE_KEY_) : null;
+        if (!data) {
+          data = readSpreadsheet_(cfg);
+          if (!cachePutJson_(DATA_CACHE_KEY_, data, cfg.CACHE_SECONDS)) console.warn('Brisi: the data does not fit in CacheService; every call will read the sheet.');
+        }
+      } finally { if (locked) lock.releaseLock(); }
     }
   } else {
     data = sampleData_(cfg);
@@ -43,19 +50,16 @@ function readSpreadsheet_(cfg) {
   };
 }
 
-/** Synthetic data; with SHIFT_SAMPLE_TO_CURRENT_YEAR, the last year in the data becomes the current year. */
+/**
+ * Synthetic data (SampleData.gs), generated for SAMPLE_PAST_YEARS_ full years plus the current one, so "this year",
+ * "last year" and "two years ago" always have data, also on 1 January. Without SHIFT_SAMPLE_TO_CURRENT_YEAR the years are fixed.
+ */
+var SAMPLE_FIXED_YEAR_ = 2026;
 function sampleData_(cfg) {
-  var d = SAMPLE_DATA, shift = 0;
-  if (cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR) {
-    var last = d.activity[d.activity.length - 1][0];
-    shift = new Date().getFullYear() - Number(last.slice(0, 4));
-  }
-  if (!shift) return d;
-  return { offices: d.offices, agents: d.agents, activity: d.activity.map(function (r) {
-    var y = Number(r[0].slice(0, 4)) + shift, md = r[0].slice(4);
-    if (md === '-02-29' && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) md = '-02-28';
-    return [y + md].concat(r.slice(1));
-  }) };
+  var y = cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR ? new Date().getFullYear() : SAMPLE_FIXED_YEAR_, key = 'brisi_sample_v2_' + y;
+  var data = cacheGetJson_(key);                                  // generating takes a moment: keep a copy for 6 hours
+  if (!data) { data = sampleSet_(y - SAMPLE_PAST_YEARS_, y); cachePutJson_(key, data, 21600); }
+  return data;
 }
 
 function cacheGetJson_(key) {
@@ -69,13 +73,15 @@ function cacheGetJson_(key) {
   } catch (e) { return null; }
 }
 
+/** Stores the object in chunks. Returns false if it did not fit (the sheet is then read on the next call). */
 function cachePutJson_(key, obj, seconds) {
   try {
     var s = JSON.stringify(obj), c = CacheService.getScriptCache(), put = {}, n = Math.ceil(s.length / DATA_CHUNK_);
     for (var i = 0; i < n; i++) put[key + '_' + i] = s.slice(i * DATA_CHUNK_, (i + 1) * DATA_CHUNK_);
     put[key + '_n'] = String(n);
     c.putAll(put, Math.min(21600, seconds || 21600));
-  } catch (e) { /* if it does not fit in the cache, the sheet is read next time */ }
+    return true;
+  } catch (e) { return false; }
 }
 
 /** For a trigger or an admin button: clears the cache after the sheet is updated. Admins only. */

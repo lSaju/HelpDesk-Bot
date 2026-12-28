@@ -16,8 +16,9 @@ window.App = (function () {
         avg_fee: 'Average fee', conversion: 'Visit → closing conversion', listing_rate: 'Listing rate' },
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       year: 'Year', month: 'Month', office: 'Office', figure: 'Figure', by: 'By', agent: 'Agent', all_year: 'Whole year', all_offices: 'All',
-      loading: 'Loading…', vs_ly: 'vs last year', range: 'From {from} to {to}.', ly: 'last year', trend_note: '{m} by month in {y} (colour) and last year (grey).',
-      nav: 'Screens', lang: 'Language',
+      loading: 'Loading…', vs_ly: 'vs last year', same_ly: 'same as last year', new_ly: 'up from 0 last year', none_ly: 'down from {n} last year', pts: 'pts', range: 'From {from} to {to}.', ly: 'last year',
+      trend_note: '{m} by month in {y} (colour) and last year (grey).', in_progress: '{m} is still in progress.', all_agents: 'All', period: 'Period', clear: 'Remove the period filter',
+      no_rows: 'No data for these filters.', month_h: 'Month', nav: 'Screens', lang: 'Language',
       errors: { NO_ACCESS: 'You do not have access to this app.', FORBIDDEN: 'You do not have permission to see that data.', UNKNOWN_AGENT: 'I do not know that agent.',
         UNKNOWN_METRIC: 'I do not know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
         INTERNAL: 'I could not calculate the figure. If it happens again, tell the Analytics Team.' } },
@@ -26,8 +27,9 @@ window.App = (function () {
         avg_fee: 'Ticket medio', conversion: 'Conversión visita → cierre', listing_rate: 'Tasa de captación' },
       months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
       year: 'Año', month: 'Mes', office: 'Oficina', figure: 'Cifra', by: 'Por', agent: 'Agente', all_year: 'Todo el año', all_offices: 'Todas',
-      loading: 'Cargando…', vs_ly: 'vs año anterior', range: 'Del {from} al {to}.', ly: 'año anterior', trend_note: '{m} por mes en {y} (color) y año anterior (gris).',
-      nav: 'Pantallas', lang: 'Idioma',
+      loading: 'Cargando…', vs_ly: 'vs año anterior', same_ly: 'igual que el año anterior', new_ly: 'sube desde 0 el año anterior', none_ly: 'baja desde {n} el año anterior', pts: 'pts', range: 'Del {from} al {to}.', ly: 'año anterior',
+      trend_note: '{m} por mes en {y} (color) y año anterior (gris).', in_progress: '{m} todavía está en curso.', all_agents: 'Todos', period: 'Periodo', clear: 'Quitar el filtro de periodo',
+      no_rows: 'Sin datos para estos filtros.', month_h: 'Mes', nav: 'Pantallas', lang: 'Idioma',
       errors: { NO_ACCESS: 'No tienes acceso a esta aplicación.', FORBIDDEN: 'No tienes permiso para ver esos datos.', UNKNOWN_AGENT: 'No conozco a ese agente.',
         UNKNOWN_METRIC: 'No conozco esa cifra.', RATE_LIMIT: 'Demasiadas consultas seguidas. Espera unos minutos y vuelve a probar.',
         INTERNAL: 'No he podido calcular la cifra. Si se repite, avisa al Equipo de Datos.' } },
@@ -49,6 +51,22 @@ window.App = (function () {
   const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
   const fmt = (v, u) => v == null ? '–' : u === 'eur' ? Math.round(v).toLocaleString(loc()) + ' €' : u === 'pct' ? (v * 100).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' %' : Math.round(v).toLocaleString(loc());
   const metricLabel = k => t().metrics[k] || k;
+  /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
+  function change(m, v, ly) {
+    const T = t();
+    if (v == null || ly == null) return { cls: '', html: '&nbsp;' };
+    if (m.unit === 'pct') {
+      const pp = Math.round(Math.round(v * 1000) - Math.round(ly * 1000)) / 10;
+      if (pp === 0) return { cls: 'same', html: '= ' + esc(T.same_ly) };
+      return { cls: pp > 0 ? 'up' : 'down', html: (pp > 0 ? '+' : '−') + Math.abs(pp).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' ' + T.pts + ' ' + esc(T.vs_ly) };
+    }
+    if (v === ly) return { cls: 'same', html: '= ' + esc(T.same_ly) };
+    if (!ly) return { cls: 'up', html: esc(T.new_ly) };
+    if (!v) return { cls: 'down', html: esc(T.none_ly.replace('{n}', fmt(ly, m.unit))) };
+    const d = (v - ly) / Math.abs(ly) * 100;
+    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' % ' + esc(T.vs_ly) };
+  }
+  const dateText = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : String(iso || ''); };
   /** Text for a server error code ({ error: CODE }) in the current language. */
   const errorText = code => t().errors[code] || t().errors.INTERNAL;
   const listeners = [];
@@ -59,15 +77,22 @@ window.App = (function () {
     const key = fn + '|' + JSON.stringify(args), hit = MEMO.get(key);
     if (/^get/.test(fn) && hit && Date.now() - hit.t < 600000) return hit.p;
     const p = new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
-    if (/^get/.test(fn)) { MEMO.set(key, { t: Date.now(), p }); p.catch(() => MEMO.delete(key)); }
+    if (/^get/.test(fn)) { MEMO.set(key, { t: Date.now(), p }); p.then(r => { if (r && r.error) MEMO.delete(key); }, () => MEMO.delete(key)); }   // error answers are not kept
     return p;
   }
 
-  const state = { tab: 'summary', year: new Date().getFullYear(), month: '', office: '', metric: 'fees', by: 'agent' };
+  // range = a period that the Month filter cannot show (a date range, a quarter, several months): set by Brisi's "Go to" button
+  const state = { tab: 'summary', year: new Date().getFullYear(), month: '', office: '', agent: '', metric: 'fees', by: 'agent', range: null };
   const api = { run, METRICS, TABS, boot: null, get lang() { return lang; }, setLang, onLang: fn => listeners.push(fn), tr, metricLabel, errorText,
     get current() { return TABS.find(x => x.id === state.tab); }, state, go, filters: () => scopeOf() };
 
-  function scopeOf() { return { year: state.year, months: state.month ? [Number(state.month)] : null, office: state.office || null }; }
+  function scopeOf() {
+    const r = state.range;
+    return { year: state.year, months: r ? r.months || null : state.month ? [Number(state.month)] : null, from: r ? r.from || null : null, to: r ? r.to || null : null,
+      office: state.office || null, agent: state.agent || null };
+  }
+  const years = () => { const y = api.boot && api.boot.years; return y && y.length ? y : [new Date().getFullYear(), new Date().getFullYear() - 1]; };
+  const agentsFor = () => (api.boot.agents || []).filter(a => !state.office || a.office === state.office);
 
   function applyTheme() {
     const th = CFG.theme || {}, r = document.documentElement.style;
@@ -107,22 +132,33 @@ window.App = (function () {
   function renderFilters() {
     const y0 = new Date().getFullYear(), u = api.boot.user, T = t();
     const opt = (v, s, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(s) + '</option>';
-    let h = '<label>' + T.year + '<select id="f-year">' + [y0, y0 - 1].map(y => opt(y, y, state.year)).join('') + '</select></label>';
-    if (state.tab !== 'trend') h += '<label>' + T.month + '<select id="f-month">' + opt('', T.all_year, state.month) + T.months.map((m, i) => opt(i + 1, m, state.month)).join('') + '</select></label>';
+    let h = '';
+    if (state.range && state.tab !== 'trend') h += '<button type="button" class="chip" id="f-range" aria-label="' + esc(T.clear) + '">' + esc(T.period + ': ' + state.range.label) + ' <span aria-hidden="true">×</span></button>';
+    else {
+      h += '<label>' + T.year + '<select id="f-year">' + years().map(y => opt(y, y, state.year)).join('') + '</select></label>';
+      if (state.tab !== 'trend') h += '<label>' + T.month + '<select id="f-month">' + opt('', T.all_year, state.month) + T.months.map((m, i) => opt(i + 1, m, state.month)).join('') + '</select></label>';
+    }
     if (u.level === 'ALL') h += '<label>' + T.office + '<select id="f-office">' + opt('', T.all_offices, state.office) + api.boot.offices.map(o => opt(o.id, o.name, state.office)).join('') + '</select></label>';
+    if (u.level !== 'AGENT' && state.tab !== 'ranking') h += '<label>' + T.agent + '<select id="f-agent">' + opt('', T.all_agents, state.agent) + agentsFor().map(a => opt(a.id, a.name, state.agent)).join('') + '</select></label>';
     if (state.tab !== 'summary') h += '<label>' + T.figure + '<select id="f-metric">' + METRICS.map(m => opt(m.k, metricLabel(m.k), state.metric)).join('') + '</select></label>';
     if (state.tab === 'ranking' && u.level === 'ALL') h += '<label>' + T.by + '<select id="f-by">' + opt('agent', T.agent, state.by) + opt('office', T.office, state.by) + '</select></label>';
     $('filters').innerHTML = h;
-    [['f-year', 'year', Number], ['f-month', 'month', String], ['f-office', 'office', String], ['f-metric', 'metric', String], ['f-by', 'by', String]].forEach(([id, k, cast]) => {
-      const el = $(id); if (el) el.addEventListener('change', () => { state[k] = cast(el.value); render(); });
+    [['f-year', 'year', Number], ['f-month', 'month', String], ['f-office', 'office', String], ['f-agent', 'agent', String], ['f-metric', 'metric', String], ['f-by', 'by', String]].forEach(([id, k, cast]) => {
+      const el = $(id); if (el) el.addEventListener('change', () => {
+        state[k] = cast(el.value);
+        if (k === 'office' && state.agent && !agentsFor().some(a => a.id === state.agent)) state.agent = '';   // the agent is not in that office
+        render();
+      });
     });
+    const rg = $('f-range'); if (rg) rg.addEventListener('click', () => { state.range = null; render(); const y = $('f-year'); if (y) y.focus(); });
   }
 
   function render() {
     const T = t();
     document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'page' : 'false'));
     $('title').textContent = api.current.title;
-    if (state.tab === 'trend') state.month = '';
+    if (state.tab === 'trend') { state.month = ''; state.range = null; }
+    if (state.tab === 'ranking') state.agent = '';
     renderFilters();
     const view = $('view'); view.innerHTML = '<p class="muted">' + T.loading + '</p>';
     const fail = e => { view.innerHTML = '<p class="err">' + esc((e && e.message) || e) + '</p>'; };
@@ -130,34 +166,59 @@ window.App = (function () {
     if (state.tab === 'summary') {
       run('getSummary', scopeOf()).then(check).then(R => {
         view.innerHTML = '<div class="cards">' + METRICS.map(m => {
-          const v = R.totals[m.k], ly = R.totals_ly[m.k], d = ly ? (v - ly) / Math.abs(ly) : null;
-          return '<div class="card"><div class="k">' + esc(metricLabel(m.k)) + '</div><div class="v">' + fmt(v, m.unit) + '</div>' +
-            '<div class="d ' + (d == null ? '' : d >= 0 ? 'up' : 'down') + '">' + (d == null ? '&nbsp;' : (d >= 0 ? '+' : '') + (d * 100).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' % ' + T.vs_ly) + '</div></div>';
-        }).join('') + '</div><p class="muted">' + esc(fill(T.range, { from: R.from, to: R.to })) + '</p>';
+          const c = change(m, R.totals[m.k], R.totals_ly[m.k]);
+          return '<div class="card"><div class="k">' + esc(metricLabel(m.k)) + '</div><div class="v">' + fmt(R.totals[m.k], m.unit) + '</div>' +
+            '<div class="d ' + c.cls + '">' + c.html + '</div></div>';
+        }).join('') + '</div><p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + '</p>';
       }).catch(fail);
     } else if (state.tab === 'ranking') {
       const m = METRICS.find(x => x.k === state.metric);
       run('getRanking', Object.assign(scopeOf(), { metric: state.metric, by: state.by })).then(check).then(R => {
-        view.innerHTML = '<table class="grid"><tr><th>#</th><th>' + (R.by === 'office' ? T.office : T.agent) + '</th><th class="n">' + esc(metricLabel(m.k)) + '</th></tr>' +
-          R.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n">' + fmt(r.value, m.unit) + '</td></tr>').join('') + '</table>';
+        view.innerHTML = !R.rows.length ? '<p class="muted">' + esc(T.no_rows) + '</p>' :
+          '<table class="grid"><caption class="sr-only">' + esc(metricLabel(m.k) + ' · ' + (R.by === 'office' ? T.office : T.agent)) + '</caption><thead><tr><th scope="col">#</th><th scope="col">' + (R.by === 'office' ? T.office : T.agent) + '</th><th scope="col" class="n">' + esc(metricLabel(m.k)) + '</th></tr></thead><tbody>' +
+          R.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n">' + fmt(r.value, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
+          '<p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + '</p>';
       }).catch(fail);
     } else {
       const m = METRICS.find(x => x.k === state.metric);
-      run('getTrend', { year: state.year, metric: state.metric, office: state.office || null }).then(check).then(R => {
-        const max = Math.max(1, ...R.months.map(x => Math.max(x.value || 0, x.value_ly || 0)));
-        view.innerHTML = '<div class="bars">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
-          '<i style="height:' + ((x.value || 0) / max * 85) + '%"></i><em style="height:' + ((x.value_ly || 0) / max * 85) + '%"></em>' + T.months[x.month - 1].slice(0, 3) + '</div>').join('') +
-          '</div><p class="muted">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>';
+      run('getTrend', { year: state.year, metric: state.metric, office: state.office || null, agent: state.agent || null }).then(check).then(R => {
+        const max = Math.max(1e-9, ...R.months.map(x => Math.max(x.value || 0, x.value_ly || 0)));
+        const now = new Date(), cur = R.year === now.getFullYear() ? now.getMonth() + 1 : 0;
+        // The bars are decoration for sighted users; screen readers get the same numbers as a table
+        view.innerHTML = '<div class="bars" aria-hidden="true">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
+          '<i style="height:' + ((x.value || 0) / max * 85) + '%"></i><em style="height:' + ((x.value_ly || 0) / max * 85) + '%"></em>' + T.months[x.month - 1].slice(0, 3) + '</div>').join('') + '</div>' +
+          '<table class="sr-only"><caption>' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</caption><thead><tr><th scope="col">' + esc(T.month_h) + '</th><th scope="col">' + R.year + '</th><th scope="col">' + (R.year - 1) + '</th></tr></thead><tbody>' +
+          R.months.map(x => '<tr><th scope="row">' + esc(T.months[x.month - 1]) + '</th><td>' + fmt(x.value, m.unit) + '</td><td>' + fmt(x.value_ly, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
+          '<p class="muted" aria-hidden="true">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>' +
+          (cur ? '<p class="muted">' + esc(fill(T.in_progress, { m: T.months[cur - 1] })) + '</p>' : '');
       }).catch(fail);
     }
   }
 
-  /** Switch screen. Brisi uses it with preset = { k: figure, scope: understood period }. */
+  /**
+   * Switch screen. Brisi uses it with preset = { k: figure, scope: understood period, office, agent, by } so that the screen
+   * shows exactly what the answer said (same period, same person or office). Anything not valid for this user is ignored.
+   */
   function go(tab, preset) {
     if (!TABS.some(x => x.id === tab)) return;
     state.tab = tab;
-    if (preset && preset.scope) { if (preset.scope.year) state.year = preset.scope.year; state.month = preset.scope.months && preset.scope.months.length === 1 ? String(preset.scope.months[0]) : ''; }
-    if (preset && preset.k && METRICS.some(m => m.k === preset.k)) state.metric = preset.k;
+    const b = api.boot, u = (b && b.user) || {};
+    if (preset && preset.scope) {
+      const s = preset.scope, y = Number(s.year);
+      state.year = years().indexOf(y) >= 0 ? y : state.year;
+      state.month = ''; state.range = null;
+      if (s.from && s.to) state.range = { from: s.from, to: s.to, months: null, label: s.label || s.from + ' – ' + s.to };
+      else if (s.months && s.months.length === 1) state.month = String(s.months[0]);
+      else if (s.months && s.months.length > 1) state.range = { months: s.months.slice(), label: s.label || s.months.join(', ') };
+      if (state.range && years().indexOf(y) < 0) state.range = null;
+    }
+    if (preset) {
+      if (b && u.level === 'ALL') state.office = preset.office && b.offices.some(o => o.id === preset.office) ? preset.office : '';
+      state.agent = b && u.level !== 'AGENT' && preset.agent && b.agents.some(a => a.id === preset.agent) ? preset.agent : '';
+      if (state.agent && u.level === 'ALL') state.office = '';
+      if (preset.by && u.level === 'ALL') state.by = preset.by === 'office' ? 'office' : 'agent';
+      if (preset.k && METRICS.some(m => m.k === preset.k)) state.metric = preset.k;
+    }
     if (api.boot) render();
   }
 
@@ -167,7 +228,8 @@ window.App = (function () {
     $('view').innerHTML = '<p class="muted">' + t().loading + '</p>';
     run('getBootstrap').then(R => {
       if (R && R.error) { $('view').innerHTML = '<p class="err">' + esc(errorText(R.error)) + '</p>'; return; }
-      api.boot = R; renderShell(); render();
+      api.boot = R; if (years().indexOf(state.year) < 0) state.year = years()[0]; renderShell(); render();
+      if (window.BrisiAdapter && BrisiAdapter.learn) BrisiAdapter.learn(R.learned || []);   // what Brisi learned last night
     }).catch(e => { $('view').innerHTML = '<p class="err">' + esc((e && e.message) || e) + '</p>'; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

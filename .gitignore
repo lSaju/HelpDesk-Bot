@@ -1,10 +1,10 @@
-# Configuración real: nunca al repositorio (la plantilla es config.example.js)
+# Real configuration: never in the repository (the template is config.example.js)
 src/config.js
 config.js
 .env
 .env.*
 
-# clasp: ID del script y credenciales (la plantilla es .clasp.json.example)
+# clasp: script ID and credentials (the template is .clasp.json.example)
 .clasp.json
 .clasprc.json
 **/.clasprc.json
@@ -15,14 +15,14 @@ token*.json
 *.pem
 *.key
 
-# Datos reales y exportaciones (solo se versionan los datos sintéticos de data/sample/)
+# Real data and exports (only the synthetic data in data/sample/ is versioned)
 *.csv
 *.xlsx
 *.xls
 *.pdf
 !data/sample/*.csv
 
-# Sistema y editores
+# System and editors
 node_modules/
 .DS_Store
 Thumbs.db

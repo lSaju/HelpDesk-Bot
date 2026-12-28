@@ -15,6 +15,25 @@ var DERIVED_METRICS = {
   avg_fee: function (t) { return t.closings ? t.fees / t.closings : null; },
 };
 
+function isMetric_(k) { return typeof k === 'string' && (BASE_METRICS.indexOf(k) >= 0 || Object.prototype.hasOwnProperty.call(DERIVED_METRICS, k)); }
+
+/**
+ * What the browser sends, validated (anything else is ignored): year 2000-2100, months 1-12 (unique, at most 12),
+ * from/to as ISO dates, metric from the closed list, by = agent | office, office/agent as short strings.
+ */
+function cleanParams_(p) {
+  p = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  var iso = function (v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; };
+  var y = Math.floor(Number(p.year));
+  var ms = Array.isArray(p.months) ? p.months.slice(0, 24).map(Number).filter(function (m, i, a) { return m >= 1 && m <= 12 && Math.floor(m) === m && a.indexOf(m) === i; }) : null;
+  var id = function (v) { return typeof v === 'string' && v.length <= 40 ? v : null; };
+  var out = { year: y >= 2000 && y <= 2100 ? y : null, months: ms && ms.length ? ms : null, from: iso(p.from), to: iso(p.to),
+    office: id(p.office), agent: id(p.agent), by: p.by === 'office' ? 'office' : 'agent' };
+  if (p.metric != null) out.metric = String(p.metric);
+  if (!out.from || !out.to || out.from > out.to) { out.from = null; out.to = null; }
+  return out;
+}
+
 function pad2_(n) { return (n < 10 ? '0' : '') + n; }
 function isoDate_(d) { return d.getFullYear() + '-' + pad2_(d.getMonth() + 1) + '-' + pad2_(d.getDate()); }
 function lastDay_(y, m) { return new Date(y, m, 0).getDate(); }
@@ -38,6 +57,7 @@ function periodRange_(p, today) {
     var m0 = ms ? Math.min.apply(null, ms) : 1, m1 = ms ? Math.max.apply(null, ms) : 12;
     r = { from: y + '-' + pad2_(m0) + '-01', to: y + '-' + pad2_(m1) + '-' + pad2_(lastDay_(y, m1)), months: ms };
   }
+  r.future = r.from > t;                                          // the period has not started yet
   if (r.to > t) r.to = t;
   return r;
 }
@@ -79,14 +99,14 @@ function aggregate_(data, range, scope) {
 /** Summary: every figure for the period and for the same period of the previous year. */
 function summary_(data, p, scope, today) {
   var r = periodRange_(p, today), ly = previousYearRange_(r);
-  return { from: r.from, to: r.to, totals: aggregate_(data, r, scope), totals_ly: aggregate_(data, ly, scope) };
+  return { from: r.from, to: r.to, future: r.future, totals: aggregate_(data, r, scope), totals_ly: aggregate_(data, ly, scope) };
 }
 
 /** Ranking of one figure (base or derived) by agent or office. p.by = 'agent' | 'office'. */
 function ranking_(data, p, scope, today) {
   var r = periodRange_(p, today), f = rowFilter_(data, r, scope), by = p.by === 'office' ? 'office' : 'agent';
   var metric = String(p.metric || 'fees');
-  if (BASE_METRICS.indexOf(metric) < 0 && !DERIVED_METRICS[metric]) throw new Error('UNKNOWN_METRIC');
+  if (!isMetric_(metric)) throw new Error('UNKNOWN_METRIC');
   var agentOffice = {}, names = {};
   data.agents.forEach(function (a) { agentOffice[a[0]] = a[2]; names[a[0]] = a[1]; });
   data.offices.forEach(function (o) { names['office:' + o[0]] = o[1]; });
@@ -111,7 +131,7 @@ function ranking_(data, p, scope, today) {
 /** Month-by-month trend of one figure in a year (and the previous year's), up to the current month. */
 function trend_(data, p, scope, today) {
   var y = Number(p.year) || today.getFullYear(), metric = String(p.metric || 'fees');
-  if (BASE_METRICS.indexOf(metric) < 0 && !DERIVED_METRICS[metric]) throw new Error('UNKNOWN_METRIC');
+  if (!isMetric_(metric)) throw new Error('UNKNOWN_METRIC');
   var lastM = y === today.getFullYear() ? today.getMonth() + 1 : 12, months = [];
   for (var m = 1; m <= lastM; m++) {
     var r = periodRange_({ year: y, months: [m] }, today);

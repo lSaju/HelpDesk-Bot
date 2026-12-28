@@ -24,7 +24,7 @@ Más capturas en [Cómo se ve](#cómo-se-ve).
 ## El problema
 
 Las herramientas internas (dashboards, paneles comerciales, informes en Apps Script) generan siempre las mismas preguntas:
-*¿qué cuenta exactamente como captación?*, *¿por qué esta cifra no coincide con la de ayer?*, *¿dónde veo la conversión?*, *¿cuánto hemos facturado este trimestre?*.
+*¿qué cuenta exactamente como captación?*, *¿por qué esta cifra no coincide con la de ayer?*, *¿dónde veo la conversión?*, *¿cuánto facturamos el trimestre pasado?*.
 Las respuestas están repartidas entre el código, la documentación y la cabeza del Equipo de Datos, que acaba resolviéndolas una a una por chat o correo.
 
 Usar un chatbot con IA generativa tiene tres pegas en este contexto:
@@ -46,13 +46,18 @@ Un asistente **determinista** que se integra en la app con cuatro `include` y re
 | | Brisi | Chatbot con IA generativa |
 |---|---|---|
 | Dónde se procesa la pregunta | En el navegador del usuario | En el servidor del proveedor |
-| Datos que salen de Google Workspace | Ninguno | La pregunta y el contexto |
+| Datos que salen de Google Workspace | Ninguno (con el aprendizaje nocturno opcional: solo preguntas sin respuesta, anonimizadas) | La pregunta y el contexto |
 | Coste | 0 € (cuotas gratuitas de Apps Script) | Por uso |
 | Cifras | Las mismas funciones que las pantallas | Riesgo de inventar |
 | Mantenimiento | Fichas y expresiones regulares legibles | Prompts y evaluación |
 
 La comprensión del lenguaje son reglas: diccionario del dominio, corrección fonética de faltas, abreviaturas de chat, palabras pegadas y sinónimos, en inglés y en español.
 Es menos flexible que un modelo de lenguaje, pero es **predecible, auditable y comprobable con pruebas automáticas**.
+
+**Opcional: aprende cada noche.** Con `LEARN_ENABLED`, las preguntas que Brisi no supo responder se guardan anonimizadas y,
+por la noche, una petición a Claude propone palabras nuevas para cosas que Brisi ya sabe («pisos colocados» → cierres). La IA no
+recibe herramientas ni datos; cada propuesta se valida en código y solo se aplica sola cuando no puede cambiar lo que ya funcionaba.
+Coste: desde menos de 0,10 USD al mes (Claude Haiku 5.5) hasta unos 3 USD como máximo (Claude Opus 5.5). Ver [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md).
 
 ---
 
@@ -100,7 +105,7 @@ sequenceDiagram
   participant S as Apps Script
   U->>B: «cuantasvisitas a echo lucia en marzo?»
   B->>B: canon() → «cuantas visitas ha hecho lucia en marzo»
-  B->>B: intentOf(): cifra · adaptador: visitas + agente Lucía · periodo: marzo
+  B->>B: decide(): cifra · plan() del adaptador: visitas + agente Lucía · periodo: marzo (el más reciente)
   B->>B: guard(): ¿puede este usuario ver a Lucía?
   B->>S: getSummary({ year, months: [3], agent: "A01" })
   S->>S: requireUser_() + effectiveScope_() (el servidor vuelve a comprobar)
@@ -111,36 +116,41 @@ sequenceDiagram
 
 | Archivo | Qué hace |
 |---|---|
-| `src/BrisiCore.html` | Núcleo portable (se copia sin cambios): mascota animada, chat, detector de intención, buscador de la base de ayuda, periodos («la semana pasada», «de enero a junio»…), motor de cifras con seguimiento («¿y en octubre?»), «¿Es lo que buscabas?», escalado por correo, memoria de 10 min de las llamadas al servidor, textos de la interfaz en inglés y español |
+| `src/BrisiCore.html` | Núcleo portable (se copia sin cambios): mascota animada, chat como diálogo accesible, detector de intención, charla («hola», «gracias», «¿eres un robot?»…), buscador de la base de ayuda, periodos («el trimestre pasado», «desde marzo», «de noviembre a febrero», fechas…), un `decide()` puro con contexto para las preguntas encadenadas, «¿Es lo que buscabas?», escalado por correo, memoria de 10 min de las llamadas al servidor, textos de la interfaz en inglés y español |
 | `src/BrisiNlu.html` | Comprensión de frases mal escritas en inglés y español: letras repetidas, abreviaturas (`q`, `xq`, `nº`, `pls`), coloquial (`facturao`), clave fonética (b/v, c/s/z, h muda, ll/y…) + distancia de Levenshtein, palabras pegadas y sinónimos. Ampliable con `extend()` |
-| `src/BrisiAdapter.html` | Lo propio de cada app: métricas, pantallas, vocabulario, permisos (`guard`) y respuestas avanzadas (`plan()` + `figure()`) |
-| `src/BrisiKb.html` | Base de ayuda: una ficha por pantalla, cifra, filtro y regla |
+| `src/BrisiAdapter.html` | Lo propio de cada app: métricas y sus sinónimos, personas y oficinas (también por apellido), permisos (`guard`) y las respuestas: cifra, resumen de cifras clave, ranking, comparativa de personas o de periodos, evolución y mejor mes (`plan()` + `execute()`) |
+| `src/BrisiKb.html` | Base de ayuda (63 fichas, EN/ES): cada pantalla, cifra, filtro y permiso, actualización de los datos, privacidad, periodos, cómo funciona Brisi y resolución de problemas |
 | `src/Code.gs` | `doGet`, `include_` (privada) y la API pública que usan pantallas y asistente |
 | `src/Metrics.gs` | Definición única de cada cifra. Funciones puras: las usan Apps Script, la demo y las pruebas |
-| `src/Access.gs` | Niveles de acceso y recorte de cada petición a lo que el usuario puede ver |
+| `src/Access.gs` | Niveles de acceso (a prueba de fallos: una errata en la configuración significa sin acceso, nunca más acceso) y recorte de cada petición a lo que el usuario puede ver |
 | `src/Data.gs` | Lectura de Google Sheets (o datos sintéticos) con caché troceada en `CacheService` |
+| `src/BrisiLearn.gs` | Aprendizaje nocturno opcional con Claude: fallos anonimizados, una petición con salida estructurada, reglas validadas ([docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md)) |
 | `src/BrisiMail.gs` | Correo HTML al Equipo de Datos: destinatario fijo, contenido escapado y recortado, límite por hora |
 | `src/Index.html`, `src/App.html` | App anfitriona de ejemplo («Panel Comercial»: Resumen, Ranking, Evolución), con selector de idioma EN/ES |
 | `config.example.js` | Toda la configuración (infraestructura, accesos, soporte, colores, idioma por defecto), documentada y con valores de ejemplo |
-| `data/sample/*.csv` | Datos sintéticos (3 oficinas, 12 agentes, 2 años de actividad diaria), generados con `tools/generate-sample-data.mjs` |
-| `tests/run.mjs` | 124 pruebas: cifras contra un recálculo independiente desde los CSV, permisos, correo, y cómo entiende Brisi cada pregunta |
+| `src/SampleData.gs`, `data/sample/*.csv` | Datos sintéticos deterministas: 6 oficinas, 30 agentes, tres años completos más el actual, día a día (≈34.000 filas), con el calendario real. La demo los genera en el navegador para el año en curso, así que nunca se queda sin datos el 1 de enero |
+| `tests/run.mjs`, `tests/cases.mjs` | 746 pruebas: cifras contra un recálculo independiente desde los CSV, permisos a prueba de fallos, limpieza de las peticiones, correo, el botón «Ir a», periodos en fechas difíciles (1 de enero, 29 de febrero, domingos…), una batería de 652 preguntas en inglés y español para los tres niveles de usuario, y que cada ejemplo anunciado dé una respuesta distinta de cero |
 | `demo/index.html` | Todo lo anterior en un único HTML, con el código real del servidor ejecutándose en el navegador |
 
 Más detalle en [docs/es/ARQUITECTURA.md](docs/es/ARQUITECTURA.md).
 
 ## Funcionalidades
 
-- **Cifras por periodo**: hoy, ayer, esta semana, la semana pasada, últimos N días, este mes, mes pasado, meses por nombre, rangos («de marzo a junio»), años. Siempre con la comparación con el mismo periodo del año anterior.
-- **Respuestas avanzadas**: rankings («top 3 en captaciones», «qué oficina ha facturado más»), comparativas («Lucía vs Hugo en visitas»), evolución mes a mes, mejor y peor mes, cifras de un agente u oficina.
-- **Seguimiento**: «captaciones de Noa en marzo» → «¿y en octubre?» → «¿y Hugo?».
+- **Cifras por periodo**: hoy, ayer, esta semana / la pasada, últimos N días/semanas/meses, este mes / el pasado, meses por nombre (el más reciente: en enero, «diciembre» es el diciembre pasado), rangos («de noviembre a febrero»), trimestres (T1–T4, Q1–Q4, «el trimestre pasado»), semestres, estaciones, «desde marzo», fechas (15/03, 2025-03-15, «15 de marzo», «entre el 1/3 y el 15/3»), años. Si el periodo aún no ha empezado lo dice; si no entiende el periodo lo avisa, nunca lo sustituye en silencio. Siempre con la comparación con el mismo periodo del año anterior (los ratios, en puntos porcentuales).
+- **Respuestas avanzadas**: resumen de cifras clave («¿cómo voy?», «¿qué tal va Ribera?»), rankings y últimos puestos («top 3 en captaciones», «peor oficina en conversión»), comparativas de personas u oficinas («Lucía vs Hugo») y de periodos («2025 vs 2024»), evolución mes a mes, mejor y peor mes, cifras de un agente (por nombre, apellido o nombre completo) u oficina.
+- **Seguimiento**: «captaciones de Noa en marzo» → «¿y en octubre?» → «¿y Hugo?» → «¿y los honorarios?»; «ranking de oficinas» → «¿y por agente?» → «¿y los peores?». Cada pregunta encadenada conserva lo que no cambia.
+- **Honesto con sus límites**: avisa cuando no ha reconocido un periodo en vez de suponer en silencio, responde a un año anterior a los datos con «el panel tiene datos desde…», enseña «baja desde 11» en vez de −100 %, avisa cuando un ratio se calcula sobre menos de 10 casos y explica lo que no sabe hacer (previsiones, «quién ha crecido más», «¿por qué han bajado los honorarios?») en vez de enseñar una cifra que parezca una respuesta.
+- **Charla**: saludos, gracias, «¿qué tal?», «¿eres un robot?», chistes, «vale», «no», «jaja», «no entiendo»… reciben una respuesta corta y amable, no una oferta de escalado.
 - **Ayuda**: qué es, cómo se calcula y dónde está cada cifra, con el orden de las secciones adaptado a la pregunta y un botón «Ir a la pantalla».
 - **Bilingüe**: interfaz en inglés por defecto y en español con el selector EN/ES de la cabecera de la app (se recuerda en el navegador; el idioma por defecto se fija con `DEFAULT_LANG` en la configuración). Brisi entiende preguntas en los dos idiomas y responde en el idioma de la interfaz.
 - **Entiende cómo escribe la gente**: faltas («balorasiones», «vistis»), palabras pegadas («cuantasvisitas», «howmany»), chat («q tal vamos xfa»), coloquial («facturao»), sinónimos («pisos captados» → captaciones), en inglés y en español.
 - **Permisos**: dirección, responsable de oficina y agente. El servidor recorta cada petición; Brisi replica las reglas para avisar con un texto claro («No tienes permiso para ver las cifras de Lucía Navarro»).
+- **Aprende de sus fallos (opcional)**: registro anonimizado de las preguntas sin respuesta, una petición nocturna a Claude con salida estructurada, reglas validadas en código, resumen por la mañana a los administradores y una hoja para aprobar o desactivar cualquier regla. [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md)
 - **«¿Es lo que buscabas?»**: tras cada respuesta. Si no, propone fichas parecidas, reformular o escalar.
 - **Escalado al Equipo de Datos**: tarjeta de revisión en el chat con comentario opcional; correo HTML desde el servidor con copia al usuario; borrador de Gmail como alternativa.
 - **Mascota animada**: una B caligráfica en SVG, de un solo trazo de curvas Bézier interpoladas en cada fotograma. Se dibuja, saluda con la floritura de la B, mira el cursor, parpadea y piensa. Respeta «reducir movimiento».
 - **Errores visibles**: «Consultando…», aviso si tarda y error legible si falla, con la opción de enviarlo al Equipo de Datos.
+- **Accesible**: el chat es un diálogo de verdad (el foco se queda dentro, Escape lo cierra y el foco vuelve a su sitio), el campo y los botones tienen etiqueta, los avisos de la mascota no se leen en voz alta, el gráfico de evolución tiene una tabla para lectores de pantalla, contraste AA y, en el móvil, una barra de pestañas en lugar del menú lateral.
 
 ## Cómo se ve
 
@@ -150,18 +160,20 @@ Capturas de la demo (`demo/index.html`) con los datos ficticios y la interfaz en
 |---|---|
 | ![Panel con la mascota: saluda por el nombre](assets/screenshots/01-dashboard.png) | ![Bienvenida con ejemplos según el nivel del usuario](assets/screenshots/02-welcome.png) |
 | Panel con la mascota: saluda por el nombre | Bienvenida con ejemplos según el nivel del usuario |
-| ![Una cifra, con la comparación con el año anterior](assets/screenshots/03-figure.png) | ![Ranking: «who got the most listings in october»](assets/screenshots/04-ranking.png) |
-| Una cifra, con la comparación con el año anterior: «how much have we billed this year» | Ranking: «who got the most listings in october» |
+| ![Una cifra, con la comparación con el año anterior](assets/screenshots/03-figure.png) | ![Ranking: «who got the most listings last month»](assets/screenshots/04-ranking.png) |
+| Una cifra, con la comparación con el año anterior: «how much did we bill last month» | Ranking: «who got the most listings last month» |
 | ![Comparativa escrita con una falta («vistis»)](assets/screenshots/05-comparison-with-typos.png) | ![Palabras pegadas: «howmany visits did lucia do in march?»](assets/screenshots/06-glued-words.png) |
 | Comparativa escrita con una falta: «lucia vs hugo in vistis this year» | Palabras pegadas: «howmany visits did lucia do in march?» |
 | ![Seguimiento: «and hugo?» reutiliza la pregunta anterior](assets/screenshots/07-follow-up.png) | ![Evolución mes a mes](assets/screenshots/08-trend.png) |
-| Seguimiento: «visits by lucia this year» y luego «and hugo?» reutiliza la pregunta anterior | Evolución mes a mes: «closings trend» |
+| Seguimiento: «visits by lucia this year» y luego «and hugo?» reutiliza la pregunta anterior | Evolución mes a mes, junto al año anterior: «closings trend last year» |
 | ![Ayuda: qué es, cómo se calcula y dónde está](assets/screenshots/09-knowledge.png) | ![Sin respuesta: propone alternativas y escalar al Equipo de Datos](assets/screenshots/10-escalation.png) |
 | Ayuda: «what is the listing rate» (qué es, cómo se calcula y dónde está) | Sin respuesta para «I need to change the office logo on the website»: propone alternativas y escalar al Equipo de Datos |
 | ![Responsable de oficina: el ranking se limita a su oficina](assets/screenshots/11-office-manager.png) | ![Agente: no puede ver rankings ni cifras de otros](assets/screenshots/12-agent-denied.png) |
 | Responsable de oficina: el ranking se limita a su oficina | Agente: no puede ver rankings ni cifras de otros |
 | ![Brisi en el móvil](assets/screenshots/13-mobile.png) | ![La misma app en español](assets/screenshots/14-spanish.png) |
 | En el móvil, el chat ocupa la pantalla | La misma app en español con el selector EN/ES |
+| ![Cifras clave de una oficina](assets/screenshots/15-overview.png) | ![Dos periodos lado a lado](assets/screenshots/16-periods.png) |
+| Resumen: «how is the ribera office doing» | Dos periodos lado a lado: «2025 vs 2024», todas las cifras clave |
 
 ## Desplegarlo en Apps Script, paso a paso
 
@@ -197,7 +209,7 @@ clasp open                                 # se abre el editor de Apps Script
 - En Google Workspace: «Ejecutar como: yo» y «Acceso: cualquier usuario del dominio» (valores de `appsscript.json`). Los usuarios no necesitan acceso a la hoja.
 - Con una cuenta personal, Google no da el email del visitante: para una demo pública usa `DATA_SOURCE: 'sample'`, acceso «Cualquiera» y `DEMO_USER_EMAIL`.
 
-**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias) y `node tools/build-demo.mjs` para regenerar la demo. `npm run screenshots` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
+**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias; 746 pruebas) y `node tools/build-demo.mjs` para regenerar la demo. `npm run screenshots` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
 
 ## Integrarlo en otra herramienta de Apps Script
 
@@ -225,6 +237,7 @@ Brisi.init({
   }],
   guard: (scope, metric, n) => null,   // texto de aviso si este usuario no puede ver eso
 });
+// Rankings, comparativas, resúmenes y preguntas encadenadas: plan(it, ctx) (puro) + execute(decisión) — ver src/BrisiAdapter.html
 ```
 
 Guía completa (adaptador, base de ayuda, permisos, correo y pruebas): [docs/es/INTEGRACION.md](docs/es/INTEGRACION.md).
@@ -235,13 +248,16 @@ Guía completa (adaptador, base de ayuda, permisos, correo y pruebas): [docs/es/
 - **Una cifra = una función del servidor ya existente.** Brisi no tiene consultas propias: llama a lo mismo que la pantalla. Así nunca discrepa de lo que ve el usuario, hereda los permisos y no añade coste.
 - **Definiciones en un solo sitio.** `Metrics.gs` son funciones puras: las ejecutan Apps Script, la demo y las pruebas. La ficha «cómo se calcula» describe ese código.
 - **El servidor manda en los permisos.** `effectiveScope_()` recorta o rechaza cada petición; el `guard()` del navegador es solo una mejora de experiencia, nunca la barrera.
-- **Topes ante abuso.** Las lecturas de la hoja que no salen de la caché tienen un límite por usuario y hora (`LockService`): el uso normal no lo nota, y un bucle desde la consola no agota las cuotas.
-- **Caché en dos niveles.** `CacheService` troceado (límite de 100 KB por clave) en el servidor, y memoria de 10 min en el navegador compartida entre pantallas y asistente, reutilizando peticiones idénticas en curso. Al abrir el chat, Brisi precarga el resumen del año en segundo plano.
+- **Topes ante abuso.** Lo que consume cuota está limitado: las lecturas de la hoja que no salen de la caché (por usuario y hora, y una sola a la vez) y los correos (por usuario y hora y día, y por día para toda la app). Las llamadas que salen de la caché no gastan cuota, pero cuentan para los límites de ejecución por usuario de Apps Script, que aplica Google.
+- **Caché en dos niveles.** `CacheService` troceado (límite de 100 KB por clave) en el servidor, y memoria de 10 min en el navegador compartida entre pantallas y asistente (Brisi envía exactamente la misma petición que la pantalla, así que una cifra que ya está en pantalla se responde al instante), reutilizando peticiones idénticas en curso. Las respuestas de error nunca se guardan. Al abrir el chat, Brisi precarga el resumen del año en segundo plano.
 - **Núcleo portable + adaptador.** El núcleo no sabe nada de la app; el adaptador declara métricas, vocabulario, permisos y respuestas avanzadas. Integrarlo en otra herramienta es escribir un adaptador y unas fichas.
-- **`plan()` puro y comprobable.** La decisión de qué responder está separada de la pantalla y del servidor, así que se prueba en Node sin navegador.
+- **`decide()` y `plan()` puros y comprobables.** La decisión de qué responder está separada de la pantalla y del servidor, así que se prueban cientos de preguntas en Node sin navegador, con cualquier «hoy».
+- **Periodos relativos y honestos.** Un mes sin año es el más reciente que ya ha empezado; en la primera semana de enero, una pregunta sin periodo usa el año pasado (y lo dice); los periodos futuros se rechazan; los periodos que no entiende se avisan.
+- **Acceso a prueba de fallos.** Niveles desconocidos, códigos de oficina o agente ausentes o erróneos, claves heredadas de objeto: sin acceso. Los parámetros del navegador se limpian (tipos, tamaños, rangos) antes de usarlos.
 - **Bilingüe con tablas, no con traducción.** Cada idioma tiene sus propias tablas de normalización y su vocabulario; la pregunta se compara con los dos y la respuesta se pinta en el idioma de la interfaz.
 - **Configuración fuera del código.** Todo lo que identifica una instalación (IDs, correos, dominios, accesos, colores, idioma por defecto) vive en `config.js` (ignorado por git) o en las Propiedades del script.
 - **Correo seguro por diseño.** Destinatario fijo en el servidor; todo lo que llega del navegador se recorta y se escapa; el remitente sale de la sesión de Google, no del navegador; límites por usuario (hora y día) y de toda la app (día) con `LockService`, para que ni llamadas en paralelo desde la consola agoten la cuota de correo.
+- **Demo estática blindada.** `demo/index.html` lleva una Content Security Policy (solo se ejecutan sus propios scripts, cada uno fijado por su hash SHA-256; sin conexiones de red, sin scripts externos ni inyectados, sin secuestro de `<base>` ni de formularios) y `no-referrer`.
 - **Superficie pública mínima.** En Apps Script, cualquier función global sin `_` final se puede llamar desde el navegador. Por eso las internas acaban en `_` (también `include_()`, que además solo sirve una lista blanca de archivos), las de mantenimiento (`clearDataCache`) exigen ser propietario o administrador, y los errores imprevistos llegan al navegador como un mensaje genérico (los detalles quedan en el registro de ejecuciones).
 - **Sin dependencias.** Ni frameworks ni paquetes: HTML, CSS y JavaScript que Apps Script sirve tal cual. Las herramientas (`tools/`, `tests/`) solo usan Node.
 
@@ -253,7 +269,7 @@ HelpDesk-Bot/
 ├── src/                     proyecto de Apps Script (rootDir de clasp)
 ├── data/sample/             datos sintéticos en CSV
 ├── demo/index.html          demo autocontenida
-├── tests/run.mjs            pruebas (node tests/run.mjs)
+├── tests/                   pruebas (node tests/run.mjs) y la batería de preguntas (cases.mjs)
 ├── tools/                   generador de datos, montaje de la demo, capturas, simulación de servicios de Google
 ├── docs/                    arquitectura e integración (en inglés; en español en docs/es/)
 └── assets/                  mascota en SVG y capturas (assets/screenshots/)

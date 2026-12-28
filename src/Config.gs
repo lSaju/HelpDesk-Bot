@@ -11,6 +11,9 @@ var CONFIG_DEFAULTS_ = {
   ALLOWED_DOMAINS: [], DEFAULT_LEVEL: 'NONE', ACCESS: {}, DEMO_USER_EMAIL: '',
   SUPPORT_NAME: { en: 'Support', es: 'Soporte' }, SUPPORT_EMAIL: '', SUPPORT_MAX_PER_HOUR: 10, SUPPORT_MAX_PER_DAY: 20, SUPPORT_MAX_GLOBAL_PER_DAY: 200,
   ADMINS: [],
+  // Nightly learning with Claude (src/BrisiLearn.gs, docs/LEARNING.md). Off by default; the API key is a Script property.
+  LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-opus-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
+  LEARN_MIN_CONFIDENCE: 0.8, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#6b7a83', line: '#e3e8eb' },
 };
 var CONFIG_OVERRIDABLE_ = ['SPREADSHEET_ID', 'SUPPORT_EMAIL', 'DATA_SOURCE'];
@@ -40,5 +43,6 @@ function tr_(value, lang) {
 function publicConfig_() {
   var c = getConfig_();
   return { companyName: c.COMPANY_NAME, appName: c.APP_NAME, botName: c.BOT_NAME, supportName: c.SUPPORT_NAME,
-    supportEmail: c.SUPPORT_EMAIL, theme: c.THEME, defaultLang: c.DEFAULT_LANG, langs: LANGS_ };
+    supportEmail: c.SUPPORT_EMAIL, theme: c.THEME, defaultLang: c.DEFAULT_LANG, langs: LANGS_,
+    learning: !!(c.LEARN_ENABLED && c.LEARN_SHEET_ID) };   // only so Brisi can say truthfully what is stored
 }
