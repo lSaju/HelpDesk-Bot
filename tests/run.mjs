@@ -348,7 +348,7 @@ test('host app: an office manager cannot be sent to another office or agent', ()
 // Period understood for a question on a given "today" (labels in English). [today, question, expected label | { from, to } | 'FUTURE' | 'UNKNOWN']
 const PERIODS = [
   ['2026-12-28', 'last quarter', 'Q3 2026 (Jul–Sep)'], ['2026-12-28', 'this quarter', 'Q4 2026 (Oct–Dec)'], ['2026-12-28', 'q1 2026', 'Q1 2026 (Jan–Mar)'],
-  ['2026-12-28', 'since january', { from: '2026-01-01', to: '2026-12-28' }], ['2026-12-28', 'from november to february', { from: '2026-11-01', to: '2027-02-28' }],
+  ['2026-12-28', 'since january', { from: '2026-01-01', to: '2026-12-28' }], ['2026-12-28', 'from november to february', { from: '2025-11-01', to: '2026-02-28' }],   // the last one that has ended, never into the future
   ['2026-12-28', 'may i see the visits', '2026 to date'], ['2026-12-28', 'visits in may', 'May 2026'], ['2026-12-28', 'last 3 months', { to: '2026-12-28' }],
   ['2026-12-28', 'last december', 'December 2025'], ['2026-12-28', 'next month', 'FUTURE'], ['2026-12-28', 'tomorrow', 'FUTURE'], ['2026-12-28', 'in 3 days', 'UNKNOWN'],
   ['2026-12-28', 'last weekend', { from: '2026-12-26', to: '2026-12-27' }], ['2026-12-28', 'last week', { from: '2026-12-21', to: '2026-12-27' }],
