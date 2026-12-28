@@ -989,7 +989,7 @@
       const P = C.plan(it, ctx === undefined ? CTX : ctx, API);
       if (P && P.type === 'card') {                                   // the adapter names the help card itself
         const x = index().items.find(i => i.e.id === P.id);
-        if (x) return { type: 'kb', e: x.e, rel: [], it, ctx: null };
+        if (x) return { type: 'kb', e: x.e, rel: [], it, ctx: null, send: !!P.send };
       } else if (P) return Object.assign({ it }, P);
     } else if (m && !(it.what || it.how || it.where)) {
       const scope = (C.period || period)(it.n), deny = C.guard && C.guard(scope, m, it.n, q);
@@ -1021,6 +1021,7 @@
       if (d.type === 'unsure') { LAST = { q, a: '' }; return notThis(q, true); }
       if (d.type === 'kb') {
         answer(d.e, it);
+        if (d.send) { LAST = { q, a: lastBotText() }; chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]); return; }   // a problem to report: straight to the send button
         if (d.rel.length) {
           log.appendChild(el('div', { class: 'hb-chips', style: 'font-size:12px;color:var(--ink-muted,#5e6b72)', text: ui('also') }));
           chips(d.rel.map(e => ({ label: pick(e.title, kbLang()) + (e.tab !== 'general' ? ' · ' + tabName(e.tab) : ''), run: () => { user(pick(e.title, kbLang())); answer(e, it); } })));

@@ -63,13 +63,13 @@
     'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours ' +
     'one two three four five six seven eight nine ten twenty thirty uno dos tres cuatro cinco seis siete ocho nueve diez veinte treinta ' +
     'entero entera enteros enteras completo completa completos completas').split(' ');
-  const KNOWN = new Set(DOMAIN.concat(COMMON));
+  const KNOWN = new Set(DOMAIN.concat(COMMON, ['ytd']));
 
   // Abbreviations and chat forms (one word → another). Spanish and English share the table: no clashes.
   const ABBR = {
     howmany: 'how many', howmuch: 'how much', whats: 'what is', hows: 'how is', wheres: 'where is', whos: 'who is', u: 'you', ur: 'your', r: 'are',
     thx: 'thanks', ty: 'thanks', plz: '', pls: '', please: '', asap: '', btw: '', yr: 'year', mth: 'month', mo: 'month', wk: 'week', yday: 'yesterday', tmrw: 'tomorrow',
-    avg: 'average', approx: '', no: 'no', ytd: 'this year', mtd: 'this month', qtd: 'this quarter', lst: 'last', mnth: 'month', mnths: 'months', yest: 'yesterday',
+    avg: 'average', approx: '', no: 'no', mtd: 'this month', qtd: 'this quarter', lst: 'last', mnth: 'month', mnths: 'months', yest: 'yesterday',
     hon: 'honorarios', capt: 'captaciones', conv: 'conversion', fy: 'year', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
     d: 'de', dl: 'del', x: 'por', xa: 'para', pa: 'para', cn: 'con', sn: 'son', n: 'en', nº: 'numero', num: 'numero', nro: 'numero', cuant: 'cuanto', cuants: 'cuantos',
     hemo: 'hemos', tamos: 'estamos', toy: 'estoy', ta: 'esta', tan: 'estan', toi: 'estoy', porfa: '', porfi: '', plis: '', xfa: '', xfavor: '',
