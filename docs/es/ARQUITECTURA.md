@@ -33,33 +33,42 @@ Las palabras cortas solo se corrigen si suenan exactamente igual, para no conver
 ## 2. Decidir la respuesta
 
 ```
-ask(q)
- ├─ «qué sabes hacer»                    → capacidades + ejemplos
- ├─ adaptador.figure()  ← plan(it, ctx)  → ranking / comparativa / evolución / mejor mes / agente u oficina
- ├─ runMetric()                          → métrica registrada (rx) + periodo + guard → fetch → respuesta
- │                                         seguimiento: «¿y en octubre?» reutiliza la métrica anterior
- └─ search() en la base de ayuda         → ficha + «también te puede interesar» + «¿Es lo que buscabas?»
-                                           sin confianza suficiente → alternativas / reformular / escalar
+ask(q) → decide(q, contexto)                     puro: sin pantalla ni servidor (se prueba en Node con cientos de preguntas)
+ ├─ charla («hola», «gracias», «¿eres un robot?», «vale», «jaja»)       → respuesta corta y amable, sin ofrecer escalado
+ ├─ «qué sabes hacer» / «ayuda»                                         → capacidades + ejemplos según el nivel del usuario
+ ├─ adapter.plan(intención, contexto)                                   → { type: 'figure', mode, cifra, personas/oficinas, periodo… }
+ │    modos: one · overview (cifras clave) · rank (top / últimos) · vs (personas u oficinas) · pvs (dos periodos) · trend · best (mejor mes)
+ │    encadenadas: «¿y en octubre?», «¿y Hugo?», «¿y por oficina?» heredan del contexto lo que no dicen
+ │    { type: 'deny' } (permisos) · { type: 'future' } (un periodo que no ha empezado) · null (es una pregunta de ayuda)
+ └─ search() en la base de ayuda                 → ficha + «también te puede interesar» + «¿Es lo que buscabas?»
+                                                   poca confianza → alternativas / reformular / escalar
+Después ask() ejecuta la decisión: adapter.execute() llama al servidor y lo pinta con api.figureAnswer().
 ```
 
-`plan()` es una función pura: recibe la intención y el contexto anterior y devuelve `null`, `{ deny }` o el plan (modo, métrica, entidades, orden, top N).
-Por eso se prueba en Node sin navegador ni servidor.
+`plan()` manda a la base de ayuda todo lo que es una pregunta de ayuda aunque nombre una cifra: «cómo se calcula»,
+«dónde está», «qué significa / qué cuenta como», «cómo hago…», previsiones, corregir datos. «¿Qué es la conversión?» es una
+definición; «¿cuál es nuestra conversión?», «la conversión de este año» y «la conversión de Lucía» son cifras.
 
-### Puntuación del buscador (`search()`)
+El **contexto** de cada respuesta (cifra, periodo, personas, modo, orden, top N) se guarda para la siguiente pregunta. Un mensaje
+corto («¿en marzo?», «¿Hugo?») o que empieza por «y…», «and…», «what about…» lo hereda; una pregunta completa nueva empieza de cero.
+Tras una ficha de ayuda sobre una cifra, «¿y en marzo?» pide esa cifra.
 
-Para cada ficha se comparan la pregunta y sus frases (título + `terms`):
+### Puntuación de la búsqueda (`search()`)
+
+Para cada ficha se compara la pregunta con sus frases (título + `terms`):
 
 | Coincidencia | Puntos |
 |---|---|
-| La pregunta es exactamente la frase | 8 + 2 × palabras (11 + … si es literal) |
+| La pregunta es literalmente una de las frases | 16 + 2 × palabras |
+| La pregunta tiene las mismas palabras que la frase | 8 + 2 × palabras (11 + … si es literal) |
 | La frase aparece dentro de la pregunta | 3 + 2 × palabras |
 | Todas las palabras de la frase están en la pregunta | 2,5 + 2 × palabras |
 | Coincidencia parcial | proporcional |
 
 La mejor frase cuenta entera y las tres siguientes al 25 %. Después se ajusta:
 
-- **Cobertura con idf**: qué parte de las palabras de la pregunta (ponderadas por rareza) cubre la ficha. Suma hasta 3 puntos.
-- **Contexto**: ×1,2 si la ficha es de la pantalla abierta; ×0,9 las generales si la pregunta no es de tipo qué/cómo/dónde.
+- **Cobertura con idf**: cuánto de las palabras de la pregunta (ponderadas por lo raras que son) cubre la ficha. Suma hasta 3 puntos.
+- **Contexto**: ×1,2 si la ficha es de la pantalla abierta; ×0,9 para las generales si la pregunta no es de qué/cómo/dónde/cómo hago.
 
 Por debajo de 2,5 puntos, o con poca cobertura en una pregunta que no es de ayuda, Brisi no responde a ciegas.
 
@@ -71,7 +80,7 @@ adaptador: metric.fetch(scope, api)
        └─ Code.gs api_() → requireUser_() → effectiveScope_() → loadData_() → Metrics.gs → { totals, totals_ly }
 ```
 
-- **Periodos** (`period()` del núcleo): sin periodo = del 1 de enero a hoy. Entiende hoy, ayer, esta semana, la semana pasada, últimos N días, este mes, mes pasado, meses por nombre, «de X a Y», años y «año pasado», en los dos idiomas.
+- **Periodos** (`period()` del núcleo): sin periodo = del 1 de enero a hoy (en la primera semana de enero, una pregunta sin periodo usa el año pasado y lo dice). Entiende hoy, ayer, esta semana / la pasada, fines de semana, últimos N días/semanas/meses/años, «hace N semanas», este mes / el pasado, meses por nombre y listas de meses, «de noviembre a febrero» (cruzando el año), trimestres (T1–T4, Q1–Q4, «tercer trimestre», «el trimestre pasado»), semestres, estaciones, «desde marzo», «hasta junio», fechas (15/03, 15/03/2025, 2025-03-15, «15 de marzo», «entre el 1/3 y el 15/3»), años, «el año pasado» y «el antepasado», en los dos idiomas. Un mes o una fecha sin año es el más reciente que ya ha empezado. Un periodo que aún no ha empezado vuelve con `future: true` (Brisi dice que todavía no hay cifras); una palabra de periodo que no entiende, con `unknown: true` (Brisi lo avisa). Las fechas imposibles (31/4, 29/2 en un año no bisiesto) no se entienden en vez de moverse a otro día.
 - **Servidor** (`periodRange_()`): nunca pasa de hoy; con meses sueltos solo suman esos meses; el año anterior son las mismas fechas un año antes.
 - **Errores**: el servidor devuelve `{ error }` legible, el adaptador lo lanza y el núcleo lo enseña con la opción de enviarlo al Equipo de Datos.
 
@@ -83,7 +92,7 @@ adaptador: metric.fetch(scope, api)
 | `OFFICE` (Responsable de oficina) | Su oficina y sus agentes | Comparar oficinas, otra oficina, agentes de otra oficina |
 | `AGENT` (Agente) | Sus cifras | Rankings, oficinas, otros agentes |
 
-El servidor es la barrera: `effectiveScope_()` recorta la petición o la rechaza con `FORBIDDEN`. `getBootstrap()` da al navegador solo
+El servidor es la barrera: `effectiveScope_()` recorta la petición o la rechaza con `FORBIDDEN` (o `UNKNOWN_AGENT`). Es a prueba de fallos: un nivel desconocido, un usuario `OFFICE` sin oficina válida o un `AGENT` sin código de agente válido reciben `NO_ACCESS`, nunca un ámbito mayor; `DEFAULT_LEVEL` solo puede ser `NONE` o `ALL`. Los parámetros del navegador pasan por `cleanParams_()` (tipos, tamaños, fechas y meses válidos) antes de usarse. `getBootstrap()` da al navegador solo
 los **nombres** de todos los agentes y oficinas (sin cifras), para que Brisi reconozca «visitas de Lucía» y avise en vez de devolver por error las cifras propias.
 
 ## 5. Escalado al Equipo de Datos
@@ -95,9 +104,9 @@ los **nombres** de todos los agentes y oficinas (sin cifras), para que Brisi rec
 
 ## 6. Datos y caché
 
-- `Data.gs` lee las tres pestañas de la hoja una vez y guarda el resultado en `CacheService` en trozos de 90 KB (el límite es 100 KB por clave), con un máximo de 6 horas.
+- `Data.gs` lee las tres pestañas de la hoja una vez y guarda el resultado en `CacheService` en trozos de 90 KB (el límite es 100 KB por clave), durante 6 horas como máximo. Solo una ejecución lee la hoja a la vez (bloqueo del script); las demás esperan y toman la copia.
 - `clearDataCache()` la vacía (para un activador tras actualizar la hoja).
-- Con `DATA_SOURCE: 'sample'` usa `SampleData.gs`, desplazado al año actual para que la demo siempre tenga «este año».
+- Con `DATA_SOURCE: 'sample'` usa `SampleData.gs`: un generador determinista (6 oficinas, 30 agentes, el año actual y los 3 anteriores, una fila por agente y día laborable, sin actividad los domingos, el 1 de enero ni el 25 de diciembre, 29 de febrero solo en años bisiestos). Con `SHIFT_SAMPLE_TO_CURRENT_YEAR` los años siguen a la fecha de hoy, así que «el año pasado» y «hace dos años» siempre existen, también el 1 de enero. `tools/generate-sample-data.mjs` escribe los mismos datos en `data/sample/*.csv` (2023–2026) para importarlos a una hoja y para las pruebas.
 
 ## 7. Mascota
 
@@ -107,7 +116,10 @@ solo mientras se ve. Las posturas (`MP`) mueven los tres últimos puntos. La mir
 
 ## 8. Pruebas
 
-`node tests/run.mjs` ejecuta el código real en contextos `vm` de Node, con los servicios de Google simulados (`tools/gas-shim.js`):
+`node tests/run.mjs` ejecuta el código real en contextos `vm` de Node, con los servicios de Google simulados (`tools/gas-shim.js`) y, cuando hace falta, un «hoy» falso:
 
-- **Servidor**: cada cifra contra un recálculo independiente desde los CSV, periodos, ratios, ranking, evolución, los tres niveles de acceso y el correo (escapado, recorte y límite).
-- **Asistente**: más de 50 preguntas reales con faltas, jerga, chat y periodos, comprobando la métrica, el periodo, el modo avanzado, la ficha de ayuda y los avisos de permisos.
+- **Servidor**: cada cifra contra un recálculo independiente desde los CSV, periodos, ratios (y `null` cuando no se pueden calcular), ranking, evolución; los tres niveles de acceso y las reglas a prueba de fallos (nivel desconocido, oficina o agente ausente o erróneo, claves heredadas como `constructor`); la limpieza de las peticiones; el correo (escapado, recorte, asunto en una línea, códigos de error, cupo devuelto si falla el envío); los datos sintéticos el 1 de enero, el 2 de marzo y el 29 de febrero.
+- **App anfitriona**: cambio de idioma, textos de error, y el botón «Ir a» conservando el periodo, la persona y la oficina de la respuesta (e ignorando lo que el usuario no puede ver).
+- **Periodos**: decenas de preguntas en fechas difíciles (1 y 5 de enero, 2 de marzo, 29 de febrero, un lunes, un domingo).
+- **Asistente**: una batería de regresión (`tests/cases.mjs`) de pregunta → decisión esperada para los tres niveles de usuario, en inglés y español, con faltas, jerga, conversaciones encadenadas, charla, permisos y preguntas de ayuda.
+- **Escaparate**: cada ejemplo y capacidad que anuncia Brisi se ejecuta contra el servidor en esas fechas difíciles y tiene que dar una respuesta distinta de cero.

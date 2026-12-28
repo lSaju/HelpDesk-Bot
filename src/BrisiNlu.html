@@ -60,7 +60,8 @@
     'got get gets getting make made making go going went gone come came see seen saw show shown tell told give given need needs want wants like please thanks thank ' +
     'hello hi hey bye goodbye help explain mean means meaning define definition calculated calculate calculation computed compute work works find found ' +
     'screen page tab figure figures number numbers total far up down more less over per same other another vs versus team data question answer ' +
-    'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours').split(' ');
+    'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours ' +
+    'one two three four five six seven eight nine ten twenty thirty uno dos tres cuatro cinco seis siete ocho nueve diez veinte treinta').split(' ');
   const KNOWN = new Set(DOMAIN.concat(COMMON));
 
   // Abbreviations and chat forms (one word → another). Spanish and English share the table: no clashes.
@@ -193,8 +194,7 @@
     [/\b(mes de )(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '$2'],
     [/\b(ano pasado|el ano anterior|el pasado ano|ano previo)\b/g, 'ano pasado'],
     [/\b(primer cuatrimestre)\b/g, 'de enero a abril'],
-    [/\b(verano)\b/g, 'de junio a agosto'],
-    [/\b(navidades|navidad)\b/g, 'diciembre'],
+    [/\b(navidades|navidad|christmas|xmas)\b/g, 'diciembre'],
   ];
   // The words in these phrases are known too (they are not "corrected")
   PHRASES.forEach(([rx]) => (rx.source.match(/[a-z]{3,}/g) || []).forEach(w => KNOWN.add(w)));

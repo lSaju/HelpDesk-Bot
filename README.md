@@ -24,7 +24,7 @@ More screenshots in [What it looks like](#what-it-looks-like).
 ## The problem
 
 Internal tools (dashboards, sales panels, Apps Script reports) always generate the same questions:
-*what exactly counts as a listing?*, *why doesn't this figure match yesterday's?*, *where do I see the conversion rate?*, *how much have we billed this quarter?*.
+*what exactly counts as a listing?*, *why doesn't this figure match yesterday's?*, *where do I see the conversion rate?*, *how much did we bill last quarter?*.
 The answers are scattered across the code, the documentation and the heads of the Analytics Team, who end up answering them one by one over chat or email.
 
 A generative-AI chatbot has three drawbacks in this context:
@@ -46,13 +46,18 @@ A **deterministic** assistant that plugs into the app with four `include`s and a
 | | Brisi | Generative-AI chatbot |
 |---|---|---|
 | Where the question is processed | In the user's browser | On the provider's servers |
-| Data leaving Google Workspace | None | The question and its context |
+| Data leaving Google Workspace | None (with the optional nightly learning: only anonymised unanswered questions) | The question and its context |
 | Cost | €0 (free Apps Script quotas) | Pay per use |
 | Figures | The same functions as the screens | Risk of making things up |
 | Maintenance | Readable articles and regular expressions | Prompts and evaluation |
 
 Language understanding is rule-based: a domain dictionary, phonetic typo correction, chat abbreviations, glued words and synonyms, for both English and Spanish.
 It is less flexible than a language model, but it is **predictable, auditable and verifiable with automated tests**.
+
+**Optional: it learns every night.** With `LEARN_ENABLED`, the questions Brisi could not answer are stored anonymised and,
+at night, one request to Claude proposes new words for things Brisi already knows ("pisos colocados" → closings). The AI gets
+no tools and no data; every proposal is validated in code and only applies on its own when it cannot change what already worked.
+Cost: from under 0.10 USD a month (Claude Haiku 5.5) to about 3 USD at most (Claude Opus 5.5). See [docs/LEARNING.md](docs/LEARNING.md).
 
 ---
 
@@ -100,7 +105,7 @@ sequenceDiagram
   participant S as Apps Script
   U->>B: «howmany visits did lucia do in march?»
   B->>B: canon() → «how many visits did lucia do in march»
-  B->>B: intentOf(): figure · adapter: visits + agent Lucía · period: March
+  B->>B: decide(): figure · adapter plan(): visits + agent Lucía · period: March (the most recent one)
   B->>B: guard(): can this user see Lucía?
   B->>S: getSummary({ year, months: [3], agent: "A01" })
   S->>S: requireUser_() + effectiveScope_() (the server checks again)
@@ -111,36 +116,41 @@ sequenceDiagram
 
 | File | What it does |
 |---|---|
-| `src/BrisiCore.html` | Portable core (copied unchanged): animated mascot, chat, intent detector, knowledge-base search, periods ("last week", "from January to June"…), figures engine with follow-ups ("and in October?"), "Is this what you were looking for?", email escalation, 10-minute memory of server calls, EN/ES UI texts |
+| `src/BrisiCore.html` | Portable core (copied unchanged): animated mascot, accessible chat dialog, intent detector, small talk, knowledge-base search, periods ("last quarter", "since March", "from November to February", dates…), a pure `decide()` with follow-up context, "Is this what you were looking for?", email escalation, 10-minute memory of server calls, EN/ES UI texts |
 | `src/BrisiNlu.html` | Understanding of misspelled sentences in English and Spanish: repeated letters, abbreviations (`pls`, `thx`, `howmany`, `q`, `xq`, `nº`), colloquialisms, phonetic key + Levenshtein distance, glued words and synonyms. Extensible with `extend()` |
-| `src/BrisiAdapter.html` | What is specific to each app: metrics, screens, vocabulary, permissions (`guard`) and advanced answers (`plan()` + `figure()`) |
-| `src/BrisiKb.html` | Help knowledge base: one article per screen, figure, filter and rule |
+| `src/BrisiAdapter.html` | What is specific to each app: metrics and their synonyms, people and offices (also by surname), permissions (`guard`) and the answers: figure, key-figure overview, ranking, comparison of people or periods, trend and best month (`plan()` + `execute()`) |
+| `src/BrisiKb.html` | Help knowledge base (63 articles, EN/ES): every screen, figure, filter and permission, data freshness, privacy, periods, how Brisi works and troubleshooting |
 | `src/Code.gs` | `doGet`, `include_` (private) and the public API used by screens and assistant |
 | `src/Metrics.gs` | Single definition of each figure. Pure functions, used by Apps Script, the demo and the tests |
-| `src/Access.gs` | Access levels, and trimming each request down to what the user is allowed to see |
+| `src/Access.gs` | Access levels (fail-closed: a typo in the configuration means no access, never more access), and trimming each request down to what the user is allowed to see |
 | `src/Data.gs` | Reads Google Sheets (or synthetic data) with a chunked cache in `CacheService` |
+| `src/BrisiLearn.gs` | Optional nightly learning with Claude: anonymised misses, one request with structured output, validated rules ([docs/LEARNING.md](docs/LEARNING.md)) |
 | `src/BrisiMail.gs` | HTML email to the Analytics Team: fixed recipient, escaped and trimmed content, hourly limit |
 | `src/Index.html`, `src/App.html` | Sample host app ("Sales Dashboard": Summary, Ranking, Trend) with an EN/ES language switch |
 | `config.example.js` | All configuration (infrastructure, access, support, colours, default language), documented and with sample values |
-| `data/sample/*.csv` | Synthetic data (3 offices, 12 agents, 2 years of daily activity), generated with `tools/generate-sample-data.mjs` |
-| `tests/run.mjs` | 124 tests: figures against an independent recalculation from the CSVs, permissions, email, and how Brisi understands each question |
+| `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (≈34,000 rows), on the real calendar. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
+| `tests/run.mjs`, `tests/cases.mjs` | 746 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 652 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
 | `demo/index.html` | All of the above in a single HTML file, with the real server code running in the browser |
 
 More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Features
 
-- **Figures by period**: today, yesterday, this week, last week, last N days, this month, last month, months by name, ranges ("from March to June"), years. Always compared with the same period of the previous year.
-- **Advanced answers**: rankings ("top 3 in listings", "which office billed the most"), comparisons ("Lucía vs Hugo in visits"), month-by-month trend, best and worst month, figures for an agent or office.
-- **Follow-ups**: "Noa's listings in March" → "and in October?" → "and Hugo?".
+- **Figures by period**: today, yesterday, this/last week, last N days/weeks/months, this/last month, months by name (the most recent one: in January, "December" is last December), ranges ("from November to February"), quarters (Q1–Q4, T1–T4, "last quarter"), halves, seasons, "since March", dates (15/03, 2025-03-15, "15 March", "between 1/3 and 15/3"), years. A period that has not started yet says so; a period it does not understand is reported, never silently replaced. Always compared with the same period of the previous year (ratios in percentage points).
+- **Advanced answers**: key-figure overview ("how am I doing?", "how is Ribera doing?"), rankings and bottoms ("top 3 in listings", "worst office in conversion"), comparisons of people or offices ("Lucía vs Hugo") and of periods ("2025 vs 2024"), month-by-month trend, best and worst month, figures for an agent (by first name, surname or full name) or office.
+- **Follow-ups**: "Noa's listings in March" → "and in October?" → "and Hugo?" → "and fees?"; "office ranking" → "and by agent?" → "and the worst?". Each follow-up keeps what it does not change.
+- **Honest about its limits**: it says when it did not recognise a period instead of guessing silently, answers a year before the data starts with "the dashboard has data from …", shows "down from 11" instead of −100 %, warns when a ratio rests on fewer than 10 cases, and explains what it cannot do (forecasts, "who grew the most", "why did fees drop?") instead of showing a figure that looks like an answer.
+- **Small talk**: greetings, thanks, "how are you", "are you a robot?", jokes, "ok", "no", "jaja", "I don't understand"… get a short, friendly answer, not an escalation offer.
 - **Help**: what each figure is, how it's calculated and where it is, with the order of the sections adapted to the question and a "Go to screen" button.
 - **Bilingual**: English UI by default and Spanish available with the EN/ES switch in the app header (remembered in the browser; default set with `DEFAULT_LANG` in the configuration). Brisi understands questions in both languages and answers in the language of the UI.
 - **Understands how people actually write**: typos ("vistis"), glued words ("howmany"), chat abbreviations ("pls", "xfa"), slang and synonyms for each metric, in English and in Spanish.
 - **Permissions**: management, office manager and agent. The server trims every request; Brisi mirrors the rules to warn with a clear message ("You don't have permission to see Lucía Navarro's figures").
+- **Learns from its misses (optional)**: anonymised log of unanswered questions, one nightly request to Claude with structured output, rules validated in code, morning summary to the admins and a sheet to approve or switch off any rule. [docs/LEARNING.md](docs/LEARNING.md)
 - **"Is this what you were looking for?"**: after every answer. If not, it suggests similar articles, rephrasing or escalating.
 - **Escalation to the Analytics Team**: a review card in the chat with an optional comment; HTML email from the server with a copy to the user; a Gmail draft as a fallback.
 - **Animated mascot**: a calligraphic "B" in SVG, drawn with a single stroke of Bézier curves interpolated on every frame. It draws itself, waves with the B's final flourish (which acts as its arm), follows the cursor, blinks and thinks. Respects "reduce motion".
-- **Visible errors**: "Checking…", a notice if it takes long and a readable error if it fails, with the option to send it to the Analytics Team.
+- **Visible errors**: "Looking it up…", a notice if it takes long and a readable error if it fails, with the option to send it to the Analytics Team.
+- **Accessible**: the chat is a proper dialog (focus stays inside, Escape closes it and focus goes back), the input and buttons are labelled, the mascot's nudges are never read aloud, the trend chart has a table for screen readers, AA contrast, and a tab bar instead of the side menu on phones.
 
 ## What it looks like
 
@@ -150,18 +160,20 @@ Screenshots of the demo (`demo/index.html`) with the fictitious data. Regenerate
 |---|---|
 | ![Dashboard with the mascot greeting the user by name](assets/screenshots/01-dashboard.png) | ![Welcome message with examples tailored to the user's level](assets/screenshots/02-welcome.png) |
 | Dashboard with the mascot: it greets the user by name | Welcome message with examples tailored to the user's level |
-| ![A figure, compared with the previous year](assets/screenshots/03-figure.png) | ![Ranking: "who got the most listings in october"](assets/screenshots/04-ranking.png) |
-| A figure, compared with the previous year: "how much have we billed this year" | Ranking: "who got the most listings in october" |
+| ![A figure, compared with the previous year](assets/screenshots/03-figure.png) | ![Ranking: "who got the most listings last month"](assets/screenshots/04-ranking.png) |
+| A figure, compared with the previous year: "how much did we bill last month" | Ranking: "who got the most listings last month" |
 | ![Comparison written with a typo ("vistis")](assets/screenshots/05-comparison-with-typos.png) | ![Glued words: "howmany visits did lucia do in march?"](assets/screenshots/06-glued-words.png) |
 | Comparison written with a typo: "lucia vs hugo in vistis this year" | Glued words: "howmany visits did lucia do in march?" |
 | ![Follow-up: "and hugo?" reuses the previous question](assets/screenshots/07-follow-up.png) | ![Month-by-month trend](assets/screenshots/08-trend.png) |
-| Follow-up: "visits by lucia this year", then "and hugo?" reuses the previous question | Month-by-month trend: "closings trend" |
+| Follow-up: "visits by lucia this year", then "and hugo?" reuses the previous question | Month-by-month trend, with last year alongside: "closings trend last year" |
 | ![Help: what it is, how it's calculated and where it is](assets/screenshots/09-knowledge.png) | ![No answer: suggests alternatives and escalating to the Analytics Team](assets/screenshots/10-escalation.png) |
 | Help: "what is the listing rate" (what it is, how it's calculated and where it is) | No answer for "I need to change the office logo on the website": suggests alternatives and escalating to the Analytics Team |
 | ![Office manager: the ranking is limited to their office](assets/screenshots/11-office-manager.png) | ![Agent: cannot see rankings or other people's figures](assets/screenshots/12-agent-denied.png) |
 | Office manager: the ranking is limited to their office | Agent: cannot see rankings or other people's figures |
 | ![Brisi on a phone](assets/screenshots/13-mobile.png) | ![The same app switched to Spanish](assets/screenshots/14-spanish.png) |
 | On a phone, the chat takes over the screen | The same app switched to Spanish with the EN/ES switch |
+| ![Key figures of an office](assets/screenshots/15-overview.png) | ![Two periods side by side](assets/screenshots/16-periods.png) |
+| Overview: "how is the ribera office doing" | Two periods side by side: "2025 vs 2024", every key figure |
 
 ## Deploying to Apps Script, step by step
 
@@ -197,7 +209,7 @@ clasp open                                 # opens the Apps Script editor
 - On Google Workspace: "Execute as: Me" and "Who has access: anyone in the domain" (the values in `appsscript.json`). Users don't need access to the sheet.
 - With a personal account, Google doesn't provide the visitor's email: for a public demo use `DATA_SOURCE: 'sample'`, access "Anyone" and `DEMO_USER_EMAIL`.
 
-**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
+**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 746 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
 
 ## Integrating it into another Apps Script tool
 
@@ -225,6 +237,7 @@ Brisi.init({
   }],
   guard: (scope, metric, n) => null,   // warning text if this user can't see that
 });
+// Rankings, comparisons, overviews and follow-ups: plan(it, ctx) (pure) + execute(decision) — see src/BrisiAdapter.html
 ```
 
 Full guide (adapter, knowledge base, permissions, email and tests): [docs/INTEGRATION.md](docs/INTEGRATION.md).
@@ -235,13 +248,16 @@ Full guide (adapter, knowledge base, permissions, email and tests): [docs/INTEGR
 - **One figure = one existing server function.** Brisi has no queries of its own: it calls the same thing as the screen. So it never disagrees with what the user sees, it inherits permissions and it adds no cost.
 - **Definitions in a single place.** `Metrics.gs` is pure functions, run by Apps Script, the demo and the tests. The "how it's calculated" article describes that code.
 - **The server is in charge of permissions.** `effectiveScope_()` trims or rejects every request; the browser's `guard()` is only a user-experience improvement, never the barrier.
-- **Abuse limits.** Sheet reads that miss the cache have a per-user hourly limit (`LockService`): normal use never notices it, and a loop from the console can't exhaust the quotas.
-- **Two-level cache.** Chunked `CacheService` (100 KB limit per key) on the server, and a 10-minute in-browser memory shared between screens and assistant, reusing identical in-flight requests. When the chat opens, Brisi preloads the year's summary in the background.
+- **Abuse limits.** What costs quota is limited: sheet reads that miss the cache (per user and hour, with one read at a time) and emails (per user per hour and day, and app-wide per day). Calls answered from the cache cost no quota but still count against Apps Script's own per-user execution limits, which Google enforces.
+- **Two-level cache.** Chunked `CacheService` (100 KB limit per key) on the server, and a 10-minute in-browser memory shared between screens and assistant (Brisi sends exactly the same request as the screen, so a figure already on screen is answered instantly), reusing identical in-flight requests. Error answers are never kept. When the chat opens, Brisi preloads the year's summary in the background.
 - **Portable core + adapter.** The core knows nothing about the app; the adapter declares metrics, vocabulary, permissions and advanced answers. Integrating it into another tool means writing an adapter and some articles.
-- **Pure, testable `plan()`.** Deciding what to answer is separate from the UI and the server, so it is tested in Node without a browser.
+- **Pure, testable `decide()` and `plan()`.** Deciding what to answer is separate from the UI and the server, so hundreds of questions are tested in Node without a browser, on any "today".
+- **Relative, honest periods.** A month without a year is the most recent one that has started; the first week of January falls back to last year (and says so) when no period is given; future periods are refused; unknown periods are reported.
+- **Fail-closed access.** Unknown levels, missing or wrong office/agent ids, inherited object keys: no access. The browser's parameters are cleaned (types, sizes, ranges) before use.
 - **Bilingual by tables, not by translation.** Each language has its own normalisation tables and vocabulary; a question is matched against both, and the answer is rendered in the UI language.
 - **Configuration outside the code.** Everything that identifies an installation (IDs, emails, domains, access, colours, default language) lives in `config.js` (ignored by git) or in Script Properties.
 - **Email secure by design.** Fixed recipient on the server; everything coming from the browser is trimmed and escaped; the sender comes from the Google session, not from the browser; per-user (hourly and daily) and app-wide (daily) limits with `LockService`, so not even parallel calls from the console can exhaust the email quota.
+- **Static demo locked down.** `demo/index.html` carries a Content Security Policy (only its own scripts run, each pinned by its SHA-256 hash; no network connections, no external or injected scripts, no `<base>` or form hijacking) and `no-referrer`.
 - **Minimal public surface.** In Apps Script, any global function without a trailing `_` can be called from the browser. So internal functions end in `_` (including `include_()`, which also only serves a whitelist of files), maintenance functions (`clearDataCache`) require being the owner or an admin, and unexpected errors reach the browser as a generic message (the details stay in the execution log).
 - **No dependencies.** No frameworks or packages: HTML, CSS and JavaScript that Apps Script serves as-is. The tooling (`tools/`, `tests/`) only uses Node.
 
@@ -253,7 +269,7 @@ HelpDesk-Bot/
 ├── src/                     Apps Script project (clasp rootDir)
 ├── data/sample/             synthetic data in CSV
 ├── demo/index.html          self-contained demo
-├── tests/run.mjs            tests (node tests/run.mjs)
+├── tests/                   tests (node tests/run.mjs) and the question suite (cases.mjs)
 ├── tools/                   data generator, demo build, screenshots, Google services mock
 ├── docs/                    architecture and integration (Spanish versions in docs/es/)
 └── assets/                  SVG mascot and screenshots (assets/screenshots/)

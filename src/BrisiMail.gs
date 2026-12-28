@@ -7,24 +7,35 @@
  * - Per-user limits (hour and day) and an app-wide limit (day), with a lock: they protect the deployer's email quota
  *   even against parallel calls from the browser console.
  * - The email is written in DEFAULT_LANG (the support team's language); the user's messages are quoted as typed.
- * Errors are codes (NOT_CONFIGURED, EMPTY, RATE_LIMIT): Brisi shows them in the user's language.
+ * Errors are returned as { error: CODE } (NO_ACCESS, NOT_CONFIGURED, EMPTY, RATE_LIMIT, INTERNAL), never as raw exceptions:
+ * Brisi shows them in the user's language. Unexpected failures only go to the execution log.
+ * The quotas are counted only when the email is actually sent (a failed send gives the use back).
  * Needs the scope https://www.googleapis.com/auth/script.send_mail (appsscript.json): authorised the first time.
  */
+var MAIL_ERRORS_ = ['NO_ACCESS', 'NOT_CONFIGURED', 'EMPTY', 'RATE_LIMIT'];
 function sendBrisiReport(rep) {
-  var cfg = getConfig_(), user = requireUser_();
-  if (!cfg.SUPPORT_EMAIL) throw new Error('NOT_CONFIGURED');
-  var R = sanitizeReport_(rep, user, Utilities.formatDate(new Date(), cfg.TIMEZONE, 'dd/MM/yyyy, HH:mm'));
-  if (!R.q) throw new Error('EMPTY');
-  if (!takeQuota_('h', cfg.SUPPORT_MAX_PER_HOUR, 3600, user.email) || !takeQuota_('d', cfg.SUPPORT_MAX_PER_DAY, 86400, user.email) ||
-      !takeQuota_('all', cfg.SUPPORT_MAX_GLOBAL_PER_DAY, 86400, 'all'))
-    throw new Error('RATE_LIMIT');
-  var T = mailTexts_(cfg), app = tr_(cfg.APP_NAME, cfg.DEFAULT_LANG);
-  MailApp.sendEmail({
-    to: cfg.SUPPORT_EMAIL, cc: user.email, replyTo: user.email, name: cfg.BOT_NAME + ' · ' + app,
-    subject: cfg.BOT_NAME + ' · ' + app + ' · ' + T.subject + ': «' + (R.q.length > 70 ? R.q.slice(0, 70) + '…' : R.q) + '»',
-    htmlBody: reportHtml_(R, cfg), body: reportText_(R, cfg),
-  });
-  return { ok: true, to: cfg.SUPPORT_EMAIL, cc: user.email };
+  try {
+    var cfg = getConfig_(), user = requireUser_();
+    if (!cfg.SUPPORT_EMAIL) throw new Error('NOT_CONFIGURED');
+    var R = sanitizeReport_(rep, user, Utilities.formatDate(new Date(), cfg.TIMEZONE, 'dd/MM/yyyy, HH:mm'));
+    if (!R.q) throw new Error('EMPTY');
+    var quotas = [['h', cfg.SUPPORT_MAX_PER_HOUR, 3600, user.email], ['d', cfg.SUPPORT_MAX_PER_DAY, 86400, user.email], ['all', cfg.SUPPORT_MAX_GLOBAL_PER_DAY, 86400, 'all']];
+    if (!takeQuotas_(quotas)) throw new Error('RATE_LIMIT');
+    var T = mailTexts_(cfg), app = tr_(cfg.APP_NAME, cfg.DEFAULT_LANG), oneLine = R.q.replace(/\s+/g, ' ');
+    try {
+      MailApp.sendEmail({
+        to: cfg.SUPPORT_EMAIL, cc: user.email, replyTo: user.email, name: cfg.BOT_NAME + ' · ' + app,
+        subject: cfg.BOT_NAME + ' · ' + app + ' · ' + T.subject + ': «' + (oneLine.length > 70 ? oneLine.slice(0, 70) + '…' : oneLine) + '»',
+        htmlBody: reportHtml_(R, cfg), body: reportText_(R, cfg),
+      });
+    } catch (e) { takeQuotas_(quotas, -1); throw e; }
+    return { ok: true, to: cfg.SUPPORT_EMAIL, cc: user.email };
+  } catch (e) {
+    var code = String((e && e.message) || e);
+    if (MAIL_ERRORS_.indexOf(code) >= 0) return { error: code };
+    console.error(e);
+    return { error: 'INTERNAL' };
+  }
 }
 
 /** Email texts in the support team's language (DEFAULT_LANG). {user}, {bot}, {app}, {support} are replaced. */
@@ -44,28 +55,35 @@ function mailTexts_(cfg) { return MAIL_TEXTS_[cfg.DEFAULT_LANG] || MAIL_TEXTS_.e
 function fill_(s, v) { Object.keys(v).forEach(function (k) { s = s.split('{' + k + '}').join(v[k]); }); return s; }
 
 /**
- * Counts one use in a fixed window of `seconds` if there is room left. LockService stops two simultaneous calls
- * from reading the same counter and skipping the limit. The key holds a hash, not the email in clear.
+ * Fixed-window counters in CacheService, checked and counted together under LockService, so two simultaneous calls cannot
+ * both slip under a limit. takeQuotas_(list) counts one use in every bucket only if ALL have room (nothing is spent when one
+ * is full); takeQuotas_(list, -1) gives the use back (e.g. if the email could not be sent). Keys hold a hash, not the email.
+ * list = [[bucket, max, seconds, who], ...]
  */
-function takeQuota_(bucket, max, seconds, who) {
-  var slot = Math.floor(Date.now() / 1000 / seconds);
-  var hash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(who))).slice(0, 16);
-  var key = 'brisi_rl:' + bucket + ':' + slot + ':' + hash, cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+function takeQuotas_(list, delta) {
+  delta = delta || 1;
+  var cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  var keys = list.map(function (q) {
+    var slot = Math.floor(Date.now() / 1000 / q[2]);
+    var hash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(q[3]))).slice(0, 16);
+    return 'brisi_rl:' + q[0] + ':' + slot + ':' + hash;
+  });
   if (!lock.tryLock(5000)) return false;
   try {
-    var n = Number(cache.get(key) || 0);
-    if (n >= max) return false;
-    cache.put(key, String(n + 1), seconds + 60);
+    var n = keys.map(function (k) { return Number(cache.get(k) || 0); });
+    if (delta > 0 && list.some(function (q, i) { return n[i] >= q[1]; })) return false;
+    keys.forEach(function (k, i) { cache.put(k, String(Math.max(0, n[i] + delta)), list[i][2] + 60); });
     return true;
   } finally { lock.releaseLock(); }
 }
+function takeQuota_(bucket, max, seconds, who) { return takeQuotas_([[bucket, max, seconds, who]]); }
 
 /** Truncates and normalises what the browser sends (pure function: tested in Node). */
 function sanitizeReport_(rep, user, when) {
   rep = rep || {};
   var cut = function (s, m) { return String(s == null ? '' : s).slice(0, m); };
   return {
-    q: cut(rep.q, 300).trim(), answer: cut(rep.answer, 1500), comment: cut(rep.comment, 1000).trim(), err: cut(rep.err, 600),
+    q: cut(rep.q, 300).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim(), answer: cut(rep.answer, 1500), comment: cut(rep.comment, 1000).trim(), err: cut(rep.err, 600),
     ctx: (Array.isArray(rep.ctx) ? rep.ctx : []).slice(0, 15).map(function (r) { return [cut(r && r[0], 60), cut(r && r[1], 300)]; }),
     history: (Array.isArray(rep.history) ? rep.history : []).slice(-60).map(function (h) {
       return { t: cut(h && h.t, 5), who: h && h.who === 'user' ? 'user' : 'bot', text: cut(h && h.text, 700) };

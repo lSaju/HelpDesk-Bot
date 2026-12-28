@@ -32,7 +32,7 @@ var BRISI_CONFIG = {
   SPREADSHEET_ID: 'REPLACE_WITH_YOUR_SHEET_ID',   // only with DATA_SOURCE 'sheet' (the part of the URL between /d/ and /edit)
   SHEETS: { offices: 'Offices', agents: 'Agents', activity: 'Activity' },
   CACHE_SECONDS: 21600,             // server cache (CacheService, max. 6 h). The screens and Brisi share the same read.
-  SHIFT_SAMPLE_TO_CURRENT_YEAR: true, // the demo always "lives" in the current year: synthetic data is shifted by year
+  SHIFT_SAMPLE_TO_CURRENT_YEAR: true, // the demo always "lives" in the current year: synthetic data covers the current year and the 3 before
   SHEET_READS_PER_USER_PER_HOUR: 30,   // sheet reads (cache misses) per user per hour: an abuse cap
 
   // ---- Access: who can get in and what they see. The server ALWAYS filters (Brisi only mirrors the rules to warn early).
@@ -40,11 +40,14 @@ var BRISI_CONFIG = {
   //   OFFICE → their office only (office: office id)
   //   AGENT  → their own figures only (agent: agent id)
   ALLOWED_DOMAINS: ['brisahomes.example'],
-  DEFAULT_LEVEL: 'NONE',            // domain users not listed in ACCESS: 'NONE' (no access) or 'ALL', 'OFFICE'...
+  DEFAULT_LEVEL: 'NONE',            // domain users not listed in ACCESS: 'NONE' (no access) or 'ALL'. OFFICE and AGENT need an id, so
+                                    // as a default they mean no access. Unknown levels, or OFFICE/AGENT without a valid id, are refused.
   ACCESS: {
     'management@brisahomes.example':     { level: 'ALL', name: 'Marina Solís' },
-    'ribera.manager@brisahomes.example': { level: 'OFFICE', office: 'RIB', name: 'Raúl Ortega' },
-    'noa.ferrer@brisahomes.example':     { level: 'AGENT', agent: 'A05', name: 'Noa Ferrer' },
+    'ribera.manager@brisahomes.example': { level: 'OFFICE', office: 'RIB', name: 'Raúl Pineda' },
+    'puerto.manager@brisahomes.example': { level: 'OFFICE', office: 'PUE', name: 'Teresa Lago' },
+    'noa.ferrer@brisahomes.example':     { level: 'AGENT', agent: 'A06', name: 'Noa Ferrer' },
+    'lucia.navarro@brisahomes.example':  { level: 'AGENT', agent: 'A01', name: 'Lucía Navarro' },
   },
   // Public demo: if Google does not give the visitor's email (personal account, deployment for "Anyone"),
   // this ACCESS user is used. ONLY works with DATA_SOURCE 'sample'; ignored with real data.
@@ -61,6 +64,16 @@ var BRISI_CONFIG = {
   //      The script owner always can. Any function without a trailing "_" can be called from the browser,
   //      so maintenance functions check this list.
   ADMINS: [],                       // e.g. ['data@brisahomes.example']
+
+  // ---- Nightly learning with Claude (optional, src/BrisiLearn.gs · docs/LEARNING.md). OFF by default.
+  //      The API key is NEVER here: Script property ANTHROPIC_API_KEY. Also add the scopes and urlFetchWhitelist in the guide.
+  LEARN_ENABLED: false,
+  LEARN_SHEET_ID: '',               // a sheet only the owner and ADMINS can open (tabs are created on the first run)
+  LEARN_MODEL: 'claude-opus-5-5',   // 'claude-haiku-5-5' for the lowest cost
+  LEARN_HOUR: 3,                    // hour of the nightly run (installLearnTrigger)
+  LEARN_MAX_QUESTIONS: 40,          // questions per night (caps the cost)
+  LEARN_MIN_CONFIDENCE: 0.8,        // below this, a proposal waits for review
+  LEARN_KEEP_DAYS: 30,              // anonymised questions are deleted after this
 
   // ---- Colours (interface and email). Change the branding without touching the code.
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#6b7a83', line: '#e3e8eb' },

@@ -93,9 +93,10 @@ Every user-facing text (`title`, `label`, `examples`, `capabilities`, articles) 
 
 If your app has rankings, comparisons or trends, follow the pattern in `src/BrisiAdapter.html`:
 
-- `plan(it, ctx)`, pure: decides the mode (`rank`, `vs`, `trend`, `best`, `one`), the metric, the entities and the permission warning.
-- `figure()` executes it: it calls that screen's server function and renders with `api.figureAnswer()`.
-- Export `plan` to test it (see `tests/run.mjs`).
+- `plan(it, ctx, api)`, pure: returns `null` (a help question: the core searches the knowledge base), `{ type: 'deny', text }`, `{ type: 'future', text }` or `{ type: 'figure', mode, m, ent, scope, … , ctx }` with the mode (`one`, `overview`, `rank`, `vs`, `pvs`, `trend`, `best`), the metric, the people or offices, the period and the context for the next question (follow-ups).
+- `execute(decision, q, api)` runs it: it calls that screen's server function and renders with `api.figureAnswer(m, scope, { value, compare | table | rows, note }, { title, scope, preset })`.
+- `hasEntity(n)` (so that "Lucía?" is not small talk) and `kbContext(card)` (so that "and in March?" after a help article asks for that figure) are optional.
+- Export `plan` and your examples to test them: `Brisi.decide(q, ctx)` gives the full decision (see `tests/run.mjs` and `tests/cases.mjs`).
 
 ### Permissions
 
@@ -134,7 +135,7 @@ and with "Execute as: Me" it runs with the deployer's permissions. Before shippi
 
 ## 7. Testing
 
-1. Write a test suite like `tests/run.mjs`: question → expected metric, period, mode or article. At least 40 questions, in every language you support, with typos, slang, follow-ups and questions it must **not** answer.
+1. Write a test suite like `tests/run.mjs`: question → expected metric, period, mode or article. Hundreds of questions (this repository has 652), in every language you support and for every user level, with typos, slang, follow-ups and questions it must **not** answer.
 2. In the browser console: `Brisi.parse('question')` shows how it is understood.
 3. On a test deployment: every figure matches its screen with the same filters, each level sees only its own data, errors are shown and the email arrives.
 

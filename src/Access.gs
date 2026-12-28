@@ -3,22 +3,37 @@
  * Brisi (in the browser) mirrors these rules in its guard() only to warn early, never as the only barrier.
  *
  * Levels: ALL (everything) · OFFICE (their office) · AGENT (their own figures) · NONE (no access)
+ * Fail-closed: an unknown level, an OFFICE user without a valid office or an AGENT without a valid agent id get NO access
+ * (a typo in the configuration must never widen what someone sees).
  */
+var LEVELS_ = ['ALL', 'OFFICE', 'AGENT'];
+
 function currentUser_() {
   var cfg = getConfig_();
-  var email = String(Session.getActiveUser().getEmail() || '').toLowerCase();
+  var email = String(Session.getActiveUser().getEmail() || '').toLowerCase().trim();
   if (!email && cfg.DEMO_USER_EMAIL && cfg.DATA_SOURCE === 'sample') email = String(cfg.DEMO_USER_EMAIL).toLowerCase();   // demo with synthetic data only
   if (!email) return { email: '', name: '', level: 'NONE' };
   var domain = email.split('@')[1] || '';
   if (cfg.ALLOWED_DOMAINS.length && cfg.ALLOWED_DOMAINS.indexOf(domain) < 0) return { email: email, name: '', level: 'NONE' };
-  var a = cfg.ACCESS[email] || { level: cfg.DEFAULT_LEVEL };
-  return { email: email, name: a.name || nameFromEmail_(email), level: a.level || 'NONE', office: a.office || null, agent: a.agent || null };
+  var a = Object.prototype.hasOwnProperty.call(cfg.ACCESS, email) ? cfg.ACCESS[email] : { level: cfg.DEFAULT_LEVEL };
+  var level = String((a && a.level) || 'NONE').toUpperCase();
+  if (LEVELS_.indexOf(level) < 0) level = 'NONE';
+  var u = { email: email, name: (a && a.name) || nameFromEmail_(email), level: level, office: (a && a.office) || null, agent: (a && a.agent) || null };
+  if ((level === 'OFFICE' && !u.office) || (level === 'AGENT' && !u.agent)) u.level = 'NONE';
+  return u;
 }
 
 function requireUser_() {
   var u = currentUser_();
   if (!u.level || u.level === 'NONE') throw new Error('NO_ACCESS');
   return u;
+}
+
+/** With the data loaded: the user's office or agent must exist (otherwise NO_ACCESS, never "everything"). */
+function checkUserScope_(user, data) {
+  if (user.level === 'OFFICE' && !data.offices.some(function (o) { return o[0] === user.office; })) throw new Error('NO_ACCESS');
+  if (user.level === 'AGENT' && !data.agents.some(function (a) { return a[0] === user.agent; })) throw new Error('NO_ACCESS');
+  return user;
 }
 
 /**
@@ -42,21 +57,25 @@ function nameFromEmail_(email) {
 /**
  * Effective scope of a request: what it asks for (p.office, p.agent) trimmed to what the user may see.
  * Asking for something out of reach is an explicit error (nothing else is silently returned).
+ * Agents never ask for an office: their figures are their own, so an office request is FORBIDDEN (it would be mislabelled).
  */
 function effectiveScope_(user, p, data) {
-  p = p || {};
-  var agentOffice = {};
+  p = p && typeof p === 'object' ? p : {};
+  checkUserScope_(user, data);
+  var agentOffice = {}, offices = {};
   data.agents.forEach(function (a) { agentOffice[a[0]] = a[2]; });
-  var s = { office: p.office || null, agent: p.agent || null };
-  if (s.agent && !agentOffice[s.agent]) throw new Error('UNKNOWN_AGENT');
+  data.offices.forEach(function (o) { offices[o[0]] = true; });
+  var s = { office: typeof p.office === 'string' && p.office ? p.office : null, agent: typeof p.agent === 'string' && p.agent ? p.agent : null };
+  if (user.level === 'AGENT') {
+    if (s.office || (s.agent && s.agent !== user.agent)) throw new Error('FORBIDDEN');
+    return { office: null, agent: user.agent };
+  }
+  if (s.agent && !Object.prototype.hasOwnProperty.call(agentOffice, s.agent)) throw new Error('UNKNOWN_AGENT');
+  if (s.office && !Object.prototype.hasOwnProperty.call(offices, s.office)) throw new Error('FORBIDDEN');
   if (user.level === 'OFFICE') {
     if (s.office && s.office !== user.office) throw new Error('FORBIDDEN');
     if (s.agent && agentOffice[s.agent] !== user.office) throw new Error('FORBIDDEN');
     s.office = user.office;
-  } else if (user.level === 'AGENT') {
-    if (s.agent && s.agent !== user.agent) throw new Error('FORBIDDEN');
-    if (s.office && s.office !== agentOffice[user.agent]) throw new Error('FORBIDDEN');
-    s.agent = user.agent; s.office = null;
   }
   return s;
 }
@@ -66,9 +85,9 @@ function visibleCatalog_(user, data) {
   var agents = data.agents.filter(function (a) {
     return user.level === 'ALL' || (user.level === 'OFFICE' && a[2] === user.office) || (user.level === 'AGENT' && a[0] === user.agent);
   });
-  var offIds = {}; agents.forEach(function (a) { offIds[a[2]] = true; });
   return {
-    offices: data.offices.filter(function (o) { return user.level === 'ALL' || offIds[o[0]]; }).map(function (o) { return { id: o[0], name: o[1] }; }),
+    offices: data.offices.filter(function (o) { return user.level === 'ALL' || (user.level === 'OFFICE' && o[0] === user.office); })
+      .map(function (o) { return { id: o[0], name: o[1] }; }),
     agents: agents.map(function (a) { return { id: a[0], name: a[1], office: a[2] }; }),
   };
 }

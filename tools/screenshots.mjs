@@ -18,22 +18,25 @@ if (!BROWSER) throw new Error('Edge or Chrome not found: pass the browser path a
 if (typeof WebSocket !== 'function') throw new Error('Node 22 or later is required (native WebSocket).');
 
 const DIR = 'management@brisahomes.example', OFI = 'ribera.manager@brisahomes.example', AGE = 'noa.ferrer@brisahomes.example';
-// file, user, screen, questions in order, size, open the chat without asking, interface language
+// file, user, screen, questions in order, size, open the chat without asking, interface language,
+// go: press the answer's "Go to" button so the screen behind shows the same figure and period
 const SHOTS = [
   { f: '01-dashboard', u: DIR, tab: 'summary', q: [] },
   { f: '02-welcome', u: DIR, tab: 'summary', q: [], open: true },
-  { f: '03-figure', u: DIR, tab: 'summary', q: ['how much have we billed this year'] },
-  { f: '04-ranking', u: DIR, tab: 'ranking', q: ['who got the most listings in october'] },
+  { f: '03-figure', u: DIR, tab: 'summary', q: ['how much did we bill last month'] },
+  { f: '04-ranking', u: DIR, tab: 'ranking', q: ['who got the most listings last month'], go: true },
   { f: '05-comparison-with-typos', u: DIR, tab: 'ranking', q: ['lucia vs hugo in vistis this year'] },
   { f: '06-glued-words', u: DIR, tab: 'summary', q: ['howmany visits did lucia do in march?'] },
   { f: '07-follow-up', u: DIR, tab: 'summary', q: ['visits by lucia this year', 'and hugo?'] },
-  { f: '08-trend', u: DIR, tab: 'trend', q: ['closings trend'] },
+  { f: '08-trend', u: DIR, tab: 'trend', q: ['closings trend last year'], go: true },
   { f: '09-knowledge', u: DIR, tab: 'summary', q: ['what is the listing rate'] },
   { f: '10-escalation', u: DIR, tab: 'summary', q: ['I need to change the office logo on the website'] },
-  { f: '11-office-manager', u: OFI, tab: 'ranking', q: ['who has done the most visits this year'] },
-  { f: '12-agent-denied', u: AGE, tab: 'summary', q: ['who got the most listings in october'] },
+  { f: '11-office-manager', u: OFI, tab: 'ranking', q: ['who has done the most visits this year'], go: true },
+  { f: '12-agent-denied', u: AGE, tab: 'summary', q: ['who got the most listings last month'] },
   { f: '13-mobile', u: DIR, tab: 'summary', q: ['how many deals did we close last month'], w: 390, h: 844, mobile: true },
-  { f: '14-spanish', u: DIR, tab: 'ranking', q: ['quien ha captado mas en octubre'], lang: 'es' },
+  { f: '14-spanish', u: DIR, tab: 'ranking', q: ['quien ha captado mas el mes pasado'], lang: 'es' },
+  { f: '15-overview', u: DIR, tab: 'summary', q: ['how is the ribera office doing'] },
+  { f: '16-periods', u: DIR, tab: 'summary', q: ['2025 vs 2024'] },
 ];
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -51,7 +54,7 @@ async function connect() {
     } catch (e) { /* still starting */ }
     await sleep(200);
   }
-  throw new Error('El navegador no responde (puerto de depuración ' + PORT + ")");
+  throw new Error('The browser does not respond (debugging port ' + PORT + ')');
 }
 
 function client(url) {
@@ -82,6 +85,7 @@ try {
     await sleep(900);
     if (s.open) { await run('Brisi.open()'); await sleep(1200); }
     for (const q of s.q) { await run('Brisi.ask(' + JSON.stringify(q) + ')'); await sleep(2200); }
+    if (s.go) { await run('(() => { const b = document.querySelectorAll(".hb-log .hb-go"); b[b.length - 1].click(); })()'); await sleep(1500); }
     if (s.q.length) {
       // Scroll the chat to the last question so its whole answer is visible
       await run('(() => { const l = document.querySelector(".hb-log"), u = l.querySelectorAll(".hb-msg.hb-user"), q = u[u.length - 1]; l.scrollTop = q.offsetTop - l.offsetTop - 12; })()');

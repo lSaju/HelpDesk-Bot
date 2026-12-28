@@ -93,9 +93,10 @@ Todos los textos que ve el usuario (`title`, `label`, `examples`, `capabilities`
 
 Si tu app tiene rankings, comparativas o evolución, sigue el patrón de `src/BrisiAdapter.html`:
 
-- `plan(it, ctx)` pura: decide el modo (`rank`, `vs`, `trend`, `best`, `one`), la métrica, las entidades y el aviso de permisos.
-- `figure()` lo ejecuta: llama a la función del servidor de esa pantalla y pinta con `api.figureAnswer()`.
-- Exporta `plan` para probarlo (ver `tests/run.mjs`).
+- `plan(it, ctx, api)`, pura: devuelve `null` (pregunta de ayuda: el núcleo busca en la base de ayuda), `{ type: 'deny', text }`, `{ type: 'future', text }` o `{ type: 'figure', mode, m, ent, scope, … , ctx }` con el modo (`one`, `overview`, `rank`, `vs`, `pvs`, `trend`, `best`), la métrica, las personas u oficinas, el periodo y el contexto para la siguiente pregunta (encadenadas).
+- `execute(decisión, q, api)` la ejecuta: llama a la función del servidor de esa pantalla y pinta con `api.figureAnswer(m, scope, { value, compare | table | rows, note }, { title, scope, preset })`.
+- `hasEntity(n)` (para que «¿Lucía?» no se tome por charla) y `kbContext(ficha)` (para que «¿y en marzo?» tras una ficha de ayuda pida esa cifra) son opcionales.
+- Exporta `plan` y tus ejemplos para probarlos: `Brisi.decide(q, ctx)` da la decisión completa (ver `tests/run.mjs` y `tests/cases.mjs`).
 
 ### Permisos
 
@@ -134,7 +135,7 @@ y con «Ejecutar como: yo» corre con los permisos de quien despliega. Antes de 
 
 ## 7. Probar
 
-1. Escribe un banco de pruebas como `tests/run.mjs`: pregunta → métrica, periodo, modo o ficha esperados. Mínimo 40 preguntas, en todos los idiomas que admitas, con faltas, jerga, seguimiento y preguntas que **no** debe responder.
+1. Escribe un banco de pruebas como `tests/run.mjs`: pregunta → métrica, periodo, modo o ficha esperados. Cientos de preguntas (este repositorio tiene 652), en todos los idiomas que admitas y para cada nivel de usuario, con faltas, jerga, seguimiento y preguntas que **no** debe responder.
 2. En la consola del navegador: `Brisi.parse('pregunta')` enseña cómo la entiende.
 3. En una implementación de prueba: cada cifra coincide con su pantalla con los mismos filtros, cada nivel ve solo lo suyo, los errores se enseñan y el correo llega.
 
