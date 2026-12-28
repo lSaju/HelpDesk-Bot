@@ -49,7 +49,9 @@ window.App = (function () {
   /** A configured text in the current language: 'text' or { en, es }. */
   const tr = v => (v && typeof v === 'object' ? v[lang] || v[CFG.defaultLang] || v.en || v.es || '' : v || '');
   const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
-  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? Math.round(v).toLocaleString(loc()) + ' €' : u === 'pct' ? (v * 100).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' %' : Math.round(v).toLocaleString(loc());
+  // Thousands always grouped (Spanish does not group 4-digit numbers by default) and a real minus sign
+  const num = (v, max, min) => new Intl.NumberFormat(loc(), { maximumFractionDigits: max, minimumFractionDigits: min || 0, useGrouping: 'always' }).format(v).replace(/^-/, '−');
+  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? num(Math.round(v), 0) + ' €' : u === 'pct' ? num(v * 100, 1) + ' %' : num(Math.round(v), 0);
   const metricLabel = k => t().metrics[k] || k;
   /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
   function change(m, v, ly) {
@@ -58,13 +60,13 @@ window.App = (function () {
     if (m.unit === 'pct') {
       const pp = Math.round(Math.round(v * 1000) - Math.round(ly * 1000)) / 10;
       if (pp === 0) return { cls: 'same', html: '= ' + esc(T.same_ly) };
-      return { cls: pp > 0 ? 'up' : 'down', html: (pp > 0 ? '+' : '−') + Math.abs(pp).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' ' + T.pts + ' ' + esc(T.vs_ly) };
+      return { cls: pp > 0 ? 'up' : 'down', html: (pp > 0 ? '+' : '−') + num(Math.abs(pp), 1, 1) + ' ' + T.pts + ' ' + esc(T.vs_ly) };
     }
     if (v === ly) return { cls: 'same', html: '= ' + esc(T.same_ly) };
     if (!ly) return { cls: 'up', html: esc(T.new_ly) };
     if (!v) return { cls: 'down', html: esc(T.none_ly.replace('{n}', fmt(ly, m.unit))) };
     const d = (v - ly) / Math.abs(ly) * 100;
-    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' % ' + esc(T.vs_ly) };
+    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + num(Math.abs(d), 1, 1) + ' % ' + esc(T.vs_ly) };
   }
   const dateText = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : String(iso || ''); };
   /** Text for a server error code ({ error: CODE }) in the current language. */
@@ -123,7 +125,7 @@ window.App = (function () {
     });
     $('nav').innerHTML = '';
     $('nav').setAttribute('aria-label', t().nav);
-    TABS.forEach(x => {
+    TABS.filter(x => !(x.id === 'ranking' && u.level === 'AGENT')).forEach(x => {   // an agent has no ranking to see
       const b = document.createElement('button'); b.type = 'button'; b.textContent = x.title; b.dataset.tab = x.id;
       b.addEventListener('click', () => go(x.id)); $('nav').appendChild(b);
     });
@@ -133,7 +135,7 @@ window.App = (function () {
     const y0 = new Date().getFullYear(), u = api.boot.user, T = t();
     const opt = (v, s, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(s) + '</option>';
     let h = '';
-    if (state.range && state.tab !== 'trend') h += '<button type="button" class="chip" id="f-range" aria-label="' + esc(T.clear) + '">' + esc(T.period + ': ' + state.range.label) + ' <span aria-hidden="true">×</span></button>';
+    if (state.range && state.tab !== 'trend') h += '<button type="button" class="chip" id="f-range" aria-label="' + esc(T.period + ': ' + state.range.label + '. ' + T.clear) + '">' + esc(T.period + ': ' + state.range.label) + ' <span aria-hidden="true">×</span></button>';
     else {
       h += '<label>' + T.year + '<select id="f-year">' + years().map(y => opt(y, y, state.year)).join('') + '</select></label>';
       if (state.tab !== 'trend') h += '<label>' + T.month + '<select id="f-month">' + opt('', T.all_year, state.month) + T.months.map((m, i) => opt(i + 1, m, state.month)).join('') + '</select></label>';
@@ -201,8 +203,9 @@ window.App = (function () {
    */
   function go(tab, preset) {
     if (!TABS.some(x => x.id === tab)) return;
-    state.tab = tab;
     const b = api.boot, u = (b && b.user) || {};
+    if (tab === 'ranking' && u.level === 'AGENT') tab = 'summary';
+    state.tab = tab;
     if (preset && preset.scope) {
       const s = preset.scope, y = Number(s.year);
       state.year = years().indexOf(y) >= 0 ? y : state.year;

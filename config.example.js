@@ -76,5 +76,5 @@ var BRISI_CONFIG = {
   LEARN_KEEP_DAYS: 30,              // anonymised questions are deleted after this
 
   // ---- Colours (interface and email). Change the branding without touching the code.
-  THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#6b7a83', line: '#e3e8eb' },
+  THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };

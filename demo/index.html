@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zU/J7olDUeCmAby41BWzynrAoii6ToftKbty0WhQo98=' 'sha256-wRFPVqplIUjTC2506tcXnAWlRPk/fHM9v4NxmAAMgo8=' 'sha256-oho+d62RGNBV/8PepCj0YjgOWtr9ZU5drxjK0G30UNs=' 'sha256-XMQuq3socX5kRuuBkBzoWxFJ015OmgdWrlQTpwLPKJA=' 'sha256-vN4QyP4stHF4XtdrxNAbInEykGMy8boYKbneii/xrWg=' 'sha256-ay3bxUkPOlwuLrOXkaXq6wyXqCAKVtgCh+KpDauzgnk=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-DCXtAqpPPKVG5hzGxUWoj3zm0yx0WapsXa5ZqnL6iLM=' 'sha256-8dpC5KxVFNc0A9QBUr1LqO614Rwk1EYP0cR8NKFSNx8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zU/J7olDUeCmAby41BWzynrAoii6ToftKbty0WhQo98=' 'sha256-H7YkezE3bnAtOGzB2GQY4cWxA8T6y4Ur+igYljNV8Ls=' 'sha256-MxYw/TqCOy7Mi+22Mzf0S7xHTxsN/Mpt9XtjH71SNFc=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-xr8gwyCfq+aG9xkJkv7NvQD0LinD/1YFaErKId50oFg=' 'sha256-ay3bxUkPOlwuLrOXkaXq6wyXqCAKVtgCh+KpDauzgnk=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-DCXtAqpPPKVG5hzGxUWoj3zm0yx0WapsXa5ZqnL6iLM=' 'sha256-O6b2KMnU9zi4Gbvb3WTb6LTBIc/EjtHF/W752GW0g7E='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -56,6 +56,11 @@
     nav.side button[aria-current="page"] { border-bottom-color: var(--brand); }
     main { padding: 16px 14px 120px; }
     .top { flex-wrap: wrap; padding: 10px 14px; }
+  }
+  /* Printing a screen: the figures only, in black on white */
+  @media print {
+    body { background: #fff; } nav.side, .top .lang, .filters .chip, .demo-bar { display: none !important; }
+    .layout { display: block; min-height: 0; } main { padding: 0; } .card, table.grid, .bars { border-color: #999; break-inside: avoid; }
   }
 </style>
 </head>
@@ -208,7 +213,7 @@ var BRISI_CONFIG = {
   LEARN_KEEP_DAYS: 30,              // anonymised questions are deleted after this
 
   // ---- Colours (interface and email). Change the branding without touching the code.
-  THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#6b7a83', line: '#e3e8eb' },
+  THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };
 
 // ---- src/Config.gs
@@ -228,7 +233,7 @@ var CONFIG_DEFAULTS_ = {
   // Nightly learning with Claude (src/BrisiLearn.gs, docs/LEARNING.md). Off by default; the API key is a Script property.
   LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-opus-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
   LEARN_MIN_CONFIDENCE: 0.8, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
-  THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#6b7a83', line: '#e3e8eb' },
+  THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };
 var CONFIG_OVERRIDABLE_ = ['SPREADSHEET_ID', 'SUPPORT_EMAIL', 'DATA_SOURCE'];
 var LANGS_ = ['en', 'es'];
@@ -1246,6 +1251,7 @@ function purgeMisses_(sh, rows, keepDays, today) {
  * on 1 January or 25 December, 29 February only in leap years). With SHIFT_SAMPLE_TO_CURRENT_YEAR the demo always has
  * SAMPLE_PAST_YEARS full years behind the current one, so it never "runs out" of data on 1 January.
  * tools/generate-sample-data.mjs writes the same tables to data/sample/*.csv (a template to import into a Google Sheet).
+ * Every year is generated whole, from 1 January, so the closings pipeline (see below) gives the same days whatever range is asked for.
  * Activity rows: [ISO date, agent, leads, visits, valuations, listings, offers, closings, fees €]
  */
 var SAMPLE_OFFICES_ = [['CEN', 'Centro'], ['RIB', 'Ribera'], ['ALA', 'Alameda'], ['PUE', 'Puerto'], ['ENS', 'Ensanche'], ['CAS', 'Castillo']];
@@ -1268,11 +1274,16 @@ function sampleRng_(seed) {
 }
 function sampleHash_(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h | 0; }
 
+/** Each agent's own small swing for a year (±4 %, seeded): people keep their level from one year to the next. */
+function agentYear_(id, y) { return 1 + 0.08 * (sampleRng_(sampleHash_(y + ':' + id))() - 0.5); }
+
 /** Activity from 1 January of fromYear to 31 December of toYear (real calendar). */
 function sampleActivity_(fromYear, toYear) {
   var rows = [], pad = function (n) { return (n < 10 ? '0' : '') + n; };
   for (var y = fromYear; y <= toYear; y++) {
-    var growth = 1 + 0.04 * (((y % 5) + 5) % 5) - 0.06;               // a made-up, bounded year-to-year swing
+    var growth = 1 + 0.03 * (((y % 5) + 5) % 5) - 0.04;               // a made-up, bounded year-to-year swing (the company moves less than 15 % a year)
+    // Closings come out of a pipeline that fills up a little every day (seeded per agent and year): steady counts, as in a real office
+    var pipe = SAMPLE_AGENTS_.map(function (ag) { return sampleRng_(sampleHash_('pipe' + y + ag[0]))(); });
     for (var m = 1; m <= 12; m++) {
       var days = new Date(y, m, 0).getDate();
       for (var d = 1; d <= days; d++) {
@@ -1280,11 +1291,15 @@ function sampleActivity_(fromYear, toYear) {
         if (dow === 0 || md === '01-01' || md === '12-25') continue;    // Sundays and bank holidays: no activity
         var date = y + '-' + md, s = SAMPLE_SEASON_[m - 1] * (dow === 6 ? 0.35 : 1) * growth;
         for (var a = 0; a < SAMPLE_AGENTS_.length; a++) {
-          var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s;
+          var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s * agentYear_(ag[0], y);
           var poisson = function (l) { var L = Math.exp(-l), n = 0, p = 1; do { n++; p *= rnd(); } while (p > L); return n - 1; };
           var leads = poisson(2.2 * k), visits = poisson(1.1 * k), valuations = poisson(0.3 * k);
-          var listings = Math.min(valuations + poisson(0.05), poisson(0.16 * k));
-          var offers = poisson(0.12 * k), closings = rnd() < 0.045 * k ? 1 : 0;
+          // A listing comes from a valuation: each one is won with a probability around 40 % (better agents win more)
+          var win = Math.max(0.25, Math.min(0.55, 0.4 + 0.12 * (ag[3] - 1))), listings = 0;
+          for (var v = 0; v < valuations; v++) if (rnd() < win) listings++;
+          var offers = poisson(0.12 * k);
+          pipe[a] += 0.045 * k * (0.5 + rnd());
+          var closings = pipe[a] >= 1 ? 1 : 0; if (closings) pipe[a] -= 1;
           var fees = closings ? Math.round((5200 + rnd() * 9800 * ag[3]) / 50) * 50 : 0;
           if (leads + visits + valuations + listings + offers + closings === 0) continue;
           rows.push([date, ag[0], leads, visits, valuations, listings, offers, closings, fees]);
@@ -1312,7 +1327,11 @@ function sampleSet_(fromYear, toYear) {
     const o = { withSuccessHandler: f => chain(f, ko), withFailureHandler: f => chain(ok, f) };
     ['getBootstrap', 'getSummary', 'getRanking', 'getTrend', 'sendBrisiReport', 'logBrisiMiss'].forEach(fn => {
       o[fn] = (...a) => setTimeout(() => {
-        try { const r = JSON.parse(JSON.stringify(window[fn](...JSON.parse(JSON.stringify(a))))); ok && ok(r); } catch (e) { ko && ko(e); }
+        try {
+          const r = JSON.parse(JSON.stringify(window[fn](...JSON.parse(JSON.stringify(a)))));
+          if (fn === 'sendBrisiReport' && r && r.to) r.to += (window.App && App.lang === 'es') ? ' · demo: no se envía de verdad' : ' · demo: nothing is actually sent';   // the demo has no mail server
+          ok && ok(r);
+        } catch (e) { ko && ko(e); }
       }, 250 + Math.random() * 250);
     });
     return o;
@@ -1320,31 +1339,41 @@ function sampleSet_(fromYear, toYear) {
   window.google = { script: { run: chain() } };
   // Demo bar: switch user to see the permissions. It follows the EN/ES switch of the app.
   const TX = {
-    en: { intro: 'Fictitious company and data · no server · view as:', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' },
-      tip: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" · also in Spanish' },
-    es: { intro: 'Empresa y datos ficticios · sin servidor · ver como:', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' },
-      tip: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» · también en inglés' },
+    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Demo',
+      tips: { ALL: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" (typo on purpose) · also in Spanish',
+        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "noa vs julia", "worst agent in listings", "and last month?" · other offices are refused · also in Spanish',
+        AGENT: 'Try Brisi: "how am I doing", "my visits last month", "my best month for listings", "did I beat last year" · rankings and other agents are refused · also in Spanish' } },
+    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Demo',
+      tips: { ALL: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» (errata a propósito) · también en inglés',
+        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «noa vs julia», «peor agente en captaciones», «¿y el mes pasado?» · otras oficinas se deniegan · también en inglés',
+        AGENT: 'Prueba con Brisi: «cómo voy», «mis visitas del mes pasado», «mi mejor mes en captaciones», «he superado el año pasado» · los rankings y otros agentes se deniegan · también en inglés' } },
   };
   document.addEventListener('DOMContentLoaded', () => {
-    const bar = document.createElement('div');
+    const bar = document.createElement('div'); bar.className = 'demo-bar';
     bar.setAttribute('style', 'position:relative;z-index:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:#24323a;color:#fff;font:13px/18px system-ui,sans-serif');
-    const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span');
-    tip.style.opacity = '.75';
+    const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span'), lab = document.createElement('label'), fold = document.createElement('button');
+    sel.id = 'demo-user'; lab.htmlFor = 'demo-user'; sel.style.minHeight = '28px'; sel.style.font = 'inherit';
+    tip.style.color = '#d5dde1';
+    fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:28px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
     const b = document.createElement('b'); b.textContent = 'Demo';
-    bar.append(b, intro, sel, tip);
+    bar.append(b, intro, lab, sel, tip, fold);
+    // The bar can be folded away (remembered): it takes room on a phone
+    let folded = false; try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
+    const setFold = v => { folded = v; [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
+    fold.addEventListener('click', () => setFold(!folded));
     sel.addEventListener('change', () => { try { localStorage.setItem('brisi_demo_user', sel.value); } catch (e) { /* nothing */ } location.reload(); });
     const paint = () => {
-      const T = TX[(window.App && App.lang) || 'en'] || TX.en;
-      intro.textContent = T.intro; tip.textContent = T.tip; sel.innerHTML = '';
+      const T = TX[(window.App && App.lang) || 'en'] || TX.en, me = USERS.find(u => u.email === __SHIM.user) || USERS[0];
+      intro.textContent = T.intro + ' ·'; lab.textContent = T.view + ':'; tip.textContent = T.tips[me.level] || T.tips.ALL; fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
     };
-    paint();
+    setFold(folded);
     if (window.App && App.onLang) App.onLang(paint);
     document.body.insertBefore(bar, document.body.firstChild);
   });
 })();
 </script>
-<script>window.PUBLIC_CONFIG = {"companyName":"Brisa Homes","appName":{"en":"Sales Dashboard","es":"Panel Comercial"},"botName":"Brisi","supportName":{"en":"Analytics Team","es":"Equipo de Datos"},"supportEmail":"data@brisahomes.example","theme":{"brand":"#0e7c86","brandDark":"#0a5f67","accent":"#f2994a","ink":"#24323a","muted":"#6b7a83","line":"#e3e8eb"},"defaultLang":"en","langs":["en","es"],"learning":false};</script>
+<script>window.PUBLIC_CONFIG = {"companyName":"Brisa Homes","appName":{"en":"Sales Dashboard","es":"Panel Comercial"},"botName":"Brisi","supportName":{"en":"Analytics Team","es":"Equipo de Datos"},"supportEmail":"data@brisahomes.example","theme":{"brand":"#0e7c86","brandDark":"#0a5f67","accent":"#f2994a","ink":"#24323a","muted":"#56656d","line":"#e3e8eb"},"defaultLang":"en","langs":["en","es"],"learning":false};</script>
 <script>
 /*
  * Sample host app: the "Sales Dashboard" of Brisa Homes (a fictitious company).
@@ -1396,7 +1425,9 @@ window.App = (function () {
   /** A configured text in the current language: 'text' or { en, es }. */
   const tr = v => (v && typeof v === 'object' ? v[lang] || v[CFG.defaultLang] || v.en || v.es || '' : v || '');
   const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
-  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? Math.round(v).toLocaleString(loc()) + ' €' : u === 'pct' ? (v * 100).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' %' : Math.round(v).toLocaleString(loc());
+  // Thousands always grouped (Spanish does not group 4-digit numbers by default) and a real minus sign
+  const num = (v, max, min) => new Intl.NumberFormat(loc(), { maximumFractionDigits: max, minimumFractionDigits: min || 0, useGrouping: 'always' }).format(v).replace(/^-/, '−');
+  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? num(Math.round(v), 0) + ' €' : u === 'pct' ? num(v * 100, 1) + ' %' : num(Math.round(v), 0);
   const metricLabel = k => t().metrics[k] || k;
   /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
   function change(m, v, ly) {
@@ -1405,13 +1436,13 @@ window.App = (function () {
     if (m.unit === 'pct') {
       const pp = Math.round(Math.round(v * 1000) - Math.round(ly * 1000)) / 10;
       if (pp === 0) return { cls: 'same', html: '= ' + esc(T.same_ly) };
-      return { cls: pp > 0 ? 'up' : 'down', html: (pp > 0 ? '+' : '−') + Math.abs(pp).toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' ' + T.pts + ' ' + esc(T.vs_ly) };
+      return { cls: pp > 0 ? 'up' : 'down', html: (pp > 0 ? '+' : '−') + num(Math.abs(pp), 1, 1) + ' ' + T.pts + ' ' + esc(T.vs_ly) };
     }
     if (v === ly) return { cls: 'same', html: '= ' + esc(T.same_ly) };
     if (!ly) return { cls: 'up', html: esc(T.new_ly) };
     if (!v) return { cls: 'down', html: esc(T.none_ly.replace('{n}', fmt(ly, m.unit))) };
     const d = (v - ly) / Math.abs(ly) * 100;
-    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' % ' + esc(T.vs_ly) };
+    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + num(Math.abs(d), 1, 1) + ' % ' + esc(T.vs_ly) };
   }
   const dateText = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : String(iso || ''); };
   /** Text for a server error code ({ error: CODE }) in the current language. */
@@ -1470,7 +1501,7 @@ window.App = (function () {
     });
     $('nav').innerHTML = '';
     $('nav').setAttribute('aria-label', t().nav);
-    TABS.forEach(x => {
+    TABS.filter(x => !(x.id === 'ranking' && u.level === 'AGENT')).forEach(x => {   // an agent has no ranking to see
       const b = document.createElement('button'); b.type = 'button'; b.textContent = x.title; b.dataset.tab = x.id;
       b.addEventListener('click', () => go(x.id)); $('nav').appendChild(b);
     });
@@ -1480,7 +1511,7 @@ window.App = (function () {
     const y0 = new Date().getFullYear(), u = api.boot.user, T = t();
     const opt = (v, s, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(s) + '</option>';
     let h = '';
-    if (state.range && state.tab !== 'trend') h += '<button type="button" class="chip" id="f-range" aria-label="' + esc(T.clear) + '">' + esc(T.period + ': ' + state.range.label) + ' <span aria-hidden="true">×</span></button>';
+    if (state.range && state.tab !== 'trend') h += '<button type="button" class="chip" id="f-range" aria-label="' + esc(T.period + ': ' + state.range.label + '. ' + T.clear) + '">' + esc(T.period + ': ' + state.range.label) + ' <span aria-hidden="true">×</span></button>';
     else {
       h += '<label>' + T.year + '<select id="f-year">' + years().map(y => opt(y, y, state.year)).join('') + '</select></label>';
       if (state.tab !== 'trend') h += '<label>' + T.month + '<select id="f-month">' + opt('', T.all_year, state.month) + T.months.map((m, i) => opt(i + 1, m, state.month)).join('') + '</select></label>';
@@ -1548,8 +1579,9 @@ window.App = (function () {
    */
   function go(tab, preset) {
     if (!TABS.some(x => x.id === tab)) return;
-    state.tab = tab;
     const b = api.boot, u = (b && b.user) || {};
+    if (tab === 'ranking' && u.level === 'AGENT') tab = 'summary';
+    state.tab = tab;
     if (preset && preset.scope) {
       const s = preset.scope, y = Number(s.year);
       state.year = years().indexOf(y) >= 0 ? y : state.year;
@@ -4025,6 +4057,7 @@ window.App = (function () {
     if (old) return { type: 'future', text: say('There are no figures for ' + old.label + ': the dashboard has data from ' + first + ' onwards.',
       'No hay cifras de ' + old.label + ': el panel tiene datos desde ' + first + '.'), ctx: null };
     if (P.mode === 'vs' && !P.m && entCount(P.ent) > 3) P.m = byKey('fees');
+    if (P.mode === 'multi' && P.ms && P.ms.length) P.m = P.ms[0];   // the first figure mentioned leads the conversation
     if ((P.mode === 'rank' || P.mode === 'best' || P.mode === 'trend' || P.mode === 'one') && !P.m) P.m = byKey('fees');   // never a figure without a metric
     // In the first week of January "so far this year" is almost empty: a question with no period gets last year (and says so)
     const t = today();
@@ -4149,11 +4182,11 @@ window.App = (function () {
         if (d.m) {
           const m = d.m, rows = Rs.map((R, i) => [list[i].name, fmtv(api, m, R.totals[m.k]), chg(m, R.totals[m.k], R.totals_ly[m.k])]);
           return api.bot(api.figureAnswer(m, d.scope, { table: { head: ['', lab(m), say('vs last year', 'vs año ant.')], rows }, note: notes(d, smallBases([m], Rs.map(R => R.totals))) },
-            { title: lab(m) + ' · ' + title, scope: list.map(scopeText).join(' / '), preset: { k: m.k, scope: d.scope } }));
+            { title: lab(m) + ' · ' + title, scope: list.map(scopeText).join(' / '), preset: preset(d) }));
         }
         const rows = VS_FIGS.map(byKey).map(m => [lab(m)].concat(Rs.map(R => fmtv(api, m, R.totals[m.k]))));
         api.bot(api.figureAnswer(PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra')].concat(list.map(x => x.name.split(' ')[0])), rows }, note: notes(d, smallBases(VS_FIGS.map(byKey), Rs.map(R => R.totals))) },
-          { title: say('Key figures', 'Cifras clave') + ' · ' + title, scope: list.map(scopeText).join(' / '), preset: { k: 'fees', scope: d.scope } }));
+          { title: say('Key figures', 'Cifras clave') + ' · ' + title, scope: list.map(scopeText).join(' / '), preset: preset(d) }));
       });
     },
     pvs(d, api) {
