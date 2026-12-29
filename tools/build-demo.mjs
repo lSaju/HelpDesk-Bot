@@ -91,7 +91,7 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
       qs.slice(0, small ? 3 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
         x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '10px 10px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
         x.addEventListener('click', () => { if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
-      if (!small) tip.append(tail.replace(/^s*(([^)]*))/, ' ()'));
+      if (!small) tip.append(tail.replace(/^[ ]*[(]([^)]*)[)]/, ' ($1)'));
       b.hidden = folded;                                               // folded: only the button, never "Demo | Demo"
       fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });

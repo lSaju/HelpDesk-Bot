@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-TFWcrZQh/oWTmF7gr4lTTBEIs7vajrlY6CMyP40AaNQ=' 'sha256-toqLcoToJ8wigVlZYxKfTsCFM7BRWtZjJUp8d4TjmLE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-fiUTuwpzb69v9EIwLU6FeIF1dwsNuTKijAx+vJjXorI=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-NfG26+SnQ7lML02oCqykaDSrGmkr4wbdmy1s87qczRo=' 'sha256-HodIY2467rc+jVJrX6eBrTgV4cug68h7kWIm2AKSyM0=' 'sha256-IVWReLu9wvovuhliqochIJH6JyBCDeM/mTLEqUC9z3k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-9eisQjjJKkFBevlNCe/Ry3F4oKYvyeWTgh6kRbMwNMk=' 'sha256-FMFKkZHM4ujEKvAUOYtrBeHNhAXc+0jHHklelAblhb4=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-fiUTuwpzb69v9EIwLU6FeIF1dwsNuTKijAx+vJjXorI=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-pZSQrmG1SDKU5fH0kQJsXa5EH9DH7anbeRqYTIzAS4w=' 'sha256-UJtNu2HA7zPf/X18i+w43e45gS65crksj0eyIBYGPpg=' 'sha256-IVWReLu9wvovuhliqochIJH6JyBCDeM/mTLEqUC9z3k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -16,7 +16,11 @@
 <meta property="og:image" content="https://lsaju.github.io/HelpDesk-Bot/assets/screenshots/00-og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Sales Dashboard of a fictitious estate agency with Brisi open on the right, answering how much was billed last month with the figure and the change against last year.">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="The Sales Dashboard of a fictitious estate agency with Brisi open on the right, answering how much was billed last month with the figure and the change against last year.">
 
 <style>
   /* Sample host app (the "Sales Dashboard"). Brisi takes these colours from the CSS variables (--brand, --ink...). */
@@ -241,7 +245,7 @@ var BRISI_CONFIG = {
   //      The API key is NEVER here: Script property ANTHROPIC_API_KEY. Also add the scopes and urlFetchWhitelist in the guide.
   LEARN_ENABLED: false,
   LEARN_SHEET_ID: '',               // a sheet only the owner and ADMINS can open (tabs are created on the first run)
-  LEARN_MODEL: 'claude-opus-5-5',   // 'claude-haiku-5-5' for the lowest cost
+  LEARN_MODEL: 'claude-haiku-5-5',  // the smallest model: cents a month ('claude-opus-5-5' is the largest)
   LEARN_HOUR: 3,                    // hour of the nightly run (installLearnTrigger)
   LEARN_MAX_QUESTIONS: 40,          // questions per night (caps the cost)
   LEARN_MIN_CONFIDENCE: 0.8,        // below this, a proposal waits for review
@@ -267,7 +271,7 @@ var CONFIG_DEFAULTS_ = {
   SUPPORT_NAME: { en: 'Support', es: 'Soporte' }, SUPPORT_EMAIL: '', SUPPORT_MAX_PER_HOUR: 10, SUPPORT_MAX_PER_DAY: 20, SUPPORT_MAX_GLOBAL_PER_DAY: 200,
   ADMINS: [],
   // Nightly learning with Claude (src/BrisiLearn.gs, docs/LEARNING.md). Off by default; the API key is a Script property.
-  LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-opus-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
+  LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-haiku-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
   LEARN_MIN_CONFIDENCE: 0.8, LEARN_AUTO_MIN_SIGHTINGS: 3, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_MISS_PER_USER_PER_DAY: 60, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };
@@ -280,6 +284,18 @@ function getConfig_() {
   var cfg = Object.assign({}, CONFIG_DEFAULTS_, user);
   cfg.THEME = Object.assign({}, CONFIG_DEFAULTS_.THEME, user.THEME || {});
   if (LANGS_.indexOf(cfg.DEFAULT_LANG) < 0) cfg.DEFAULT_LANG = 'en';
+  // E-mails and domains compared as the server sees them (lowercase, no spaces): "Lucia@Brisa.example " in ACCESS is that user.
+  // Two entries for the same address after that are a configuration error: that address gets no access (never the wider one).
+  var low = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); };
+  cfg.ALLOWED_DOMAINS = (Array.isArray(cfg.ALLOWED_DOMAINS) ? cfg.ALLOWED_DOMAINS : []).map(function (d) { return low(d).replace(/^@/, ''); }).filter(Boolean);
+  cfg.ADMINS = (Array.isArray(cfg.ADMINS) ? cfg.ADMINS : []).map(low).filter(Boolean);
+  var access = {}, seen = {};
+  Object.keys(cfg.ACCESS && typeof cfg.ACCESS === 'object' ? cfg.ACCESS : {}).forEach(function (k) {
+    var e = low(k); if (!e || e === '__proto__' || e === 'constructor' || e === 'prototype') return;
+    access[e] = seen[e] ? { level: 'NONE' } : cfg.ACCESS[k]; seen[e] = true;
+  });
+  cfg.ACCESS = access;
+  if (cfg.DEMO_USER_EMAIL) cfg.DEMO_USER_EMAIL = low(cfg.DEMO_USER_EMAIL);
   try {
     var props = PropertiesService.getScriptProperties().getProperties();
     CONFIG_OVERRIDABLE_.forEach(function (k) { if (props[k]) cfg[k] = props[k]; });
@@ -299,7 +315,7 @@ function publicConfig_() {
   var c = getConfig_();
   return { companyName: c.COMPANY_NAME, appName: c.APP_NAME, botName: c.BOT_NAME, supportName: c.SUPPORT_NAME,
     supportEmail: c.SUPPORT_EMAIL, theme: c.THEME, defaultLang: c.DEFAULT_LANG, langs: LANGS_,
-    learning: !!(c.LEARN_ENABLED && c.LEARN_SHEET_ID) };   // only so Brisi can say truthfully what is stored
+    learning: c.LEARN_ENABLED === true && !!c.LEARN_SHEET_ID };   // only so Brisi can say truthfully what is stored
 }
 
 // ---- src/Metrics.gs
@@ -845,14 +861,17 @@ function takeQuota_(bucket, max, seconds, who) { return takeQuotas_([[bucket, ma
 /** Truncates and normalises what the browser sends (pure function: tested in Node). */
 function sanitizeReport_(rep, user, when) {
   rep = rep || {};
-  // Links are defanged: "https://x.com" → "hxxps://x[.]com", "www.x.anything" → "www[.]x[.]anything", ftp:// → fxp://
-  // (nothing in the email is clickable by mistake, whatever the ending of the domain)
+  // Links are defanged, so nothing in the email is clickable by mistake: "https://x.com" → "hxxps://x[.]com", any domain
+  // (whatever its ending) → "x[.]anything", IPs → "10[.]0[.]0[.]1", "mailto:" / "javascript:" → "mailto[:]", "//x" → "[//]x".
+  // Invisible characters (zero-width, bidirectional overrides) are removed first: they can hide or reverse what a link says.
   var dots = function (d) { return d.replace(/\./g, '[.]'); };
   var defang = function (s) {
-    return s.replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2').replace(/\b(f)t(p:\/\/)/gi, '$1x$2')
-      .replace(/\bwww\.[^\s<>"'«»]+/gi, dots)
-      .replace(/\b(hxxps?|fxp):\/\/[^\s<>"'«»\/]+/gi, dots)
-      .replace(/\b([a-z0-9-]+\.)+(com|net|org|io|es|eu|info|biz|ru|cn|xyz|top|ly|co|me|app|dev|link|site|online|example|cat|uk|de|fr|it|pt|nl|be|ch|at|us|ca|au|tv|gg|sh|to|ws|cc|su|tk|ml|ga|cf|gq|pw|click|live|shop|store|club|win|vip|zip|mov|ai)\b/gi, dots);
+    return s.replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/g, '')
+      .replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2').replace(/\b(f)t(p:\/\/)/gi, '$1x$2')
+      .replace(/\b(mailto|javascript|vbscript|data|file|tel|sms):/gi, '$1[:]')
+      .replace(/(^|[^\w:\/])\/\/(?=[\w-])/g, '$1[//]')
+      .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, dots)
+      .replace(/\b(?:[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{1,59}|[a-z][a-z0-9-]{0,22}[a-z0-9])\b/gi, dots);
   };
   var cut = function (s, m) { return defang(String(s == null ? '' : s).slice(0, m)); };
   return {
@@ -974,7 +993,7 @@ var LEARN_API_URL_ = 'https://api.anthropic.com/v1/messages';
 function logBrisiMiss(m) {
   try {
     var cfg = getConfig_();
-    if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { ok: false };
+    if (cfg.LEARN_ENABLED !== true || !cfg.LEARN_SHEET_ID) return { ok: false };
     var user = requireUser_(), data = loadData_(user);
     checkUserScope_(user, data);
     // The public demo user is everyone at once: its questions would let anybody teach Brisi
@@ -1011,6 +1030,7 @@ function learnKnownWords_() {
  * Removes what could identify someone before anything is stored: e-mail addresses, phone numbers, long numbers and codes
  * (A06, ref 12-34-56), the names of agents and offices of the company (also misspelt by one letter), and any other
  * capitalised word that is not Brisi vocabulary (a client's name). Lowercase, no accents, at most 200 characters.
+ * Best effort: it catches the usual ways of writing these, not every possible one (see docs/LEARNING.md).
  * known = Brisi's words ({ word: true }), optional. Pure: tested in Node.
  */
 function anonymiseQuestion_(q, data, known) {
@@ -1021,14 +1041,14 @@ function anonymiseQuestion_(q, data, known) {
   (data.offices || []).forEach(function (o) { String(o[1] || '').split(/\s+/).forEach(function (p) { names[plain(p)] = true; }); });
   var s = String(q == null ? '' : q).slice(0, 300).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ');
   // Capitalised words in the middle of a sentence that Brisi does not know: probably a person (before lowercasing)
-  s = s.replace(/(\S\s+)([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,})\b/g, function (all, pre, w) { return /[.!?¿¡]\s+$/.test(pre) || known[plain(w)] || names[plain(w)] ? all : pre + '{name}'; });   // agents and offices get their own tag below
+  s = s.replace(/(?<=(\S)\s+)\p{Lu}\p{Ll}{2,}(?!\p{L})/gu, function (w, before) { return /[.!?¿¡]/.test(before) || known[plain(w)] || names[plain(w)] ? w : '{name}'; });   // two names in a row are both caught   // agents and offices get their own tag below
   s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  s = s.replace(/\b(password|passwd|pwd|contrasena|clave|pin|token)( (is|es|:|=))? *\S+/g, '$1 {secret}')   // a password or code written in the question
+  s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ');                     // e-mail addresses first (their domain is not a link)
+  s = s.replace(/\b(password|passwd|pwd|contrasena|clave|pin|token)\s*(?:(?:is|es|era|was|:|=)\s*)*[:=]?\s*\S+/g, '$1 {secret}')   // "password: x", "pin es 1234", "token=abc"   // a password or code written in the question
        .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|es|net|org|io|app|dev|co|uk|eu|cat|info|example)(\/\S*)?\b/g, ' {link} ')   // links, with or without http
        .replace(/\d[\d.,]*\s*(€|eur|euros|k|mil|m|millones|usd|\$)(?![a-z])/g, ' {amount} ')                     // amounts: 350.000 €, 350k, 1,2 m
        .replace(/[€$]\s*\d[\d.,]*/g, ' {amount} ');
-  s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ')                      // e-mail addresses
-       .replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
+  s = s.replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
        .replace(/\b\d{5,}\b/g, ' ')                                                  // long numbers (ids, amounts)
        .replace(/\b(?!(19|20)\d\d\b)\d{4}\b/g, ' ')                                  // 4-digit codes (a PIN, a door code); years stay
        .replace(/\b[a-z]{1,4}\d{2,}[a-z]*\b/g, ' ');                                  // codes: a06, ref123
@@ -1048,10 +1068,11 @@ function anonymiseQuestion_(q, data, known) {
   var ws = s.split(' '), out = [];
   for (var i = 0; i < ws.length; i++) {
     out.push(ws[i]);
-    if (!INTRO.test(ws[i])) continue;
-    var j = i + 1;
-    while (j < ws.length && j <= i + 2 && /^[a-z]{3,}$/.test(ws[j]) && !known[ws[j]] && !INTRO.test(ws[j])) j++;   // up to two unknown words right after it
-    if (j > i + 1) { out.push('{name}'); i = j - 1; }
+    var tag = ws[i] === '{agent}' || ws[i] === '{name}';             // "lucia perez": an agent's first name and an unknown surname is someone
+    if (!INTRO.test(ws[i]) && !tag) continue;
+    var j = i + 1, unk = 0;
+    while (j < ws.length && j <= i + (tag ? 1 : 3) && ((/^[a-z]{3,}$/.test(ws[j]) && !known[ws[j]] && !INTRO.test(ws[j])) || (!tag && /^\{(agent|name)\}$/.test(ws[j])))) { if (ws[j].charAt(0) !== '{') unk++; j++; }   // up to two unknown words (or a tag) right after it
+    if (unk) { if (tag) out.pop(); out.push('{name}'); i = j - 1; }
   }
   s = out.join(' ');
   return s.replace(/[^a-z0-9%{}?¿ ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -1081,7 +1102,7 @@ function installLearnTrigger() {
 function nightlyLearn(e) {
   var cfg = getConfig_();
   if (!isLearnTrigger_(e)) assertAdmin_();
-  if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
+  if (cfg.LEARN_ENABLED !== true || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
   var props = PropertiesService.getScriptProperties(), today = isoDate_(new Date());
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return { skipped: 'busy' };
@@ -1252,7 +1273,7 @@ var LEARN_SCHEMA_ = {
 function askClaude_(key, cfg, catalog, batch) {
   var body = {
     model: cfg.LEARN_MODEL,
-    max_tokens: 16000,
+    max_tokens: 6000,                                               // a full night needs about 4,000: this caps the cost of a bad answer
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: LEARN_SCHEMA_ } },
     fallbacks: 'default',                                       // on a safety decline the API retries on the recommended model
     system: learnSystemPrompt_(catalog),
@@ -1346,7 +1367,7 @@ function sendLearnDigest_(cfg, s) {
 /** Active rules for the browser (cached 6 h, validated again: a hand edit in the sheet cannot inject anything). */
 function learnedRules_() {
   var cfg = getConfig_();
-  if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return [];
+  if (cfg.LEARN_ENABLED !== true || !cfg.LEARN_SHEET_ID) return [];
   var cache = CacheService.getScriptCache(), hit = cache.get('brisi_learned');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* rebuild */ } }
   var out = [];
@@ -1542,7 +1563,7 @@ function sampleSet_(fromYear, toYear) {
       qs.slice(0, small ? 3 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
         x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '10px 10px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
         x.addEventListener('click', () => { if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
-      if (!small) tip.append(tail.replace(/^s*(([^)]*))/, ' ()'));
+      if (!small) tip.append(tail.replace(/^[ ]*[(]([^)]*)[)]/, ' ($1)'));
       b.hidden = folded;                                               // folded: only the button, never "Demo | Demo"
       fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
@@ -2759,6 +2780,9 @@ window.App = (function () {
     const g = window.BRISI_KB.find(x => x.id === 'gen_learning');
     g.what = { en: 'Yes, at night, and only new words for things it already knows: a new word is used on its own only if three different people asked that way and the test questions still pass; anything else goes to a person.', es: 'Sí, por la noche, y solo palabras nuevas para cosas que ya sabe: una palabra nueva solo se usa sola si la escribieron tres personas distintas y las preguntas de prueba siguen pasando; lo demás lo revisa una persona.' };
     g.how = { en: 'See "What happens to my questions" for what is saved and for how long.', es: 'Mira «Qué pasa con mis preguntas» para saber qué se guarda y cuánto tiempo.' };
+    const s = window.BRISI_KB.find(x => x.id === 'gen_security');
+    s.how = { en: 'The figures never leave Google. The only exception is the nightly learning: the questions Brisi could not answer are stored anonymised (no names, emails or long numbers) and sent to an AI, which costs a few cents to a few dollars a month. Those questions are deleted after 30 days.',
+              es: 'Las cifras nunca salen de Google. La única excepción es el aprendizaje nocturno: las preguntas que Brisi no supo responder se guardan anonimizadas (sin nombres, correos ni números largos) y se envían a una IA, lo que cuesta de unos céntimos a unos pocos dólares al mes. Esas preguntas se borran a los 30 días.' };
     const c = window.BRISI_KB.find(x => x.id === 'gen_chat_privacy');
     c.terms.en.push('does brisi learn', 'how does brisi learn', 'is my question saved'); c.terms.es.push('brisi aprende', 'como aprende brisi', 'se guarda mi pregunta');
     c.how = { en: 'Brisi learns from the questions it could not answer: when it is not sure, or you press "Not this", the question is saved WITHOUT your name or email (names of agents and offices, emails and long numbers are removed). At night an AI reviews them and can only teach Brisi new words for things it already knows; a person reviews anything else. Those questions are deleted after 30 days. Nothing else is stored, and the conversation disappears when you reload the page.',
@@ -2853,6 +2877,12 @@ window.App = (function () {
 .hb-tip.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i, .hb-tip, .hb-fab .hb-dot, .hb-fab.ping .hb-dot, .v-ring, .hb-av.think svg { animation: none !important; transition: none !important; } .hb-log { scroll-behavior: auto; } }
 @media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-fab { width: 64px; height: 80px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+/* Phones on their side (little height) get the phone layout too; touch screens get 44 px targets */
+@media (pointer: coarse) and (max-height: 500px) { .hb-form input { font-size: 16px !important; } .hb-panel { right: 0; bottom: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; } .hb-tip { display: none; } .hb-fab { width: 56px; height: 70px; right: 4px; bottom: 4px; } }
+@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x { min-width: 44px; } }
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { html.hb-open, html.hb-open body { overflow: hidden; } }
+/* Up to 1280 px the tip goes above the mascot, not over the values on its left */
+@media (min-width: 601px) and (max-width: 1280px) { .hb-tip { right: 12px; bottom: 128px; } .hb-tip::after { right: 36px; bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink, #303030); } }
 @media print { .hb-fab, .hb-tip, .hb-panel { display: none; } }
 </style>
 <script>
@@ -2909,7 +2939,7 @@ window.App = (function () {
 
   /* ---------- Texts (the project can override any of them with C.texts = { es: {...}, en: {...} }) ---------- */
   const UI = {
-    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', send: 'Send',
+    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', ph_short: 'Ask me…', send: 'Send',
       hello: 'Hi{who}! I’m {bot}, your {app} assistant. Ask me what something means, how it’s calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
       what: 'What it’s', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
@@ -2941,7 +2971,7 @@ window.App = (function () {
       talk_oos: 'That’s outside what I know: I only answer about the {app} (its figures, what they mean and where to find them). Ask me, for example, “visits last month”.',
       talk_url: 'I don’t open links: I only answer with the figures of the {app}. Tell me in words what you need, for example “visits last month”.',
       talk_advice: 'I don’t give business advice, but I can show you the figures that help you decide: your conversion, your listing rate, your best month or how you compare with last year. For example: “how am I doing?”.' },
-    es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
+    es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', ph_short: 'Pregúntame…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
       what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
@@ -2974,7 +3004,7 @@ window.App = (function () {
       talk_url: 'No abro enlaces: solo respondo con las cifras de {app}. Dime con palabras qué necesitas, por ejemplo «visitas del mes pasado».',
       talk_advice: 'No doy consejos de negocio, pero sí te enseño las cifras que ayudan a decidir: tu conversión, tu tasa de captación, tu mejor mes o cómo vas respecto al año pasado. Por ejemplo: «¿cómo voy?».' },
   };
-  UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
+  UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', ph_short: 'Pregunta-me…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
   UI.pt = Object.assign({}, UI.en, { sub: 'O seu assistente de {app}', send: 'Enviar' });
   /** The user's first name (C.user().name: "Lucía Navarro" or "Navarro, Lucía"; otherwise the email). Empty if missing or generic. */
   function firstName() {
@@ -3129,10 +3159,14 @@ window.App = (function () {
     es: { aria: 'Abrir {bot}, el asistente de {app}', intro: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Haz clic en mí y pregúntame cualquier cifra o duda.', hover: '¡Pregúntame!', back: 'Aquí sigo si me necesitas', hi: '¡Hola{who}! ¿Te busco alguna cifra?',
       search: ['Parece que buscas una cifra. ¿Te ayudo?'], think: ['¡Idea! Pregúntame cómo se calcula una cifra.'], point: ['Si una cifra no te cuadra, pregúntame.'], tap: ['Toc, toc… ¿Sigues ahí?'], stretch: ['Uf, cuántos datos hoy…'], wave: ['¡Hola{who}! ¿Te busco alguna cifra?'] },
   };
+  const COARSE = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const NARROW = () => !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
   function fx(k) {
     const T = (C.fabTexts && (C.fabTexts[lang()] || C.fabTexts.en)) || {}, B = FAB_TX[lang()] || FAB_TX.en;
     const v = T[k] || B[k] || FAB_TX.en[k];
-    const sub = s => String(s).split('{app}').join(C.appName || 'la app').split('{bot}').join(BOT()).split('{who}').join(who());
+    // On a touch screen nobody clicks: "Tap me", "Tócame"
+    const touch = s => (COARSE() ? s.replace(/\bClick me\b/g, 'Tap me').replace(/\bclick\b/g, 'tap').replace(/Haz clic en mí/g, 'Tócame').replace(/haz clic/g, 'toca').replace(/Fes clic en mi/g, 'Toca’m') : s);
+    const sub = s => touch(String(s).split('{app}').join(C.appName || 'la app').split('{bot}').join(BOT()).split('{who}').join(who()));
     return Array.isArray(v) ? v.map(sub) : v && sub(v);
   }
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
@@ -4009,7 +4043,7 @@ window.App = (function () {
     panel.querySelector('.hb-sub').textContent = ui('sub');
     panel.setAttribute('aria-label', ui('dialog', { bot: BOT() }));
     const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
-    input.placeholder = ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
+    input.placeholder = NARROW() ? ui('ph_short') : ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
     if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
     if (log) log.querySelectorAll('[data-ui]').forEach(x => { x.textContent = ui(x.getAttribute('data-ui')); });   // "Was this helpful?" follows a language switch
@@ -4047,12 +4081,14 @@ window.App = (function () {
   function open(silent) {
     opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     panel.hidden = false; if (dock) dock.hidden = true; hideFab();
+    document.documentElement.classList.add('hb-open');                // the host can make room; on a phone the page behind does not scroll
     if (!greeted) { greeted = true; whenUser(() => { bot(el('p', { text: ui('hello') })); suggestions(); }); }
     if (C.onOpen) try { C.onOpen(API); } catch (e) { /* nothing */ }   // e.g. preload options while the user types
     if (silent !== true) setTimeout(() => input.focus(), 50);
   }
   function close() {
     panel.hidden = true; if (dock) dock.hidden = false; showFab(true);
+    document.documentElement.classList.remove('hb-open');
     const back = opener && document.contains(opener) && opener.offsetParent !== null ? opener : (fab && !fab.hidden ? fab : (dock && dock.querySelector('button')));
     if (back) setTimeout(() => back.focus(), 0);                        // focus goes back to where it was (or to the mascot)
   }
