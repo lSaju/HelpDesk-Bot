@@ -69,7 +69,7 @@ var BRISI_CONFIG = {
   //      The API key is NEVER here: Script property ANTHROPIC_API_KEY. Also add the scopes and urlFetchWhitelist in the guide.
   LEARN_ENABLED: false,
   LEARN_SHEET_ID: '',               // a sheet only the owner and ADMINS can open (tabs are created on the first run)
-  LEARN_MODEL: 'claude-opus-5-5',   // 'claude-haiku-5-5' for the lowest cost
+  LEARN_MODEL: 'claude-haiku-5-5',  // the smallest model: cents a month ('claude-opus-5-5' is the largest)
   LEARN_HOUR: 3,                    // hour of the nightly run (installLearnTrigger)
   LEARN_MAX_QUESTIONS: 40,          // questions per night (caps the cost)
   LEARN_MIN_CONFIDENCE: 0.8,        // below this, a proposal waits for review

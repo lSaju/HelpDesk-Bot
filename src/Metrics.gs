@@ -30,6 +30,7 @@ function cleanParams_(p) {
   var out = { year: y >= 2000 && y <= 2100 ? y : null, months: ms && ms.length ? ms : null, from: iso(p.from), to: iso(p.to),
     office: id(p.office), agent: id(p.agent), by: p.by === 'office' ? 'office' : 'agent' };
   if (p.metric != null) out.metric = String(p.metric);
+  if (p.cal === true) out.cal = true;                              // a holiday or a date: compare with the same calendar date last year
   if (!out.from || !out.to || out.from > out.to) { out.from = null; out.to = null; }
   return out;
 }
@@ -69,11 +70,12 @@ function periodRange_(p, today) {
  *    there is no activity on Sundays and little on Saturdays, so the calendar date would compare unlike days).
  *  - Longer: the same calendar dates. A period that ends on the last day of a month ends on the last day of that month
  *    (28 Feb 2025 → 29 Feb 2024, 29 Feb 2024 → 28 Feb 2023).
+ *  - cal (a holiday or a date the user named: "Reyes", "5 November"): always the same calendar dates.
  */
-function previousYearRange_(r) {
+function previousYearRange_(r, cal) {
   var d = function (iso) { return new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))); };
   var a = d(r.from), b = d(r.to), days = Math.round((b - a) / 864e5) + 1;
-  if (days <= 7) {
+  if (days <= 7 && !cal) {
     a.setDate(a.getDate() - 364); b.setDate(b.getDate() - 364);
     return { from: isoDate_(a), to: isoDate_(b), months: r.months, aligned: true };
   }
@@ -128,7 +130,7 @@ function aggregate_(data, range, scope) {
 
 /** Summary: every figure for the period and for the same period of the previous year. */
 function summary_(data, p, scope, today) {
-  var r = periodRange_(p, today), ly = previousYearRange_(r);
+  var r = periodRange_(p, today), ly = previousYearRange_(r, p.cal);
   return { from: r.from, to: r.to, future: r.future, totals: aggregate_(data, r, scope), totals_ly: lastYearTotals_(data, ly, scope) };
 }
 

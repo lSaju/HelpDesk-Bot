@@ -12,7 +12,7 @@ var CONFIG_DEFAULTS_ = {
   SUPPORT_NAME: { en: 'Support', es: 'Soporte' }, SUPPORT_EMAIL: '', SUPPORT_MAX_PER_HOUR: 10, SUPPORT_MAX_PER_DAY: 20, SUPPORT_MAX_GLOBAL_PER_DAY: 200,
   ADMINS: [],
   // Nightly learning with Claude (src/BrisiLearn.gs, docs/LEARNING.md). Off by default; the API key is a Script property.
-  LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-opus-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
+  LEARN_ENABLED: false, LEARN_SHEET_ID: '', LEARN_MODEL: 'claude-haiku-5-5', LEARN_HOUR: 3, LEARN_MAX_QUESTIONS: 40, LEARN_MAX_RULES: 300,
   LEARN_MIN_CONFIDENCE: 0.8, LEARN_AUTO_MIN_SIGHTINGS: 3, LEARN_MISS_PER_USER_PER_HOUR: 20, LEARN_MISS_PER_USER_PER_DAY: 60, LEARN_KEEP_DAYS: 30, LEARN_DIGEST: true,
   THEME: { brand: '#0e7c86', brandDark: '#0a5f67', accent: '#f2994a', ink: '#24323a', muted: '#56656d', line: '#e3e8eb' },
 };
@@ -25,6 +25,18 @@ function getConfig_() {
   var cfg = Object.assign({}, CONFIG_DEFAULTS_, user);
   cfg.THEME = Object.assign({}, CONFIG_DEFAULTS_.THEME, user.THEME || {});
   if (LANGS_.indexOf(cfg.DEFAULT_LANG) < 0) cfg.DEFAULT_LANG = 'en';
+  // E-mails and domains compared as the server sees them (lowercase, no spaces): "Lucia@Brisa.example " in ACCESS is that user.
+  // Two entries for the same address after that are a configuration error: that address gets no access (never the wider one).
+  var low = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); };
+  cfg.ALLOWED_DOMAINS = (Array.isArray(cfg.ALLOWED_DOMAINS) ? cfg.ALLOWED_DOMAINS : []).map(function (d) { return low(d).replace(/^@/, ''); }).filter(Boolean);
+  cfg.ADMINS = (Array.isArray(cfg.ADMINS) ? cfg.ADMINS : []).map(low).filter(Boolean);
+  var access = {}, seen = {};
+  Object.keys(cfg.ACCESS && typeof cfg.ACCESS === 'object' ? cfg.ACCESS : {}).forEach(function (k) {
+    var e = low(k); if (!e || e === '__proto__' || e === 'constructor' || e === 'prototype') return;
+    access[e] = seen[e] ? { level: 'NONE' } : cfg.ACCESS[k]; seen[e] = true;
+  });
+  cfg.ACCESS = access;
+  if (cfg.DEMO_USER_EMAIL) cfg.DEMO_USER_EMAIL = low(cfg.DEMO_USER_EMAIL);
   try {
     var props = PropertiesService.getScriptProperties().getProperties();
     CONFIG_OVERRIDABLE_.forEach(function (k) { if (props[k]) cfg[k] = props[k]; });
@@ -44,5 +56,5 @@ function publicConfig_() {
   var c = getConfig_();
   return { companyName: c.COMPANY_NAME, appName: c.APP_NAME, botName: c.BOT_NAME, supportName: c.SUPPORT_NAME,
     supportEmail: c.SUPPORT_EMAIL, theme: c.THEME, defaultLang: c.DEFAULT_LANG, langs: LANGS_,
-    learning: !!(c.LEARN_ENABLED && c.LEARN_SHEET_ID) };   // only so Brisi can say truthfully what is stored
+    learning: c.LEARN_ENABLED === true && !!c.LEARN_SHEET_ID };   // only so Brisi can say truthfully what is stored
 }

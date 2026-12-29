@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import CASES, { FOLLOWUPS } from './cases.mjs';
+import CASES, { FOLLOWUPS, ROUND3_CHECKS } from './cases.mjs';
+import ROUND3 from './round3.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(root, p), 'utf8');
@@ -191,6 +192,16 @@ test('no access: foreign or unknown domain, no email', () => {
   as('unknown@brisahomes.example'); assert.equal(run('getSummary({ year: 2025 })').error, 'NO_ACCESS');
   as(''); assert.equal(run('getBootstrap()').error, 'NO_ACCESS');
 });
+test('ACCESS, ADMINS and ALLOWED_DOMAINS are read in lowercase without spaces; a duplicated address gets no access', () => {
+  const R = () => run('getSummary({ year: 2025 })');
+  assert.ok(!withAccess(' Mixed.Case@BrisaHomes.example ', { level: 'ALL' }, () => { as('mixed.case@brisahomes.example'); return R().error; }), 'the configured address works whatever its case');
+  run('BRISI_CONFIG.ACCESS["dup@brisahomes.example"] = { level: "AGENT", agent: "A06" }; BRISI_CONFIG.ACCESS["DUP@brisahomes.example"] = { level: "ALL" }; getConfig_.memo = null;');
+  try { as('dup@brisahomes.example'); assert.equal(R().error, 'NO_ACCESS'); } finally { run('delete BRISI_CONFIG.ACCESS["dup@brisahomes.example"]; delete BRISI_CONFIG.ACCESS["DUP@brisahomes.example"]; getConfig_.memo = null;'); }
+  const back = run('JSON.stringify([BRISI_CONFIG.ALLOWED_DOMAINS, BRISI_CONFIG.ADMINS])');
+  run('BRISI_CONFIG.ALLOWED_DOMAINS = [" @BrisaHomes.Example "]; BRISI_CONFIG.ADMINS = [" Data@BrisaHomes.example"]; getConfig_.memo = null;');
+  try { assert.deepEqual(JSON.parse(run('JSON.stringify([getConfig_().ALLOWED_DOMAINS, getConfig_().ADMINS])')), [['brisahomes.example'], ['data@brisahomes.example']]); }
+  finally { const [d, a] = JSON.parse(back); run('BRISI_CONFIG.ALLOWED_DOMAINS = ' + JSON.stringify(d) + '; BRISI_CONFIG.ADMINS = ' + JSON.stringify(a) + '; getConfig_.memo = null;'); }
+});
 test('fail-closed: unknown level, office or agent missing or wrong → no access (never "everything")', () => {
   const R = () => run('getSummary({ year: 2025 })').error;
   assert.equal(withAccess('x@brisahomes.example', { level: 'SUPER' }, R), 'NO_ACCESS');
@@ -317,6 +328,12 @@ test('email: links from the browser are defanged; what the server checked is apa
   assert.ok(!/www\.bad|ftp:\/\/|files\.host\.de|banco\.cat/.test(m3.body), m3.body);
   assert.match(m3.body, /www\[\.\]bad-site\[\.\]guru/); assert.match(m3.body, /fxp:\/\/files\[\.\]host\[\.\]de/);
   assert.match(m.htmlBody, /Checked by the server/); assert.match(m.htmlBody, /Reported by the browser \(not verified\)/);
+  // Round 3: any ending, IPs, mailto/javascript, protocol-relative links and invisible characters
+  S.REP4 = { q: 'go to evil.zone, my.brand-new.photography, 192.168.0.1, mailto:x@y.ch, javascript:alert(1), //cdn.host.tld/a and pay\u200bpal.com or \u202emoc.lapyap', answer: 'ok', ctx: [], history: [] };
+  assert.equal(run('sendBrisiReport(REP4)').ok, true);
+  const m4 = S.__SHIM.sent.at(-1).body;
+  assert.ok(!/evil\.zone|brand-new\.photography|192\.168|mailto:|javascript:|(^|\s)\/\/cdn|paypal\.com|[\u200b\u202e]/.test(m4), m4);
+  assert.match(m4, /evil\[\.\]zone/); assert.match(m4, /192\[\.\]168\[\.\]0\[\.\]1/); assert.match(m4, /paypal\[\.\]com/); assert.match(m4, /mailto\[:\]/);
 });
 test('email in Spanish when DEFAULT_LANG is es', () => {
   run('getConfig_.memo = null; BRISI_CONFIG.DEFAULT_LANG = "es";');
@@ -382,7 +399,7 @@ test('host app: English by default, Spanish on demand, error codes translated', 
   const PUB = run('publicConfig_()');
   assert.equal(App.lang, 'en');
   assert.equal(App.tr(PUB.appName), 'Sales Dashboard');
-  assert.equal(App.errorText('FORBIDDEN'), 'You do not have permission to see that data.');
+  assert.equal(App.errorText('FORBIDDEN'), 'You don’t have permission to see that data.');
   assert.equal(App.errorText('SOMETHING_ELSE'), App.errorText('INTERNAL'));
   assert.equal(App.TABS.map(t => t.title).join(), 'Summary,Ranking,Trend');
   App.onLang(l => seen.push(l));
@@ -498,7 +515,7 @@ function matches(d, exp) {
     const [k, v0] = t[i].split('='), v = (v0 || '').replace(/_/g, ' ');
     const got = k === 'by' ? d.by : k === 'low' ? String(d.low) : k === 'top' ? String(d.top) : k === 'label' ? d.scope.label : k === 'year' ? String(d.scope.year)
       : k === 'months' ? String(d.scope.months) : k === 'vs2' ? d.scope2 && d.scope2.label : k === 'unknown' ? String(d.unknownPeriod) : k === 'kind' ? d.scope.kind
-      : k === 'ent' ? d.ent.agents.concat(d.ent.offices).map(x => x.name).join('+') : k === 'from' ? d.scope.from : k === 'to' ? d.scope.to : k === 'ms' ? (d.ms || []).map(x => x.k).join('+') : k === 'agg' ? String(d.agg) : k === 'thr' ? (d.thr ? d.thr.op + d.thr.v : 'none') : '?';
+      : k === 'ent' ? d.ent.agents.concat(d.ent.offices).map(x => x.name).join('+') : k === 'from' ? d.scope.from : k === 'to' ? d.scope.to : k === 'ms' ? (d.ms || []).map(x => x.k).join('+') : k === 'agg' ? String(d.agg) : k === 'thr' ? (d.thr ? d.thr.op + d.thr.v : 'none') : k === 'pick' ? (d.pick || []).join(',') : k === 'info' ? String(d.info) : k === 'plus' ? (d.plus ? d.plus.agents.concat(d.plus.offices).map(x => x.name).join('+') : '') : '?';
     const want = k === 'low' || k === 'unknown' ? 'true' : v;
     if (got !== want) why.push(k + '=' + got);
   }
@@ -529,6 +546,29 @@ for (const [user, lang, conv] of FOLLOWUPS) {
   });
 }
 
+// Round 3 of the beta (Tue 29 Dec 2026): the conversations that failed, with what they must answer now
+const R3 = day('2026-12-29'), SR3 = server(R3), r3c = {};
+const brisi3 = (user, lang) => { const k = user + lang; return r3c[k] || (r3c[k] = client(SR3, user + '@brisahomes.example', lang, R3)); };
+const keepCtx = (d, ctx) => (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx) ? d.ctx : ctx);
+for (const [user, lang, conv] of ROUND3_CHECKS) {
+  test('[' + user + '/' + lang + '] round 3: ' + conv.map(c => c[0]).join(' → '), () => {
+    let ctx = null; const W = brisi3(user, lang);
+    for (const [q, exp] of conv) { nCases++; const d = W.Brisi.decide(q, ctx), why = matches(d, exp); assert.ok(!why, '«' + q + '»: expected «' + exp + '», got ' + why + ' · normalised: "' + d.it.n + '"'); ctx = keepCtx(d, ctx); }
+  });
+}
+// ... and every one of the 915 questions of that round, as the testers asked them: the decisions must not change unnoticed
+const sig3 = d => { if (!d) return 'null'; let s = d.type; if (d.type === 'figure') { s += ' ' + d.mode + ' ' + (d.m ? d.m.k : '-'); if (d.ms) s += ' ms=' + d.ms.map(x => x.k).join('+'); const e = (d.ent ? d.ent.agents.concat(d.ent.offices) : []).map(x => x.name).join('+'); if (e) s += ' ent=' + e;
+  if (d.scope) s += ' [' + d.scope.label + (d.scope.from ? ' ' + d.scope.from + '..' + d.scope.to : '') + (d.scope.months ? ' m=' + d.scope.months : '') + ']'; if (d.scope2) s += ' vs[' + d.scope2.label + ']'; if (d.by) s += ' by=' + d.by; if (d.low) s += ' low'; if (d.top) s += ' top=' + d.top;
+  if (d.unknownPeriod) s += ' UNKNOWN'; if (d.thr) s += ' thr=' + d.thr.op + d.thr.v; if (d.agg) s += ' agg=' + d.agg; if (d.pick) s += ' pick=' + d.pick.join(',') + (d.info ? ' info=' + d.info : '') + (d.plus ? ' plus=' + d.plus.agents.concat(d.plus.offices).map(x => x.name).join('+') : ''); }
+  else if (d.type === 'kb') s += ' ' + d.e.id; else if (d.type === 'talk') s += ' ' + d.key; return s; };
+for (const [user, lang, conv] of ROUND3) {
+  test('[' + user + '/' + lang + '] round 3 replay: ' + conv[0][0] + (conv.length > 1 ? ' … (' + conv.length + ')' : ''), () => {
+    const W = client(server(R3), user + '@brisahomes.example', lang, R3); let ctx = null; const bad = [];
+    for (const [q, exp] of conv) { nCases++; const d = W.Brisi.decide(q, ctx), got = sig3(d); if (got !== exp) bad.push('«' + q + '»\n     expected ' + exp + '\n     got      ' + got); ctx = keepCtx(d, ctx); }
+    assert.ok(!bad.length, bad.join('\n   '));
+  });
+}
+
 test('the knowledge base is complete in both languages, ids unique, every figure explained', () => {
   const W = brisiFor('management', 'en'), KB = W.BRISI_KB, ids = new Set();
   for (const e of KB) { for (const f of ['title', 'what', 'how', 'where']) assert.ok(e[f].en && e[f].es, e.id + '.' + f); assert.ok(!ids.has(e.id), 'duplicate ' + e.id); ids.add(e.id); assert.ok(e.terms.en.length && e.terms.es.length, e.id + ' terms'); }
@@ -546,7 +586,7 @@ test('changes read honestly: no −100 % for a zero, "=" only when the shown fig
   const z = A.delta({ unit: 'int' }, 0, 11); assert.doesNotMatch(z.text, /100/); assert.match(z.text, /down from 11/);
   assert.match(A.delta({ unit: 'int' }, 5, 0).text, /up from 0/);
   assert.match(A.delta({ unit: 'int' }, 7, 7).text, /^= unchanged/);
-  assert.match(A.delta({ unit: 'int' }, 90, 100).text, /^↘ −10\.0 %/, 'one decimal and a real minus sign');
+  assert.match(A.delta({ unit: 'int' }, 90, 100).text, /^↘ −10\.0%/, 'one decimal, a real minus sign, 10.0% in English');
   assert.match(A.fmt.int(-1234), /^−1,234$/); assert.equal(A.delta({ unit: 'int' }, 5, null), null, 'no comparison: nothing said');
   const p = A.delta({ unit: 'pct' }, 0.0416, 0.0414); assert.match(p.text, /\+0\.1 pts/, 'shown 4.2 % vs 4.1 % is not "the same"');
   assert.match(A.delta({ unit: 'pct' }, 0.04123, 0.04118).text, /^= /);
@@ -634,6 +674,28 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const e = r(`anonymiseQuestion_('visitas del cliente juan garcia ayer y el piso de marta', loadData_({ level: 'ALL' }), ${K})`);
     assert.ok(!/juan|garcia|marta/.test(e), e); assert.match(e, /cliente \{name\} ayer/);
     assert.match(r(`anonymiseQuestion_('cuantos de ventas', loadData_({ level: 'ALL' }), ${K})`), /de ventas/, 'known words after "de" stay');
+  });
+  test('anonymiser (round 3): e-mails before links, "password: x", a surname after an agent or a tag, names in any alphabet', () => {
+    const K = '({ cuanto: true, de: true, el: true, la: true, es: true, cliente: true, en: true, mi: true, password: true, pin: true, visitas: true, del: true, my: true, client: true, fees: true })';
+    const a = r(`anonymiseQuestion_('escribe a ana.lopez@brisa-homes.co.uk o ana@x.io', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/ana|lopez|brisa|homes|x io/.test(a), a);
+    const b = r(`anonymiseQuestion_('password: Hunter22 y pin: 4821', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/hunter|4821/.test(b), b); assert.match(b, /password \{secret\}/);
+    const c = r(`anonymiseQuestion_('visitas del cliente Lucía Pérez', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/lucia|perez/.test(c), c);
+    const d = r(`anonymiseQuestion_('fees of my client Łukasz Øyvind', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/ukasz|yvind/.test(d), d);
+  });
+  test('learning is on only with LEARN_ENABLED exactly true: "true", 1 or "yes" keep it off everywhere', () => {
+    for (const v of ['"true"', '1', '"yes"', '{}']) {
+      const cfgBack = r('JSON.stringify([BRISI_CONFIG.LEARN_ENABLED, BRISI_CONFIG.LEARN_SHEET_ID])');
+      r('BRISI_CONFIG.LEARN_ENABLED = ' + v + '; BRISI_CONFIG.LEARN_SHEET_ID = "sheet"; getConfig_.memo = null;');
+      try {
+        assert.equal(r('publicConfig_().learning'), false, v);
+        assert.deepEqual(JSON.parse(r('JSON.stringify(learnedRules_())')), [], v);
+      } finally { const [e, id] = JSON.parse(cfgBack); r('BRISI_CONFIG.LEARN_ENABLED = ' + JSON.stringify(e) + '; BRISI_CONFIG.LEARN_SHEET_ID = ' + JSON.stringify(id) + '; getConfig_.memo = null;'); }
+    }
+    const src = read('src/BrisiLearn.gs'); assert.ok(!/!cfg\.LEARN_ENABLED\b/.test(src) && (src.match(/LEARN_ENABLED !== true/g) || []).length >= 3, 'every check is strict');
   });
   test('the nightly run cannot be started from the browser with a made-up trigger id', () => {
     L.__SHIM.user = '';
@@ -736,7 +798,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const qs = JSON.parse(JSON.parse(opts.payload).messages[0].content.replace(/^[^\n]*\n/, ''));
     const idOf = needle => (qs.find(q => q.question.includes(needle)) || { id: 99 }).id;
     const ps = proposals.map((x, i) => ({ ...x, id: idOf(['pisos colocados', 'alert', 'otra'][i]) }));
-    return { code: 200, body: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn',
+    return { code: 200, body: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn',
       content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: J({ proposals: ps }) }], usage: { input_tokens: 5200, output_tokens: 900 }, ...over } };
   };
   test('nightly run: no API key → nothing sent; non-admin from the browser → refused', () => {
@@ -760,7 +822,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const { url, opts } = L.__SHIM.fetched[0], body = JSON.parse(opts.payload);
     assert.equal(url, 'https://api.anthropic.com/v1/messages');
     assert.equal(opts.headers['x-api-key'], 'sk-test-123'); assert.equal(opts.headers['anthropic-version'], '2026-10-21');
-    assert.equal(body.model, 'claude-opus-5-5'); assert.equal(body.output_config.format.type, 'json_schema');
+    assert.equal(body.model, 'claude-haiku-5-5'); assert.equal(body.output_config.format.type, 'json_schema');
     assert.ok(!body.tools, 'the AI gets no tools');
     assert.ok(!opts.payload.includes('brisahomes') && !opts.payload.toLowerCase().includes('noa'), 'no emails or names leave');
     assert.match(body.messages[0].content, /cuantos pisos colocados llevo/);
