@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-import CASES, { FOLLOWUPS } from './cases.mjs';
+import CASES, { FOLLOWUPS, ROUND3_CHECKS } from './cases.mjs';
+import ROUND3 from './round3.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(root, p), 'utf8');
@@ -498,7 +499,7 @@ function matches(d, exp) {
     const [k, v0] = t[i].split('='), v = (v0 || '').replace(/_/g, ' ');
     const got = k === 'by' ? d.by : k === 'low' ? String(d.low) : k === 'top' ? String(d.top) : k === 'label' ? d.scope.label : k === 'year' ? String(d.scope.year)
       : k === 'months' ? String(d.scope.months) : k === 'vs2' ? d.scope2 && d.scope2.label : k === 'unknown' ? String(d.unknownPeriod) : k === 'kind' ? d.scope.kind
-      : k === 'ent' ? d.ent.agents.concat(d.ent.offices).map(x => x.name).join('+') : k === 'from' ? d.scope.from : k === 'to' ? d.scope.to : k === 'ms' ? (d.ms || []).map(x => x.k).join('+') : k === 'agg' ? String(d.agg) : k === 'thr' ? (d.thr ? d.thr.op + d.thr.v : 'none') : '?';
+      : k === 'ent' ? d.ent.agents.concat(d.ent.offices).map(x => x.name).join('+') : k === 'from' ? d.scope.from : k === 'to' ? d.scope.to : k === 'ms' ? (d.ms || []).map(x => x.k).join('+') : k === 'agg' ? String(d.agg) : k === 'thr' ? (d.thr ? d.thr.op + d.thr.v : 'none') : k === 'pick' ? (d.pick || []).join(',') : k === 'info' ? String(d.info) : k === 'plus' ? (d.plus ? d.plus.agents.concat(d.plus.offices).map(x => x.name).join('+') : '') : '?';
     const want = k === 'low' || k === 'unknown' ? 'true' : v;
     if (got !== want) why.push(k + '=' + got);
   }
@@ -526,6 +527,29 @@ for (const [user, lang, conv] of FOLLOWUPS) {
       assert.ok(!why, '«' + q + '»: expected «' + exp + '», got ' + why + ' · normalised: "' + d.it.n + '"');
       if (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx)) ctx = d.ctx;
     }
+  });
+}
+
+// Round 3 of the beta (Tue 29 Dec 2026): the conversations that failed, with what they must answer now
+const R3 = day('2026-12-29'), SR3 = server(R3), r3c = {};
+const brisi3 = (user, lang) => { const k = user + lang; return r3c[k] || (r3c[k] = client(SR3, user + '@brisahomes.example', lang, R3)); };
+const keepCtx = (d, ctx) => (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx) ? d.ctx : ctx);
+for (const [user, lang, conv] of ROUND3_CHECKS) {
+  test('[' + user + '/' + lang + '] round 3: ' + conv.map(c => c[0]).join(' → '), () => {
+    let ctx = null; const W = brisi3(user, lang);
+    for (const [q, exp] of conv) { nCases++; const d = W.Brisi.decide(q, ctx), why = matches(d, exp); assert.ok(!why, '«' + q + '»: expected «' + exp + '», got ' + why + ' · normalised: "' + d.it.n + '"'); ctx = keepCtx(d, ctx); }
+  });
+}
+// ... and every one of the 915 questions of that round, as the testers asked them: the decisions must not change unnoticed
+const sig3 = d => { if (!d) return 'null'; let s = d.type; if (d.type === 'figure') { s += ' ' + d.mode + ' ' + (d.m ? d.m.k : '-'); if (d.ms) s += ' ms=' + d.ms.map(x => x.k).join('+'); const e = (d.ent ? d.ent.agents.concat(d.ent.offices) : []).map(x => x.name).join('+'); if (e) s += ' ent=' + e;
+  if (d.scope) s += ' [' + d.scope.label + (d.scope.from ? ' ' + d.scope.from + '..' + d.scope.to : '') + (d.scope.months ? ' m=' + d.scope.months : '') + ']'; if (d.scope2) s += ' vs[' + d.scope2.label + ']'; if (d.by) s += ' by=' + d.by; if (d.low) s += ' low'; if (d.top) s += ' top=' + d.top;
+  if (d.unknownPeriod) s += ' UNKNOWN'; if (d.thr) s += ' thr=' + d.thr.op + d.thr.v; if (d.agg) s += ' agg=' + d.agg; if (d.pick) s += ' pick=' + d.pick.join(',') + (d.info ? ' info=' + d.info : '') + (d.plus ? ' plus=' + d.plus.agents.concat(d.plus.offices).map(x => x.name).join('+') : ''); }
+  else if (d.type === 'kb') s += ' ' + d.e.id; else if (d.type === 'talk') s += ' ' + d.key; return s; };
+for (const [user, lang, conv] of ROUND3) {
+  test('[' + user + '/' + lang + '] round 3 replay: ' + conv[0][0] + (conv.length > 1 ? ' … (' + conv.length + ')' : ''), () => {
+    const W = client(server(R3), user + '@brisahomes.example', lang, R3); let ctx = null; const bad = [];
+    for (const [q, exp] of conv) { nCases++; const d = W.Brisi.decide(q, ctx), got = sig3(d); if (got !== exp) bad.push('«' + q + '»\n     expected ' + exp + '\n     got      ' + got); ctx = keepCtx(d, ctx); }
+    assert.ok(!bad.length, bad.join('\n   '));
   });
 }
 
