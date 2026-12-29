@@ -210,11 +210,12 @@
     [/\b(el )?(ejercicio|ano fiscal) (pasado|anterior)\b/g, 'ano pasado'], [/\b(este|el) (ejercicio|ano fiscal)( actual)?\b/g, 'este ano'],
     [/\b(clientes nuevos|nuevos clientes|pedidos de informacion|peticiones de info)\b/g, 'leads'],
     [/\b(dia de navidad|el dia de navidad)\b/g, '25 diciembre'], [/\bnochebuena\b/g, '24 diciembre'], [/\bnochevieja\b/g, '31 diciembre'], [/\b(dia de )?ano nuevo\b/g, '1 enero'],
-    [/\bpuente de diciembre\b/g, 'del 6 al 8 de diciembre'],
+    [/\b(puente de diciembre|puente de la constitucion|puente de la inmaculada|puente de la inmaculada constitucion)\b/g, 'del 6 al 8 de diciembre'],
+    [/\b(el )?(dia de reyes|reyes magos|epifania|epiphany|twelfth night)\b/g, 'reyes'], [/\b(bonfire night|guy fawkes( night| day)?)\b/g, '5 november'],
     [/\b(mes de )(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '$2'],
     [/\b(ano pasado|el ano anterior|el pasado ano|ano previo)\b/g, 'ano pasado'],
     [/\b(primer cuatrimestre)\b/g, 'de enero a abril'],
-    [/\b(navidades|navidad|christmas|xmas)\b/g, 'diciembre'],
+    [/\b(las )?(navidades|navidad|christmas|xmas)( holidays| period| break)?\b/g, 'navidad'],
   ];
   // The words in these phrases are known too (they are not "corrected")
   PHRASES.forEach(([rx]) => wordsOf(rx).forEach(w => KNOWN.add(w)));
