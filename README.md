@@ -54,10 +54,10 @@ A **deterministic** assistant that plugs into the app with four `include`s and a
 Language understanding is rule-based: a domain dictionary, phonetic typo correction, chat abbreviations, glued words and synonyms, for both English and Spanish.
 It is less flexible than a language model, but it is **predictable, auditable and verifiable with automated tests**.
 
-**Optional: it learns every night.** With `LEARN_ENABLED`, the questions Brisi could not answer are stored anonymised and,
+**Optional, not enabled: it could learn every night.** With `LEARN_ENABLED`, the questions Brisi could not answer are stored anonymised and,
 at night, one request to Claude proposes new words for things Brisi already knows ("pisos colocados" → closings). The AI gets
 no tools and no data; every proposal is validated in code and only applies on its own when it cannot change what already worked.
-Cost: from under 0.10 USD a month (Claude Haiku 5.5) to about 3 USD at most (Claude Opus 5.5). See [docs/LEARNING.md](docs/LEARNING.md).
+Cost: one request a night with at most a few hundred short, anonymised questions; with a small model that is usually cents a month (check the current price list before enabling it). See [docs/LEARNING.md](docs/LEARNING.md).
 **Not enabled in this repository or in the demo: no API key or account is connected. It is included as a ready, documented option.**
 
 ---
@@ -111,7 +111,7 @@ sequenceDiagram
   B->>S: getSummary({ year, months: [3], agent: "A01" })
   S->>S: requireUser_() + effectiveScope_() (the server checks again)
   S-->>B: { totals, totals_ly }
-  B-->>U: 87 visits · +12 % vs last year · [Go to Summary]
+  B-->>U: 35 visits · −12.5 % vs March 2025 · [Go to Summary]
   B-->>U: Is this what you were looking for? Yes / Not this
 ```
 
@@ -125,12 +125,12 @@ sequenceDiagram
 | `src/Metrics.gs` | Single definition of each figure. Pure functions, used by Apps Script, the demo and the tests |
 | `src/Access.gs` | Access levels (fail-closed: a typo in the configuration means no access, never more access), and trimming each request down to what the user is allowed to see |
 | `src/Data.gs` | Reads Google Sheets (or synthetic data) with a chunked cache in `CacheService` |
-| `src/BrisiLearn.gs` | Optional nightly learning with Claude: anonymised misses, one request with structured output, validated rules ([docs/LEARNING.md](docs/LEARNING.md)) |
+| `src/BrisiLearn.gs` | Optional nightly learning with Claude (not enabled): anonymised misses, one request with structured output, validated rules ([docs/LEARNING.md](docs/LEARNING.md)) |
 | `src/BrisiMail.gs` | HTML email to the Analytics Team: fixed recipient, escaped and trimmed content, hourly limit |
 | `src/Index.html`, `src/App.html` | Sample host app ("Sales Dashboard": Summary, Ranking, Trend) with an EN/ES language switch |
 | `config.example.js` | All configuration (infrastructure, access, support, colours, default language), documented and with sample values |
-| `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (≈34,000 rows), on the real calendar. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
-| `tests/run.mjs`, `tests/cases.mjs` | 746 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 652 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
+| `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (34,023 rows), on the real calendar. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
+| `tests/run.mjs`, `tests/cases.mjs` | 954 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 838 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
 | `demo/index.html` | All of the above in a single HTML file, with the real server code running in the browser |
 
 More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -146,7 +146,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Bilingual**: English UI by default and Spanish available with the EN/ES switch in the app header (remembered in the browser; default set with `DEFAULT_LANG` in the configuration). Brisi understands questions in both languages and answers in the language of the UI.
 - **Understands how people actually write**: typos ("vistis"), glued words ("howmany"), chat abbreviations ("pls", "xfa"), slang and synonyms for each metric, in English and in Spanish.
 - **Permissions**: management, office manager and agent. The server trims every request; Brisi mirrors the rules to warn with a clear message ("You don't have permission to see Lucía Navarro's figures").
-- **Learns from its misses (optional)**: anonymised log of unanswered questions, one nightly request to Claude with structured output, rules validated in code, morning summary to the admins and a sheet to approve or switch off any rule. [docs/LEARNING.md](docs/LEARNING.md)
+- **Could learn from its misses (optional, not enabled)**: anonymised log of unanswered questions, one nightly request to Claude with structured output, rules validated in code, morning summary to the admins and a sheet to approve or switch off any rule. [docs/LEARNING.md](docs/LEARNING.md)
 - **"Is this what you were looking for?"**: after every answer. If not, it suggests similar articles, rephrasing or escalating.
 - **Escalation to the Analytics Team**: a review card in the chat with an optional comment; HTML email from the server with a copy to the user; a Gmail draft as a fallback.
 - **Animated mascot**: a calligraphic "B" in SVG, drawn with a single stroke of Bézier curves interpolated on every frame. It draws itself, waves with the B's final flourish (which acts as its arm), follows the cursor, blinks and thinks. Respects "reduce motion".
@@ -210,7 +210,7 @@ clasp open                                 # opens the Apps Script editor
 - On Google Workspace: "Execute as: Me" and "Who has access: anyone in the domain" (the values in `appsscript.json`). Users don't need access to the sheet.
 - With a personal account, Google doesn't provide the visitor's email: for a public demo use `DATA_SOURCE: 'sample'`, access "Anyone" and `DEMO_USER_EMAIL`.
 
-**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 746 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
+**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 954 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
 
 ## Integrating it into another Apps Script tool
 
@@ -248,12 +248,13 @@ Full guide (adapter, knowledge base, permissions, email and tests): [docs/INTEGR
 - **Rules instead of generative AI.** Privacy, zero cost and exact answers outweigh flexibility. The real questions asked about a dashboard fit within a bounded vocabulary; whatever doesn't fit is escalated to a person and used to extend the vocabulary or the articles.
 - **One figure = one existing server function.** Brisi has no queries of its own: it calls the same thing as the screen. So it never disagrees with what the user sees, it inherits permissions and it adds no cost.
 - **Definitions in a single place.** `Metrics.gs` is pure functions, run by Apps Script, the demo and the tests. The "how it's calculated" article describes that code.
-- **The server is in charge of permissions.** `effectiveScope_()` trims or rejects every request; the browser's `guard()` is only a user-experience improvement, never the barrier.
-- **Abuse limits.** What costs quota is limited: sheet reads that miss the cache (per user and hour, with one read at a time) and emails (per user per hour and day, and app-wide per day). Calls answered from the cache cost no quota but still count against Apps Script's own per-user execution limits, which Google enforces.
+- **The server is in charge of permissions.** `effectiveScope_()` trims or rejects every request; the browser's `guard()` is only a user-experience improvement, never the barrier. In the static demo there is no server, so the same code runs in the browser and the user picker is only a way to try the three levels.
+- **Names are not secret.** Every user can see the list of offices and agents (it is the directory the screens and Brisi use to understand names); figures are what permissions protect.
+- **Abuse limits (best effort).** What costs quota is limited: sheet reads that miss the cache (per user and hour, with one read at a time) and emails (per user per hour and day, and app-wide per day). Calls answered from the cache cost no quota but still count against Apps Script's own per-user execution limits, which Google enforces. The counters live in `CacheService`, which Google may evict early, so they are a brake rather than an exact quota.
 - **Two-level cache.** Chunked `CacheService` (100 KB limit per key) on the server, and a 10-minute in-browser memory shared between screens and assistant (Brisi sends exactly the same request as the screen, so a figure already on screen is answered instantly), reusing identical in-flight requests. Error answers are never kept. When the chat opens, Brisi preloads the year's summary in the background.
 - **Portable core + adapter.** The core knows nothing about the app; the adapter declares metrics, vocabulary, permissions and advanced answers. Integrating it into another tool means writing an adapter and some articles.
 - **Pure, testable `decide()` and `plan()`.** Deciding what to answer is separate from the UI and the server, so hundreds of questions are tested in Node without a browser, on any "today".
-- **Relative, honest periods.** A month without a year is the most recent one that has started; the first week of January falls back to last year (and says so) when no period is given; future periods are refused; unknown periods are reported.
+- **Relative, honest periods.** A month without a year is the most recent one that has started; the first week of January falls back to last year (and says so) when no period is given; a period that has not started yet is explained instead of shown as zeros; a period still in progress is compared with the same number of days of the other one; unknown periods are reported.
 - **Fail-closed access.** Unknown levels, missing or wrong office/agent ids, inherited object keys: no access. The browser's parameters are cleaned (types, sizes, ranges) before use.
 - **Bilingual by tables, not by translation.** Each language has its own normalisation tables and vocabulary; a question is matched against both, and the answer is rendered in the UI language.
 - **Configuration outside the code.** Everything that identifies an installation (IDs, emails, domains, access, colours, default language) lives in `config.js` (ignored by git) or in Script Properties.

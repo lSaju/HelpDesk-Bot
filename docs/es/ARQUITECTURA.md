@@ -38,6 +38,7 @@ ask(q) → decide(q, contexto)                     puro: sin pantalla ni servido
  ├─ «qué sabes hacer» / «ayuda»                                         → capacidades + ejemplos según el nivel del usuario
  ├─ adapter.plan(intención, contexto)                                   → { type: 'figure', mode, cifra, personas/oficinas, periodo… }
  │    modos: one · overview (cifras clave) · rank (top / últimos) · vs (personas u oficinas) · pvs (dos periodos) · trend · best (mejor mes)
+ │           · multi (varias cifras) · share (parte del total) · avg (por agente / por oficina) · record (mejor periodo de siempre)
  │    encadenadas: «¿y en octubre?», «¿y Hugo?», «¿y por oficina?» heredan del contexto lo que no dicen
  │    { type: 'deny' } (permisos) · { type: 'future' } (un periodo que no ha empezado) · null (es una pregunta de ayuda)
  └─ search() en la base de ayuda                 → ficha + «también te puede interesar» + «¿Es lo que buscabas?»
@@ -81,7 +82,7 @@ adaptador: metric.fetch(scope, api)
 ```
 
 - **Periodos** (`period()` del núcleo): sin periodo = del 1 de enero a hoy (en la primera semana de enero, una pregunta sin periodo usa el año pasado y lo dice). Entiende hoy, ayer, esta semana / la pasada, fines de semana, últimos N días/semanas/meses/años, «hace N semanas», este mes / el pasado, meses por nombre y listas de meses, «de noviembre a febrero» (cruzando el año), trimestres (T1–T4, Q1–Q4, «tercer trimestre», «el trimestre pasado»), semestres, estaciones, «desde marzo», «hasta junio», fechas (15/03, 15/03/2025, 2025-03-15, «15 de marzo», «entre el 1/3 y el 15/3»), años, «el año pasado» y «el antepasado», en los dos idiomas. Un mes o una fecha sin año es el más reciente que ya ha empezado. Un periodo que aún no ha empezado vuelve con `future: true` (Brisi dice que todavía no hay cifras); una palabra de periodo que no entiende, con `unknown: true` (Brisi lo avisa). Las fechas imposibles (31/4, 29/2 en un año no bisiesto) no se entienden en vez de moverse a otro día.
-- **Servidor** (`periodRange_()`): nunca pasa de hoy; con meses sueltos solo suman esos meses; el año anterior son las mismas fechas un año antes.
+- **Servidor** (`periodRange_()`): nunca pasa de hoy; con meses sueltos solo suman esos meses; el año anterior son las mismas fechas un año antes, salvo en periodos de 7 días o menos, que retroceden 364 días para que coincidan los días de la semana; antes del primer año con datos la comparación es `null` (nada de «sube desde 0»). Un periodo en curso se compara con los mismos días del otro periodo.
 - **Errores**: el servidor devuelve `{ error }` legible, el adaptador lo lanza y el núcleo lo enseña con la opción de enviarlo al Equipo de Datos.
 
 ## 4. Permisos
@@ -99,7 +100,7 @@ los **nombres** de todos los agentes y oficinas (sin cifras), para que Brisi rec
 
 1. «No es esto» o un error → botón «Enviar la pregunta al Equipo de Datos».
 2. Tarjeta en el chat: qué se va a enviar, con un comentario opcional.
-3. `sendBrisiReport` (servidor): usuario de la sesión de Google, destinatario fijo, texto recortado y escapado, como máximo 10 envíos por hora, copia al usuario y Reply-To a él.
+3. `sendBrisiReport` (servidor): usuario de la sesión de Google, destinatario fijo, texto recortado y escapado, límites por usuario por hora y por día y uno diario para toda la app, copia al usuario y Reply-To a él. El correo separa lo que comprobó el servidor (usuario, nivel, alcance) de lo que contó el navegador (pregunta, respuesta, historial), y los enlaces del texto del navegador se desactivan (`hxxps://`, `ejemplo[.]com`) para que no se puedan pulsar.
 4. Si falla: borrador de Gmail en texto plano con el mismo contenido (recortado para caber en la URL).
 
 ## 6. Datos y caché
@@ -123,3 +124,20 @@ solo mientras se ve. Las posturas (`MP`) mueven los tres últimos puntos. La mir
 - **Periodos**: decenas de preguntas en fechas difíciles (1 y 5 de enero, 2 de marzo, 29 de febrero, un lunes, un domingo).
 - **Asistente**: una batería de regresión (`tests/cases.mjs`) de pregunta → decisión esperada para los tres niveles de usuario, en inglés y español, con faltas, jerga, conversaciones encadenadas, charla, permisos y preguntas de ayuda.
 - **Escaparate**: cada ejemplo y capacidad que anuncia Brisi se ejecuta contra el servidor en esas fechas difíciles y tiene que dar una respuesta distinta de cero.
+
+## 9. Aprendizaje nocturno (opcional, no activado)
+
+`BrisiLearn.gs` está apagado (`LEARN_ENABLED: false`) y no hay ninguna clave conectada, ni aquí ni en la demo. Si se activa:
+
+```
+navegador: «No estoy seguro» / «No es esto»
+  └─ logBrisiMiss()   rechaza al usuario de la demo · topes por usuario hora/día · anonimiza (nombres, códigos, números largos) · hash con sal del usuario
+       └─ hoja LEARN_SHEET_ID, pestaña «Brisi misses» (se guarda LEARN_KEEP_DAYS)
+activador (03:00) ── nightlyLearn()          a mano solo el propietario o ADMINS
+  ├─ como mucho LEARN_MAX_QUESTIONS, como mucho 5 por persona
+  ├─ una petición a la API de Claude (sin herramientas, salida estructurada; un reintento ante error de red / 429 / 5xx)
+  ├─ validateProposal_()   automática solo si añade una palabra desconocida, con confianza suficiente y vista LEARN_AUTO_MIN_SIGHTINGS veces
+  └─ pestaña «Brisi learned» (auto · review · approved · off) ── getBootstrap().learned ── navegador (lo vuelve a validar)
+```
+
+El modelo de seguridad completo y la puesta en marcha están en [APRENDIZAJE.md](APRENDIZAJE.md).

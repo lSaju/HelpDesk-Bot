@@ -13,8 +13,8 @@ It is off by default (`LEARN_ENABLED: false`) and the rest of Brisi works the sa
 ```
  day       Brisi is not sure, or the user presses "Not this"
              └─ logBrisiMiss()  → the question, ANONYMISED, goes to the tab "Brisi misses" of LEARN_SHEET_ID
- 03:00     nightlyLearn()  (time trigger)
-             ├─ up to LEARN_MAX_QUESTIONS new questions, one per distinct text
+ 03:00     nightlyLearn()  (time trigger; by hand only the owner or ADMINS)
+             ├─ up to LEARN_MAX_QUESTIONS new questions, one per distinct text, at most 5 from the same person
              ├─ ONE request to the Claude API: the questions + Brisi's vocabulary + the titles of its help cards
              ├─ answer in a fixed JSON shape (structured outputs): rewrite / kb_term / none
              ├─ validateProposal_()  checks every proposal in code  → "Brisi learned" tab (auto · review)
@@ -36,25 +36,29 @@ What Brisi can learn, and nothing else:
 |---|---|
 | The AI reaches data or systems | It has **no tools and no access**: it receives one text and returns JSON. Figures, sheets, users and e-mail stay in Apps Script. |
 | The API key leaks | Script property `ANTHROPIC_API_KEY`: never in the code, in git, in `config.js` or in the browser. Restrict outbound calls with `urlFetchWhitelist` (below). |
-| Personal data leaves the company | Questions are anonymised **before they are stored**: names of agents and offices, e-mails, phone numbers and long numbers are removed; no e-mail or name is kept, only the user's level. Kept `LEARN_KEEP_DAYS` (30) and then deleted. |
+| Personal data leaves the company | Questions are anonymised **before they are stored**: names of agents and offices, e-mails, phone numbers and long numbers are removed; capitalised words Brisi does not know (likely names of clients or streets) become `{name}`, names misspelt by one letter become `{agent}`, and reference codes are removed. No e-mail or name is kept: only the user's level and a salted hash (secret `LEARN_SALT` in Script properties, created on first use) used only to cap how much one person can log. The demo user (`DEMO_USER_EMAIL`) is never logged. Kept `LEARN_KEEP_DAYS` (30) and then deleted. |
 | Prompt injection in a question | Questions are sent as data and the output is validated in code: a phrase must appear in the question, a target may only use words of Brisi's vocabulary, a card must exist, only `[a-z0-9 ]`. "ignore previous instructions" cannot become a rule. |
-| A wrong rule breaks what worked | A rule is applied **on its own only** with confidence ≥ `LEARN_MIN_CONFIDENCE` **and** a word Brisi did not know, so it can only affect questions that failed before. Anything else waits in the sheet with status `review`. The browser checks this again. |
+| A wrong rule breaks what worked | A rule is applied **on its own only** with confidence ≥ `LEARN_MIN_CONFIDENCE` **and** a word Brisi did not know **and** a phrase seen on at least `LEARN_AUTO_MIN_SIGHTINGS` (3) different days or by that many people, so one bad question cannot teach it anything on its own and it can only affect questions that failed before. Anything else waits in the sheet with status `review`. The browser checks this again. |
 | Nothing the AI writes is shown to users | Rules only connect words to existing vocabulary and cards; answers and figures still come from Brisi's code. |
-| Costs run away | One request per night and only when there are new misses; at most `LEARN_MAX_QUESTIONS`; `nightlyLearn` runs once a day whoever calls it, and only the owner, ADMINS or the trigger can run it; misses are rate-limited per user. Add a monthly spend limit in the Claude Console. |
+| Costs run away | One request per night and only when there are new misses; at most `LEARN_MAX_QUESTIONS`; `nightlyLearn` runs once a day whoever calls it, and only the owner, ADMINS or the trigger can run it; misses are limited per user per hour and per day (`LEARN_MISS_PER_USER_PER_DAY`); a failed request is retried once, after 5 seconds, and only on a network error, 429 or 5xx. Add a monthly spend limit in the Claude Console. |
 | A hand edit of the sheet injects something | `learnedRules_()` validates every row again before sending it to the browser; the browser builds the pattern itself from `[a-z0-9 ]` only. |
 | Users do not know | Brisi's card "What happens to my questions" changes automatically and explains what is stored and for how long. |
 
 ## Cost
 
 One request per night with misses: about 3,200 tokens of fixed instructions (vocabulary and cards) plus about 25 per question,
-and up to about 4,000 tokens of output.
-
-| `LEARN_MODEL` | Night with 40 questions | Month (every night full) |
-|---|---|---|
-| `claude-opus-5-5` (default) | about 0.10 USD | about 3 USD at most |
-| `claude-haiku-5-5` | about 0.003 USD | under 0.10 USD |
+and up to about 4,000 tokens of output. A full night (`LEARN_MAX_QUESTIONS`, 40 by default) is therefore about 4,200 input
+and 4,000 output tokens. Multiply by the per-token prices of the model you choose in `LEARN_MODEL`, from the current price list
+at [claude.com/pricing](https://claude.com/pricing): with the smallest model a month is usually cents; with the largest, a few dollars at most.
+Set a monthly spend limit in the Claude Console in any case.
 
 Nights without new misses cost nothing (no request is made). Apps Script, the sheet and the trigger are free.
+
+## Before enabling it
+
+- **Access.** Enable it only with "Who has access: anyone in the domain". With a public "Anyone" deployment every visitor is the demo user, and those questions are not logged.
+- **Scopes.** With "Execute as: Me", the `spreadsheets` scope lets the script edit any sheet the deployer can edit. The code only opens `LEARN_SHEET_ID`, but deploy from an account that owns little else, or review the code before granting it.
+- **Quotas are a brake, not a guarantee.** The per-user counters live in `CacheService`, which Google may clear early.
 
 ## Setting it up (15 minutes)
 

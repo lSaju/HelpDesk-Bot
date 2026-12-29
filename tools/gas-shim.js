@@ -46,6 +46,7 @@
     DigestAlgorithm: { SHA_256: 'SHA_256', MD5: 'MD5' },
     // Not a real hash: it only needs to be stable for the simulation's keys
     computeDigest: (alg, s) => Array.from(String(s)).map((c, i) => (c.charCodeAt(0) * 31 + i) & 255),
+    sleep: () => {}, getUuid: () => 'uuid-' + Math.random().toString(36).slice(2),
     base64EncodeWebSafe: bytes => bytes.map(b => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b & 63]).join(''),
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

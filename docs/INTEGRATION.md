@@ -30,7 +30,8 @@ Also check how the app switches screens, whether there is a wrapper around `goog
 |---|---|---|
 | `src/BrisiNlu.html` | `BrisiNlu` | No |
 | `src/BrisiCore.html` | `BrisiCore` | No |
-| `src/BrisiMail.gs` | `BrisiMail.gs` | No (it uses `getConfig_()` and `requireUser_()`: adapt them to your access control) |
+| `src/BrisiMail.gs` | `BrisiMail.gs` | No (it uses `getConfig_()`, `requireUser_()`, `loadData_()` and `checkUserScope_()`: adapt them to your access control) |
+| `src/BrisiLearn.gs` | `BrisiLearn.gs` | No. Optional and off by default: leave it out if you do not want nightly learning ([LEARNING.md](LEARNING.md)) |
 | `src/BrisiAdapter.html` | `BrisiAdapter` | Yes: it is your adapter |
 | `src/BrisiKb.html` | `BrisiKb` | Yes: these are your articles |
 
@@ -116,7 +117,7 @@ One article per screen, figure, chart, filter and rule, plus the general ones: w
 
 ## 5. Email to the Analytics Team
 
-1. Copy `BrisiMail.gs` and adapt `requireUser_()` / `getConfig_()` to your project (or copy `Config.gs` and `Access.gs` as well).
+1. Copy `BrisiMail.gs` and adapt `requireUser_()`, `getConfig_()`, `loadData_()` and `checkUserScope_()` to your project (or copy `Config.gs` and `Access.gs` as well).
 2. Add `https://www.googleapis.com/auth/script.send_mail` to `oauthScopes` in `appsscript.json`.
 3. In the adapter: `sendReport: 'sendBrisiReport'`. Without it, Brisi opens a Gmail draft.
 

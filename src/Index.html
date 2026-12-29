@@ -51,6 +51,11 @@
     main { padding: 16px 14px 120px; }
     .top { flex-wrap: wrap; padding: 10px 14px; }
   }
+  /* Printing a screen: the figures only, in black on white */
+  @media print {
+    body { background: #fff; } nav.side, .top .lang, .filters .chip, .demo-bar { display: none !important; }
+    .layout { display: block; min-height: 0; } main { padding: 0; } .card, table.grid, .bars { border-color: #999; break-inside: avoid; }
+  }
 </style>
 </head>
 <body>

@@ -34,8 +34,10 @@
 .hb-go:hover, .hb-go:focus-visible { background: var(--ink, #303030); color: var(--on-ink, #fff); }
 .hb-bub a { color: var(--ink, #303030); font-weight: 700; }
 .hb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 36px; }
-.hb-chip { border: 1px solid var(--hairline, #e5e5e5); background: var(--surface, #fff); color: var(--ink, #303030); padding: 5px 10px; font-size: 13px; line-height: 18px; cursor: pointer; text-align: left; }
+.hb-chip { border: 1px solid var(--chip-border, #7d8e96); background: var(--surface, #fff); color: var(--ink, #303030); padding: 5px 10px; font-size: 13px; line-height: 18px; cursor: pointer; text-align: left; }
 .hb-chip:hover, .hb-chip:focus-visible { border-color: var(--ink, #303030); }
+.hb-chip:disabled, .hb-go:disabled, .hb-panel textarea:disabled { opacity: .55; cursor: default; }
+.hb-scroll { overflow-x: auto; max-width: 100%; }
 .hb-typing { display: inline-flex; gap: 4px; padding: 4px 0; } .hb-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted, #5e6b72); animation: hb-dot 1s infinite; }
 .hb-typing i:nth-child(2) { animation-delay: .15s; } .hb-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes hb-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
@@ -79,7 +81,7 @@
 .hb-tip::after { content: ""; position: absolute; right: -6px; bottom: 14px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink, #303030); }
 .hb-tip.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i { animation: none !important; transition: none !important; } }
-@media (max-width: 600px) { .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+@media (max-width: 600px) { .hb-form input { font-size: 16px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
 @media print { .hb-fab, .hb-tip, .hb-panel { display: none; } }
 </style>
 <script>
@@ -123,12 +125,14 @@
   const loc = () => (lang() === 'en' ? 'en-GB' : 'es-ES');
   // A figure that cannot be calculated (e.g. average fee with no closings) is null and is shown as "–", never as 0
   const NA = v => v == null || (typeof v === 'number' && !isFinite(v));
+  // Thousands always grouped (Spanish does not group 4-digit numbers by default: "1234" next to "12.345"), and a real minus sign
+  const nf = (v, max, min) => new Intl.NumberFormat(loc(), { maximumFractionDigits: max, minimumFractionDigits: min || 0, useGrouping: 'always' }).format(v).replace(/^-/, '−');
   const fmt = {
-    int: v => (NA(v) ? '–' : new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v)),
-    dec: (v, d) => (NA(v) ? '–' : new Intl.NumberFormat(loc(), { maximumFractionDigits: d == null ? 1 : d }).format(v)),
-    eur: v => (NA(v) ? '–' : new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v) + ' €'),
-    pct: v => (NA(v) ? '–' : new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(v * 100) + ' %'),
-    days: v => (NA(v) ? '–' : new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v) + (kbLang() === 'es' ? ' días' : ' days')),
+    int: v => (NA(v) ? '–' : nf(v, 0)),
+    dec: (v, d) => (NA(v) ? '–' : nf(v, d == null ? 1 : d)),
+    eur: v => (NA(v) ? '–' : nf(v, 0) + ' €'),
+    pct: v => (NA(v) ? '–' : nf(v * 100, 1) + ' %'),
+    days: v => (NA(v) ? '–' : nf(v, 0) + (kbLang() === 'es' ? ' días' : ' days')),
   };
 
   /* ---------- Texts (the project can override any of them with C.texts = { es: {...}, en: {...} }) ---------- */
@@ -136,7 +140,7 @@
     en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', send: 'Send',
       hello: 'Hi{who}! I am {bot}, your {app} assistant. Ask me what something means, how it is calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
-      what: 'What it is', how: 'How it is calculated', where: 'Where to find it', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
+      what: 'What it is', how: 'How it is calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
       thanks: 'You are welcome! Anything else?', bye: 'See you! I will be waiting at the bottom right.', general: 'General',
       fb_q: 'Is this what you were looking for?', fb_yes: 'Yes', fb_no: 'Not this', fb_thanks: 'Great, thanks!', fb_sorry: 'Sorry. What would you like to do?',
       unsure: 'I am not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
@@ -144,14 +148,14 @@
       rep_intro: 'I will send the {support} your question, my answer, the context and our conversation ({n} messages). You will get a copy. Do you want to add a comment?', rep_ph: 'Comment (optional): what you expected, the figure you see on screen…', rep_send: 'Send to the {support}', rep_cancel: 'Cancel',
       rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they will reply to you.', rep_fail: 'I could not send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I will not send it.', rep_hello: 'Hello, {support},',
       loading: 'Looking it up…', still: 'Still looking it up… the first query of the day can take up to a minute.', slow: 'I got no answer from the server. Try again in a moment; if it happens again, send it to the {support}.',
-      err: 'I could not get the figure right now. Try again in a moment.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters',
+      err: 'I could not get the figure right now. Try again in a moment.', err_user: 'I could not get that figure: {e}.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters',
       e_RATE_LIMIT: 'you have sent several questions in a short time; try again later', e_NOT_CONFIGURED: 'sending to the {support} is not set up', e_EMPTY: 'the question is empty',
       c_app: 'App', c_tab: 'Open screen', c_lang: 'Language', c_how: 'How {bot} understood it', c_figure: 'figure: {m} · period: {p}', c_help: 'help question → "{n}"',
       c_browser: 'Browser', c_user: 'User', c_access: 'access', c_when: 'Date and time', c_err: 'Technical error',
       g_noans: '({bot} did not find an answer)', g_intro: 'I am writing because {bot}, the {app} assistant, could not answer the question below correctly. The context and the conversation history are attached so you can review it and improve its answers.',
       g_q: 'QUESTION', g_c: 'COMMENT', g_a: 'ANSWER FROM {bot}', g_ctx: 'CONTEXT', g_h: 'CONVERSATION HISTORY', g_thanks: 'Many thanks. I look forward to your reply.', g_regards: 'Kind regards,',
       g_none: '(no messages)', g_cut: '(… {n} earlier messages left out for length)', g_subj: 'Unresolved question',
-      same_ly: 'same as the same period last year', pp: 'pts', from_zero: 'up from 0 in the same period last year', to_zero: 'down from {n} in the same period last year', dialog: '{bot}, the assistant', input_label: 'Your question for {bot}',
+      same_ly: 'unchanged vs the same period last year', pp: 'pts', from_zero: 'up from 0 in the same period last year', to_zero: 'down from {n} in the same period last year', dialog: '{bot}, the assistant', input_label: 'Your question for {bot}',
       e_NO_ACCESS: 'you do not have access to this app', e_INTERNAL: 'the server could not send it',
       talk_how: 'All good, thanks{who}! Ready to look up any figure for you. What do you need?', talk_thanks: 'You are welcome! Anything else?', talk_bye: 'See you! I will be waiting at the bottom right.',
       talk_ack: 'Great! Anything else? Ask me for a figure, a ranking or what something means.', talk_no: 'OK. Whenever you need a figure or an explanation, just ask.',
@@ -161,11 +165,13 @@
       talk_name: 'I am {bot}, the {app} assistant.', talk_rude: 'Sorry I did not help. Tell me in other words what you were looking for, or send it to the {support} and a person will answer you.',
       talk_whose: 'Whose? Tell me the name, for example: "and Lucía?" or "and the Ribera office?".',
       talk_human: 'Of course. I can send your question to the {support} with our conversation, and a person will answer you by email:',
-      talk_confused: 'No problem. Ask me in your own words, for example:', talk_nonsense: 'I did not catch that. You can ask me, for example:' },
+      talk_confused: 'No problem. Ask me in your own words, for example:', talk_nonsense: 'I did not catch that. You can ask me, for example:',
+      talk_oos: 'That is outside what I know: I only answer about the {app} (its figures, what they mean and where to find them). Ask me, for example, “visits last month”.',
+      talk_advice: 'I do not give business advice, but I can show you the figures that help you decide: your conversion, your listing rate, your best month or how you compare with last year. For example: “how am I doing?”.' },
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
-      what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
+      what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
       thanks: '¡De nada! ¿Algo más?', bye: '¡Hasta luego! Me tienes abajo a la derecha.', general: 'General',
       fb_q: '¿Es lo que buscabas?', fb_yes: 'Sí', fb_no: 'No es esto', fb_thanks: '¡Genial, gracias!', fb_sorry: 'Perdona. ¿Qué quieres hacer?',
       unsure: 'No estoy seguro de poder responder bien a esto.', maybe: '¿Quizá: {t}?', fb_rephrase: 'Preguntarlo de otra forma', fb_rephrase_t: 'Adelante: prueba con otras palabras, el periodo o el nombre.',
@@ -173,14 +179,14 @@
       rep_intro: 'Voy a enviar al {support} tu consulta, mi respuesta, el contexto y la conversación ({n} mensajes). Te llegará una copia. ¿Quieres añadir un comentario?', rep_ph: 'Comentario (opcional): qué esperabas, la cifra que ves en pantalla…', rep_send: 'Enviar al {support}', rep_cancel: 'Cancelar',
       rep_ok: 'Enviado al {support} ({to}). Tienes una copia en tu correo ({cc}); te responderán a ti.', rep_fail: 'No he podido enviarlo desde la app ({e}). Puedo abrirlo como borrador en Gmail.', rep_gmail: 'Abrir en Gmail', rep_cancelled: 'Vale, no lo envío.', rep_hello: 'Hola, {support}:',
       loading: 'Consultando…', still: 'Sigo consultando… la primera consulta del día puede tardar hasta un minuto.', slow: 'No me ha llegado respuesta del servidor. Prueba de nuevo en un momento; si vuelve a pasar, envíalo al {support}.',
-      err: 'Ahora no he podido sacar la cifra. Prueba en un momento.', caps_t: 'Esto es lo que sé hacer:', vs_ly: 'vs mismo periodo del año anterior', filters: 'Filtros',
+      err: 'Ahora no he podido sacar la cifra. Prueba en un momento.', err_user: 'No he podido sacar esa cifra: {e}.', caps_t: 'Esto es lo que sé hacer:', vs_ly: 'vs mismo periodo del año anterior', filters: 'Filtros',
       e_RATE_LIMIT: 'has enviado muchas consultas en poco tiempo; prueba dentro de un rato', e_NOT_CONFIGURED: 'el envío al {support} no está configurado', e_EMPTY: 'falta la consulta',
       c_app: 'Aplicación', c_tab: 'Pantalla abierta', c_lang: 'Idioma', c_how: 'Cómo lo ha entendido {bot}', c_figure: 'cifra: {m} · periodo: {p}', c_help: 'pregunta de ayuda → «{n}»',
       c_browser: 'Navegador', c_user: 'Usuario', c_access: 'acceso', c_when: 'Fecha y hora', c_err: 'Error técnico',
       g_noans: '({bot} no encontró una respuesta)', g_intro: 'Os escribo porque {bot}, el asistente de {app}, no ha resuelto correctamente la consulta que indico a continuación. Os adjunto el contexto y el historial de la conversación para que podáis revisarlo y mejorar sus respuestas.',
       g_q: 'CONSULTA', g_c: 'COMENTARIO', g_a: 'RESPUESTA DE {bot}', g_ctx: 'CONTEXTO', g_h: 'HISTORIAL DE LA CONVERSACIÓN', g_thanks: 'Muchas gracias. Quedo a la espera de vuestra respuesta.', g_regards: 'Un saludo,',
       g_none: '(sin mensajes)', g_cut: '(… {n} mensajes anteriores omitidos por longitud)', g_subj: 'Consulta sin resolver',
-      same_ly: 'igual que el mismo periodo del año anterior', pp: 'pts', from_zero: 'sube desde 0 en el mismo periodo del año anterior', to_zero: 'baja desde {n} en el mismo periodo del año anterior', dialog: '{bot}, el asistente', input_label: 'Tu pregunta para {bot}',
+      same_ly: 'sin cambios respecto al mismo periodo del año anterior', pp: 'pts', from_zero: 'sube desde 0 en el mismo periodo del año anterior', to_zero: 'baja desde {n} en el mismo periodo del año anterior', dialog: '{bot}, el asistente', input_label: 'Tu pregunta para {bot}',
       e_NO_ACCESS: 'no tienes acceso a esta aplicación', e_INTERNAL: 'el servidor no ha podido enviarlo',
       talk_how: '¡Todo bien, gracias{who}! Listo para buscarte cualquier cifra. ¿Qué necesitas?', talk_thanks: '¡De nada! ¿Algo más?', talk_bye: '¡Hasta luego! Me tienes abajo a la derecha.',
       talk_ack: '¡Genial! ¿Algo más? Pídeme una cifra, un ranking o qué significa algo.', talk_no: 'Vale. Cuando necesites una cifra o una explicación, pregúntame.',
@@ -190,7 +196,9 @@
       talk_name: 'Soy {bot}, el asistente de {app}.', talk_rude: 'Perdona si no te he ayudado. Dime con otras palabras qué buscabas o envíalo al {support} y te responderá una persona.',
       talk_whose: '¿De quién? Dime el nombre, por ejemplo: «¿y Lucía?» o «¿y la oficina Ribera?».',
       talk_human: 'Claro. Puedo enviar tu pregunta al {support} con nuestra conversación, y una persona te responderá por correo:',
-      talk_confused: 'Sin problema. Pregúntame con tus palabras, por ejemplo:', talk_nonsense: 'No te he entendido. Puedes preguntarme, por ejemplo:' },
+      talk_confused: 'Sin problema. Pregúntame con tus palabras, por ejemplo:', talk_nonsense: 'No te he entendido. Puedes preguntarme, por ejemplo:',
+      talk_oos: 'Eso se sale de lo que sé: solo respondo sobre {app} (sus cifras, qué significan y dónde están). Pregúntame, por ejemplo, «visitas del mes pasado».',
+      talk_advice: 'No doy consejos de negocio, pero sí te enseño las cifras que ayudan a decidir: tu conversión, tu tasa de captación, tu mejor mes o cómo vas respecto al año pasado. Por ejemplo: «¿cómo voy?».' },
   };
   UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
   UI.pt = Object.assign({}, UI.en, { sub: 'O seu assistente de {app}', send: 'Enviar' });
@@ -344,7 +352,7 @@
   const FAB_TX = {
     en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I am {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I am here if you need me', hi: 'Hi{who}! Need a figure?',
       search: ['Looks like you are looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure does not add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
-    es: { aria: 'Abrir a {bot}, el asistente de {app}', intro: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Haz clic en mí y pregúntame cualquier cifra o duda.', hover: '¡Pregúntame!', back: 'Aquí sigo si me necesitas', hi: '¡Hola{who}! ¿Te busco alguna cifra?',
+    es: { aria: 'Abrir {bot}, el asistente de {app}', intro: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Haz clic en mí y pregúntame cualquier cifra o duda.', hover: '¡Pregúntame!', back: 'Aquí sigo si me necesitas', hi: '¡Hola{who}! ¿Te busco alguna cifra?',
       search: ['Parece que buscas una cifra. ¿Te ayudo?'], think: ['¡Idea! Pregúntame cómo se calcula una cifra.'], point: ['Si una cifra no te cuadra, pregúntame.'], tap: ['Toc, toc… ¿Sigues ahí?'], stretch: ['Uf, cuántos datos hoy…'], wave: ['¡Hola{who}! ¿Te busco alguna cifra?'] },
   };
   function fx(k) {
@@ -404,7 +412,7 @@
     what: /\b(que (es|son|significa|significan|quiere decir|incluye|cuenta)|significa|definicion|what (is|are|does|do|s)|meaning|define|counts? as|cuenta como|se considera|what counts|includes?|incluye|difference|diferencia)\b/,
     data: /\b(cuant[oa]s?|how (many|much)|dime (el|la|los|las) (cifra|numero|total)|que (cifra|numero|total)|numero (de|total)|number of)\b/,
     hello: /^(hola|buenas|buenos dias|buenas tardes|hello|hi|hey|bon dia|ola)\b/,
-    caps: /\b(que (sabes|puedes) hacer|que haces|en que (me )?(puedes )?ayudar|como funcionas|quien eres|que (te )?puedo preguntar|dame ejemplos|what can you do|who are you|what can i ask|what do you know|give me examples|how do you work|para que sirves|what are you for|me puedes ayudar|puedes ayudarme|me ayudas|can you help( me)?|could you help( me)?)\b|^(help|ayuda|ayudame|help me|i need help|necesito ayuda|socorro|menu|options|opciones|info)( please| porfavor| brisi)?$/,
+    caps: /\b(que (sabes|puedes) hacer|que haces|en que (me )?(puedes )?ayudar|como funcionas|quien eres|que (te )?puedo preguntar(te)?|que se te puede preguntar|dame ejemplos|what can you do|who are you|what can i ask|what do you know|give me examples|how do you work|para que sirves|what are you for|me puedes ayudar|puedes ayudarme|me ayudas|can you help( me)?|could you help( me)?)\b|^(help|ayuda|ayudame|help me|i need help|necesito ayuda|socorro|menu|options|opciones|info)( please| porfavor| brisi)?$/,
     thanks: /\b(gracias|thanks|thank you|merci|grazie|obrigad)/,
     bye: /\b(adios|hasta luego|bye|goodbye|see you|chao|ciao)\b/,
   };
@@ -420,6 +428,7 @@
     ['no', /^(no|nope|nah|no thanks|no thank you|no gracias|nada|nothing|nothing else|that s all|thats all|that is all|eso es todo|nada mas|ya esta|es todo|no es nada|de momento no|not now|ahora no)$/],
     ['laugh', /^((ha){2,}|(ja){2,}|(je){2,}|(ji){2,}|lol|lmao|rofl|xd|xdd|jaja\w*|haha\w*|jeje\w*)$/],
     ['joke', /\b(joke|jokes|chiste|chistes|make me laugh|hazme reir|something funny|algo gracioso)\b/],
+    ['oos', /\b(capital (of|de)|who (won|invented|discovered|is the president)|quien (gano|invento|descubrio|es el presidente)|write (me )?(a |an )?(poem|story|essay|song)|escribe(me)? (un|una) (poema|cuento|historia|cancion|redaccion)|translate|traduce(me)?|recipe|receta|football|futbol|bitcoin|stock market|la bolsa|horoscope|horoscopo|meaning of life|sentido de la vida)\b/],
     ['weather', /\b(weather|weather forecast|temperature|raining|rain today|que tiempo hace|tiempo hace|va a llover|llueve|temperatura|el tiempo hoy)\b/],
     ['bot', /^(are you (a )?(robot|bot|human|person|real|machine)|you are a (robot|bot)|eres (un |una )?(robot|bot|humano|humana|persona|maquina|real)|hay alguien( ahi)?|is anyone there|is somebody there)$/],
     ['name', /^(what is your name|what s your name|whats your name|your name|como te llamas|cual es tu nombre|tu nombre)$/],
@@ -497,14 +506,14 @@
   const monthAt = (words, i) => {
     const x = words[i]; if (!x || x.length < 3) return -1;
     const m = MONTHS.findIndex(a => a.indexOf(x) >= 0); if (m < 0) return -1;
-    if (AMBIG[x]) { const prev = words[i - 1] || '', next = words[i + 1] || ''; if (!(PREP.test(prev) || /^(20\d\d|\d{1,2})$/.test(next) || /^(20\d\d|\d{1,2})$/.test(prev))) return -1; }
+    if (AMBIG[x]) { const prev = words[i - 1] || '', next = words[i + 1] || ''; if (!(PREP.test(prev) || /^(20\d\d|\d{1,2})$/.test(next) || /^(20\d\d|\d{1,2})$/.test(prev) || MONTHS.some(a => a.indexOf(prev) >= 0))) return -1; }
     return m;
   };
   const NUMW = { one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, couple: 2,
     un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
   const num = s => (/^\d+$/.test(s) ? +s : NUMW[s] || null);
   const ORD = { first: 1, '1st': 1, primer: 1, primero: 1, '1er': 1, '1o': 1, second: 2, '2nd': 2, segundo: 2, '2o': 2, third: 3, '3rd': 3, tercer: 3, tercero: 3, '3er': 3, '3o': 3, fourth: 4, '4th': 4, cuarto: 4, '4o': 4 };
-  const PERIOD_CUE = /\b(fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d)\b/;
+  const PERIOD_CUE = /\b(fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d|semana santa|easter|pascua|puente|black friday|bank holiday|festivos?|holidays?)\b/;
 
   function period(n) {
     const t = today(), Y = t.getFullYear(), M = t.getMonth() + 1, L = kbLang(), MN = MNAME[L], es = L === 'es';
@@ -512,6 +521,10 @@
     let w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
     // "the last couple of months", "los ultimos un par de meses", "over the past year" (rolling 12 months)
     w = w.replace(/ (a )?couple of /g, ' 2 ').replace(/ (un )?par de /g, ' 2 ').replace(/ (over|in|during|for|throughout) the past year | (el )?ultimo ano /g, ' last 12 months ').replace(/ (the )?past week /g, ' last 7 days ').replace(/ (the )?past month /g, ' last 30 days ');
+    // "1T", "2t 2026", "3Q", "2º trimestre", "1.er trimestre", "4th quarter" → t1..t4
+    w = w.replace(/ ([1-4])[tq] /g, ' t$1 ').replace(/ ([1-4]) ?(?:o|a|er|nd|rd|th|st)? (?:quarter|trimestre) /g, ' t$1 ');
+    // "desde principios de año hasta finales de marzo", "from the start of the year to the end of March" → "enero hasta marzo"
+    w = w.replace(/ (?:desde |from )?(?:el |the )?(?:principio|principios|inicio|comienzo|start|beginning)s? (?:de |del |of )?(?:the |el )?(?:ano|year) (hasta|a|al|to|until|till|through) (?:(?:el |the )?(?:final|finales|fin|end) (?:de |del |of )?)?/g, ' enero $1 ');
     // "15 March", "15 de marzo de 2025", "March 15th" → the same date token as 15/03(/2025)
     const MW = MONTHS.map(a => a.filter(x => x.length > 3 || !AMBIG[x]).join('|')).join('|');
     const mIdx = x => MONTHS.findIndex(a => a.indexOf(x) >= 0) + 1;
@@ -521,8 +534,14 @@
     w = w.replace(new RegExp(' (top|los|las|mejores|peores|primeros|best|worst)? ?(\\d{1,2})(?:st|nd|rd|th)? (?:de |of )?(' + MW + ')(?: (?:de |del |of )?(20\\d\\d))?(?= )', 'g'),
       (all, pre, d, mo, y) => (pre ? all : ' d' + d + 'x' + mIdx(mo) + 'y' + (y || '')));
     w = w.replace(new RegExp(' (' + MW + ') (\\d{1,2})(?:st|nd|rd|th)?(?: (20\\d\\d))?(?= )', 'g'), (all, mo, d, y) => ' d' + d + 'x' + mIdx(mo) + 'y' + (y || ''));
+    // "from 1 November to today", "desde marzo hasta hoy": "today" is the end of the range, not the period
+    const TO_TODAY = / (?:to|until|till|through|up to|hasta|al?) (?:today|now|date|hoy|ahora|la fecha|el dia de hoy) /;
+    if (TO_TODAY.test(w) && (/ d\d{1,2}x/.test(w) || new RegExp(' (' + MW + ') ').test(w))) { w = w.replace(TO_TODAY, ' '); if (!/ (since|desde|from|a partir del?) /.test(w)) w = ' since' + w; }
     const words = w.trim().split(' ');
     const has = rx => rx.test(w);
+    // "excluding December", "sin contar agosto": not supported → said so
+    if (new RegExp(' (excluding|except|apart from|without|sin contar|excepto|salvo|quitando|menos) (el |la |los |las |de |the )?(' + MW + '|spring|summer|autumn|winter|primavera|verano|otono|invierno|weekends?|fines de semana|findes) ').test(w))
+      return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, kind: 'ytd', unknown: true, explicit: false };
     // "before summer", "after March": not supported → said so, never replaced silently by another period
     if (/ (antes del?|before|despues del?|after|tras el|tras la) /.test(w) && (new RegExp(' (' + MW + '|spring|summer|autumn|winter|primavera|verano|otono|invierno|navidad|christmas|easter|semana santa) ').test(w)))
       return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, kind: 'ytd', unknown: true, explicit: false };
@@ -553,6 +572,11 @@
         : has(/ (quarter|trimestre) /) ? lab('', 'next quarter', 'el próximo trimestre') : has(/ (year|ano) /) ? lab('', 'next year', 'el año que viene') : lab('', 'tomorrow', 'mañana');
       return { year: Y, months: null, label, kind: 'future', future: true, explicit: true };
     }
+    // ---- "This time last year": 1 January to today's date, one year ago
+    if (has(/ (this time last year|same time last year|by this time last year|a estas alturas (del|el) ano pasado|por estas fechas (del|el) ano pasado|el ano pasado por estas fechas|el ano pasado a estas alturas) /)) {
+      const e = D(Y - 1, M, Math.min(t.getDate(), last(Y - 1, M)));
+      return out(D(Y - 1, 1, 1), e, (Y - 1) + (es ? ' hasta el ' : ' to ') + e.getDate() + ' ' + MN[e.getMonth()].slice(0, 3), 'range', { ytdLast: true });
+    }
     // ---- Days
     if (has(/ (hoy|today|avui|this morning|esta manana|so far today) /)) return out(T0, T0, es ? 'hoy' : 'today', 'day');
     if (has(/ (anteayer|antes de ayer|antier|day before yesterday) /)) { const d = new Date(T0); d.setDate(d.getDate() - 2); return out(d, d, es ? 'anteayer' : 'the day before yesterday', 'day'); }
@@ -576,6 +600,10 @@
         if (a) {
           if (has(/ (since|desde|from|a partir del?) /)) return out(a, T0 < a ? a : T0, lab(short(a), 'since {s}', 'desde el {s}'), 'range');
           if (has(/ (until|till|up to|hasta) /)) return out(D(a.getFullYear(), 1, 1), a, lab(short(a), 'until {s}', 'hasta el {s}'), 'range');
+          if (has(/ (week of|week starting|week beginning|semana del?|semana que empieza el) d\d/)) {
+            const s0 = new Date(a); s0.setDate(s0.getDate() - (s0.getDay() + 6) % 7); const e = new Date(s0); e.setDate(e.getDate() + 6);
+            return out(s0, e > T0 ? T0 : e, lab(short(s0), 'week of {s}', 'semana del {s}'), 'week');
+          }
           return out(a, a, short(a), 'day');
         }
       }
@@ -634,6 +662,7 @@
     if (q || qRel) {
       let y, k;
       if (q) { k = q; y = fixed((q - 1) * 3 + 1 > M ? Y - 1 : Y); if (/ ((last|previous|past) year|(ano|year) (pasado|anterior)|the year before|el ano pasado) /.test(w)) y = Y - 1; }
+      else if (qRel === 2 && (m = w.match(/ (?:de|del|of|in|en) (20\d\d) /)) && +m[1] < Y) { k = 4; y = +m[1]; }       // "el último trimestre de 2024" = Q4 2024
       else { const cur = Math.ceil(M / 3); k = qRel === 1 ? cur : cur === 1 ? 4 : cur - 1; y = qRel === 2 && cur === 1 ? Y - 1 : Y; }
       const ms = [k * 3 - 2, k * 3 - 1, k * 3];
       return months(y, ms, (es ? 'T' : 'Q') + k + ' ' + y + ' (' + MN[ms[0] - 1].slice(0, 3) + '–' + MN[ms[2] - 1].slice(0, 3) + ')', 'quarter');
@@ -667,7 +696,7 @@
       const y = / ((last|previous|past) year|(ano|year) (pasado|anterior)|the year before|el ano pasado) /.test(w) ? Y - 1 : Y;
       return months(y, [M], MN[M - 1] + ' ' + y, 'month');
     }
-    if (has(/ (mes pasado|last month|previous month|mes anterior|el otro mes|mes passat|ultimo mes) /)) { const d = new Date(Y, t.getMonth() - 1, 1); return months(d.getFullYear(), [d.getMonth() + 1], MN[d.getMonth()] + ' ' + d.getFullYear(), 'month'); }
+    if (has(/ (mes pasado|last month|previous month|prior month|the month before|mes anterior|el otro mes|mes passat|ultimo mes) /)) { const d = new Date(Y, t.getMonth() - 1, 1); return months(d.getFullYear(), [d.getMonth() + 1], MN[d.getMonth()] + ' ' + d.getFullYear(), 'month'); }
     const found = []; words.forEach((x, i) => { const k = monthAt(words, i); if (k >= 0) found.push({ i, k: k + 1 }); });
     const yr = w.match(/ (20\d\d) /), explicitYear = yr ? +yr[1] : null;
     // "since March" / "desde marzo" = from 1 March (its last occurrence) to today
@@ -684,7 +713,8 @@
     if (found.length >= 2) {
       const a = found[0], b = found[1], between = words.slice(a.i + 1, b.i).filter(x => !/^20\d\d$/.test(x));
       const isRange = between.length === 1 && /^(to|a|al|hasta|till|until|through|thru)$/.test(between[0]) ||
-        between.length === 1 && /^(and|y|e)$/.test(between[0]) && /^(between|entre)$/.test(words[a.i - 1] || '');
+        between.length === 1 && /^(and|y|e)$/.test(between[0]) && /^(between|entre)$/.test(words[a.i - 1] || '') ||
+        b.i === a.i + 1 && found.length === 2;                          // "ene-mar", "jan-mar"
       if (isRange) {
         const ya = (words[a.i + 1] || '').match(/^20\d\d$/) ? +words[a.i + 1] : null, yb = (words[b.i + 1] || '').match(/^20\d\d$/) ? +words[b.i + 1] : null;
         const wrap = a.k > b.k;
@@ -692,7 +722,8 @@
         if (ya && yb) { y1 = ya; y2 = yb; }
         else if (yb || explicitYear) { y2 = yb || explicitYear; y1 = wrap ? y2 - 1 : y2; }
         else if (ya) { y1 = ya; y2 = wrap ? y1 + 1 : y1; }
-        else { y1 = a.k <= M ? Y : Y - 1; y2 = wrap ? y1 + 1 : y1; }              // the most recent occurrence that has started
+        else if (wrap) { y2 = b.k < M ? Y : Y - 1; y1 = y2 - 1; }                   // "November to February": the last one that has ended, never into the future
+        else { y1 = a.k <= M ? Y : Y - 1; y2 = y1; }                                   // the most recent occurrence that has started
         if (y1 === y2) { const ms = []; for (let i = a.k; i <= b.k; i++) ms.push(i); return months(y1, ms, MN[a.k - 1] + ' – ' + MN[b.k - 1] + ' ' + y1, 'months'); }
         return out(D(y1, a.k, 1), D(y2, b.k, last(y2, b.k)), MN[a.k - 1] + ' ' + y1 + ' – ' + MN[b.k - 1] + ' ' + y2, 'range');
       }
@@ -705,10 +736,14 @@
       return months(y, ms, ms.map(i => MN[i - 1]).join(', ') + ' ' + y, ms.length === 1 ? 'month' : 'months');
     }
     // ---- Years
+    if ((m = w.match(/ (?:from|desde|de|del|between|entre) (20\d\d) (?:to|a|al|hasta|until|till|through|and|y) (20\d\d) /)) && +m[1] < +m[2])
+      return out(D(+m[1], 1, 1), +m[2] >= Y ? T0 : D(+m[2], 12, 31), m[1] + ' – ' + m[2], 'range');
+    if (explicitYear && explicitYear < Y && new RegExp(' (since|desde|from|a partir de|a partir del) (el )?(ano )?' + explicitYear + ' ').test(w))
+      return out(D(explicitYear, 1, 1), T0, lab(String(explicitYear), 'since {s}', 'desde {s}'), 'range');
     if (explicitYear) return { year: explicitYear, months: null, label: String(explicitYear), kind: 'year', explicit: true, future: explicitYear > Y, ytd: explicitYear === Y };
     if (has(/ (since|desde) (last year|el ano pasado|ano pasado|the start of last year) /)) return out(D(Y - 1, 1, 1), T0, es ? 'desde el 1 ene ' + (Y - 1) : 'since 1 Jan ' + (Y - 1), 'range');
     if (has(/ (year before last|ano antepasado|antepasado) /)) return { year: Y - 2, months: null, label: String(Y - 2), kind: 'year', explicit: true, future: false };
-    if (has(/ (ano pasado|last year|previous year|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
+    if (has(/ (ano pasado|last year|previous year|prior year|the year before|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
     const ytdWords = has(/ (this year|este ano|ytd|year to date|aquest any|so far|(since|from) the (start|beginning) of (the|this) year|(desde|a partir de) (el )?(principio|principios|inicio|comienzo) (de|del) ano|en lo que va de ano|lo que va de ano|lo que llevamos de ano|en el ano) /);
     return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, kind: 'ytd', explicit: ytdWords, unknown: !ytdWords && PERIOD_CUE.test(w) };
   }
@@ -747,7 +782,7 @@
     const msg = String((err && (err.message || err)) || 'error').slice(0, 300);
     LAST_ERR = msg + (err && err.stack ? ' | ' + String(err.stack).split('\n').slice(1, 4).map(s => s.trim()).join(' | ') : '');
     try { console.error(BOT(), err); } catch (e) { /* nothing */ }
-    bot([el('p', { text: ui('err') }), el('p', { style: 'font-size:12px;color:var(--ink-muted,#5e6b72)', text: msg })]);
+    bot(el('p', { text: err && err.user ? ui('err_user', { e: msg.replace(/[.\s]+$/, '') }) : ui('err') }));   // technical details only go to the support email
     const q = (HISTORY.filter(h => h.who === 'user').slice(-1)[0] || {}).text || '';
     LAST = { q, a: '' };
     chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]);
@@ -758,7 +793,7 @@
   function goButton(tab, preset) {
     if (!tab || !C.go || !(C.tabs || []).some(t => t.id === tab)) return null;
     const b = el('button', { class: 'hb-go', type: 'button', text: ui('go', { tab: tabName(tab) }) + ' →' });
-    b.addEventListener('click', () => C.go(tab, preset));
+    b.addEventListener('click', () => { C.go(tab, preset); if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) close(); });   // on a phone the chat covers the screen
     return b;
   }
 
@@ -775,13 +810,13 @@
     if (m.unit === 'pct') {
       const pp = Math.round(Math.round(value * 1000) - Math.round(compare * 1000)) / 10;
       if (pp === 0) return { cls: 'hb-same', text: '= ' + ui('same_ly') + ' (' + f(compare) + ')' };
-      return { cls: (m.lower ? pp < 0 : pp > 0) ? 'hb-up' : 'hb-down', text: (pp > 0 ? '↗ +' : '↘ ') + new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(pp) + ' ' + ui('pp') + ly };
+      return { cls: (m.lower ? pp < 0 : pp > 0) ? 'hb-up' : 'hb-down', text: (pp > 0 ? '↗ +' : '↘ ') + nf(pp, 1, 1) + ' ' + ui('pp') + ly };
     }
     if (value === compare) return { cls: 'hb-same', text: '= ' + ui('same_ly') + ' (' + f(compare) + ')' };
     if (!compare) return { cls: (m.lower ? value < 0 : value > 0) ? 'hb-up' : 'hb-down', text: '↗ ' + ui('from_zero') };
     if (!value) return { cls: m.lower ? 'hb-up' : 'hb-down', text: '↘ ' + ui('to_zero').replace('{n}', f(compare)) };
     const d = (value - compare) / Math.abs(compare);
-    return { cls: (m.lower ? d < 0 : d > 0) ? 'hb-up' : 'hb-down', text: (d > 0 ? '↗ +' : '↘ ') + fmt.pct(d) + ly };
+    return { cls: (m.lower ? d < 0 : d > 0) ? 'hb-up' : 'hb-down', text: (d > 0 ? '↗ +' : '↘ ') + nf(d * 100, 1, 1) + ' %' + ly };
   }
   function figureAnswer(m, scope, v, x) {
     x = x || {};
@@ -794,7 +829,7 @@
       tb.appendChild(el('thead', {}, [hr]));
       const body = el('tbody');
       o.table.rows.forEach(r => { const tr = el('tr'); r.forEach((c, i) => tr.appendChild(el(i ? 'td' : 'th', i ? { class: 'hb-n', text: c } : { scope: 'row', text: c }))); body.appendChild(tr); });
-      tb.appendChild(body); parts.push(tb);
+      tb.appendChild(body); parts.push(el('div', { class: 'hb-scroll' }, [tb]));
     } else if (o.rows && o.rows.length) {
       const ol = el('ol', { style: 'margin:4px 0 0;padding-left:20px' });
       o.rows.forEach(r => ol.appendChild(el('li', {}, [r[0] + ': ', el('b', { text: f(r[1]) })])));
@@ -829,6 +864,7 @@
     acts.push({ label: ui('fb_rephrase'), run: () => { bot(el('p', { text: ui('fb_rephrase_t') })); input.focus(); } });
     acts.push({ label: ui('send_data') + ' →', run: () => sendToData(q) });
     chips(acts);
+    const first = log && log.lastChild && log.lastChild.querySelector && log.lastChild.querySelector('.hb-chip'); if (first && !best) first.focus();
   }
   /** How Brisi understood the question, for the support team: the figure and period, or the help search it ran. */
   function understood(it, m) {
@@ -849,10 +885,10 @@
     if (!C.sendReport) return gmailDraft(q, '');
     const ans = LAST && LAST.q === q && LAST.a ? LAST.a.replace(/\s+\n/g, '\n').slice(0, 1500) : '';
     const hist = HISTORY.slice(), err = LAST_ERR;
-    const txt = el('textarea', { rows: '3', maxlength: '1000', placeholder: ui('rep_ph'), 'aria-label': ui('rep_ph'), style: 'width:100%;box-sizing:border-box;margin:8px 0;border:1px solid #7d8e96;padding:6px 8px;font:13px/18px inherit;resize:vertical' });
+    const txt = el('textarea', { rows: '3', maxlength: '1000', placeholder: ui('rep_ph'), 'aria-label': ui('rep_ph'), style: 'width:100%;box-sizing:border-box;margin:8px 0;border:1px solid #7d8e96;padding:6px 8px;font:inherit;font-size:13px;line-height:18px;resize:vertical' });
     const send = el('button', { class: 'hb-go', type: 'button', style: 'margin-top:0;background:var(--brand,#0e7c86);color:#fff;border-color:var(--brand,#0e7c86)', text: ui('rep_send') + ' →' });
-    const cancel = el('button', { class: 'hb-chip', type: 'button', style: 'margin-left:6px', text: ui('rep_cancel') });
-    bot([el('p', { text: ui('rep_intro', { n: hist.length }) }), txt, el('div', {}, [send, cancel])]);
+    const cancel = el('button', { class: 'hb-chip', type: 'button', text: ui('rep_cancel') });
+    bot([el('p', { text: ui('rep_intro', { n: hist.length }) }), txt, el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, [send, cancel])]);
     const done = () => { txt.disabled = true; send.disabled = true; cancel.disabled = true; };
     cancel.addEventListener('click', () => { done(); bot(el('p', { text: ui('rep_cancelled') })); input.focus(); });
     send.addEventListener('click', () => {
@@ -899,7 +935,7 @@
     if ((it.data && e.metric) || it.where) order = ['where', 'what', 'how']; else if (it.how) order = ['how', 'what', 'where'];
     order.forEach((k, i) => {
       const txt = pick(e[k], L); if (!txt) return;
-      const sec = el('div', { class: 'hb-sec' }, [el('b', { text: ui(k) })]);
+      const sec = el('div', { class: 'hb-sec' }, [el('b', { text: ui(e.metric ? k : 'g_' + k) })]);
       if (i === 0 && k === 'where' && it.data && e.metric) sec.appendChild(el('p', { text: ui('data_note') }));
       const p = el('p'); p.innerHTML = MAIL() ? esc(txt).split(esc(MAIL())).join(mailLink()) : esc(txt); sec.appendChild(p); parts.push(sec);
     });
@@ -922,8 +958,15 @@
     const ul = el('ul', { style: 'margin:4px 0 0;padding-left:18px' }); caps.forEach(c => ul.appendChild(el('li', { text: c })));
     bot([el('p', { text: ui('caps_t') }), ul]); suggestions();
   }
+  /** "Good morning" gets "Good morning, Lucía!", "buenas tardes" gets "¡Buenas tardes, Lucía!" */
+  function greetBack(q) {
+    const n = norm(q), h = ui('hello');
+    const G = [[/good morning|^morning/, 'Good morning'], [/good afternoon/, 'Good afternoon'], [/good evening|^evening/, 'Good evening'],
+      [/buenos dias|buen dia/, '¡Buenos días'], [/buenas tardes/, '¡Buenas tardes'], [/buenas noches/, '¡Buenas noches']].find(g => g[0].test(n));
+    return G ? h.replace(/^¡?(Hi|Hola)/, G[1]) : h;
+  }
   function talkAnswer(key, q) {
-    if (key === 'hello') { bot(el('p', { text: ui('hello') })); return suggestions(); }
+    if (key === 'hello') { bot(el('p', { text: greetBack(q) })); return suggestions(); }
     if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(); }
     bot(el('p', { text: ui('talk_' + key) }));
     if (key === 'rude' || key === 'human') chips([{ label: ui('send_data') + ' →', run: () => sendToData((HISTORY.filter(h => h.who === 'user').slice(-2)[0] || {}).text || q) }]);
@@ -946,7 +989,7 @@
       const P = C.plan(it, ctx === undefined ? CTX : ctx, API);
       if (P && P.type === 'card') {                                   // the adapter names the help card itself
         const x = index().items.find(i => i.e.id === P.id);
-        if (x) return { type: 'kb', e: x.e, rel: [], it, ctx: null };
+        if (x) return { type: 'kb', e: x.e, rel: [], it, ctx: null, send: !!P.send };
       } else if (P) return Object.assign({ it }, P);
     } else if (m && !(it.what || it.how || it.where)) {
       const scope = (C.period || period)(it.n), deny = C.guard && C.guard(scope, m, it.n, q);
@@ -974,10 +1017,11 @@
       const it = d.it;
       if (d.type === 'talk') return talkAnswer(d.key, q);
       if (d.type === 'caps') return capsAnswer();
-      if (d.type === 'deny') return bot(el('p', { text: d.text }));
+      if (d.type === 'deny' || d.type === 'info') { bot(el('p', { text: d.text })); if (d.send) chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]); return; }
       if (d.type === 'unsure') { LAST = { q, a: '' }; return notThis(q, true); }
       if (d.type === 'kb') {
         answer(d.e, it);
+        if (d.send) { LAST = { q, a: lastBotText() }; chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]); return; }   // a problem to report: straight to the send button
         if (d.rel.length) {
           log.appendChild(el('div', { class: 'hb-chips', style: 'font-size:12px;color:var(--ink-muted,#5e6b72)', text: ui('also') }));
           chips(d.rel.map(e => ({ label: pick(e.title, kbLang()) + (e.tab !== 'general' ? ' · ' + tabName(e.tab) : ''), run: () => { user(pick(e.title, kbLang())); answer(e, it); } })));
@@ -1002,6 +1046,7 @@
     const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
     input.placeholder = ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
+    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
   }
   const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select, a[href], [tabindex]:not([tabindex="-1"])';
   function build() {

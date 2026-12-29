@@ -36,7 +36,11 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
     const o = { withSuccessHandler: f => chain(f, ko), withFailureHandler: f => chain(ok, f) };
     ['getBootstrap', 'getSummary', 'getRanking', 'getTrend', 'sendBrisiReport', 'logBrisiMiss'].forEach(fn => {
       o[fn] = (...a) => setTimeout(() => {
-        try { const r = JSON.parse(JSON.stringify(window[fn](...JSON.parse(JSON.stringify(a))))); ok && ok(r); } catch (e) { ko && ko(e); }
+        try {
+          const r = JSON.parse(JSON.stringify(window[fn](...JSON.parse(JSON.stringify(a)))));
+          if (fn === 'sendBrisiReport' && r && r.to) r.to += (window.App && App.lang === 'es') ? ' · demo: no se envía de verdad' : ' · demo: nothing is actually sent';   // the demo has no mail server
+          ok && ok(r);
+        } catch (e) { ko && ko(e); }
       }, 250 + Math.random() * 250);
     });
     return o;
@@ -44,25 +48,35 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
   window.google = { script: { run: chain() } };
   // Demo bar: switch user to see the permissions. It follows the EN/ES switch of the app.
   const TX = {
-    en: { intro: 'Fictitious company and data · no server · view as:', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' },
-      tip: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" · also in Spanish' },
-    es: { intro: 'Empresa y datos ficticios · sin servidor · ver como:', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' },
-      tip: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» · también en inglés' },
+    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Demo',
+      tips: { ALL: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" (typo on purpose) · also in Spanish',
+        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "noa vs julia", "worst agent in listings", "and last month?" · other offices are refused · also in Spanish',
+        AGENT: 'Try Brisi: "how am I doing", "my visits last month", "my best month for listings", "did I beat last year" · rankings and other agents are refused · also in Spanish' } },
+    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Demo',
+      tips: { ALL: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» (errata a propósito) · también en inglés',
+        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «noa vs julia», «peor agente en captaciones», «¿y el mes pasado?» · otras oficinas se deniegan · también en inglés',
+        AGENT: 'Prueba con Brisi: «cómo voy», «mis visitas del mes pasado», «mi mejor mes en captaciones», «he superado el año pasado» · los rankings y otros agentes se deniegan · también en inglés' } },
   };
   document.addEventListener('DOMContentLoaded', () => {
-    const bar = document.createElement('div');
+    const bar = document.createElement('div'); bar.className = 'demo-bar';
     bar.setAttribute('style', 'position:relative;z-index:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:#24323a;color:#fff;font:13px/18px system-ui,sans-serif');
-    const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span');
-    tip.style.opacity = '.75';
+    const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span'), lab = document.createElement('label'), fold = document.createElement('button');
+    sel.id = 'demo-user'; lab.htmlFor = 'demo-user'; sel.style.minHeight = '28px'; sel.style.font = 'inherit';
+    tip.style.color = '#d5dde1';
+    fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:28px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
     const b = document.createElement('b'); b.textContent = 'Demo';
-    bar.append(b, intro, sel, tip);
+    bar.append(b, intro, lab, sel, tip, fold);
+    // The bar can be folded away (remembered): it takes room on a phone
+    let folded = false; try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
+    const setFold = v => { folded = v; [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
+    fold.addEventListener('click', () => setFold(!folded));
     sel.addEventListener('change', () => { try { localStorage.setItem('brisi_demo_user', sel.value); } catch (e) { /* nothing */ } location.reload(); });
     const paint = () => {
-      const T = TX[(window.App && App.lang) || 'en'] || TX.en;
-      intro.textContent = T.intro; tip.textContent = T.tip; sel.innerHTML = '';
+      const T = TX[(window.App && App.lang) || 'en'] || TX.en, me = USERS.find(u => u.email === __SHIM.user) || USERS[0];
+      intro.textContent = T.intro + ' ·'; lab.textContent = T.view + ':'; tip.textContent = T.tips[me.level] || T.tips.ALL; fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
     };
-    paint();
+    setFold(folded);
     if (window.App && App.onLang) App.onLang(paint);
     document.body.insertBefore(bar, document.body.firstChild);
   });

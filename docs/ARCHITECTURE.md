@@ -38,6 +38,7 @@ ask(q) → decide(q, context)                      pure: no screen, no server (t
  ├─ "what can you do" / "help"                                          → capabilities + examples for this user's level
  ├─ adapter.plan(intent, context)                                       → { type: 'figure', mode, metric, people/offices, period… }
  │    modes: one · overview (key figures) · rank (top / bottom) · vs (people or offices) · pvs (two periods) · trend · best month
+ │           · multi (several figures) · share (part of the total) · avg (per agent / per office) · record (best period ever)
  │    follow-ups: "and in October?", "and Hugo?", "and by office?" inherit what they do not say from the context
  │    { type: 'deny' } (permissions) · { type: 'future' } (a period that has not started) · null (it is a help question)
  └─ search() in the knowledge base               → article + "you may also be interested in" + "Is this what you were looking for?"
@@ -81,7 +82,7 @@ adapter: metric.fetch(scope, api)
 ```
 
 - **Periods** (the core's `period()`): no period = from 1 January to today (in the first week of January, a question with no period uses last year and says so). It understands today, yesterday, this/last week, weekends, last N days/weeks/months/years, "N weeks ago", this/last month, months by name and lists of months, "from November to February" (crossing the year), quarters (Q1–Q4, T1–T4, "third quarter", "last quarter"), halves, seasons, "since March", "until June", dates (15/03, 15/03/2025, 2025-03-15, "15 March", "between 1/3 and 15/3"), years, "last year" and "the year before last", in both languages. A month or date without a year is the most recent one that has already started. A period that has not started yet comes back with `future: true` (Brisi says there are no figures yet); a period word it does not understand, with `unknown: true` (Brisi says so). Impossible dates (31/4, 29/2 in a non-leap year) are not understood rather than moved to another day.
-- **Server** (`periodRange_()`): never goes past today; with individual months only those months are added up; the previous year is the same dates one year earlier.
+- **Server** (`periodRange_()`): never goes past today; with individual months only those months are added up; the previous year is the same dates one year earlier, except for periods of 7 days or fewer, which go back 364 days so the weekdays line up; before the first year with data the comparison is `null` (no "up from 0"). A period still in progress is compared with the same number of days of the other period.
 - **Errors**: the server returns a readable `{ error }`, the adapter throws it and the core shows it with the option to send it to the Analytics Team.
 
 ## 4. Permissions
@@ -99,7 +100,7 @@ the **names** of all agents and offices (no figures), so that Brisi recognises "
 
 1. "Not this" or an error → "Send the question to the Analytics Team" button.
 2. A card in the chat: what is going to be sent, with an optional comment.
-3. `sendBrisiReport` (server): user from the Google session, fixed recipient, trimmed and escaped text, at most 10 sends per hour, copy to the user and Reply-To set to them.
+3. `sendBrisiReport` (server): user from the Google session, fixed recipient, trimmed and escaped text, per-user hourly and daily limits and an app-wide daily one, copy to the user and Reply-To set to them. The e-mail keeps apart what the server checked (user, level, scope) and what the browser reported (question, answer, history), and links in the browser text are defanged (`hxxps://`, `example[.]com`) so they cannot be clicked.
 4. If it fails: a plain-text Gmail draft with the same content (trimmed to fit in the URL).
 
 ## 6. Data and cache
@@ -123,3 +124,20 @@ only while it is visible. The poses (`MP`) move the last three points. The gaze 
 - **Periods**: dozens of questions on awkward dates (1 and 5 January, 2 March, 29 February, a Monday, a Sunday).
 - **Assistant**: a regression suite (`tests/cases.mjs`) of question → expected decision for the three user levels, in English and Spanish, with typos, slang, follow-up conversations, small talk, permissions and help questions.
 - **Showcase**: every example and capability Brisi advertises is run against the server on those awkward dates and must give a non-zero answer.
+
+## 9. Nightly learning (optional, not enabled)
+
+`BrisiLearn.gs` is off (`LEARN_ENABLED: false`) and no key is connected, neither here nor in the demo. When enabled:
+
+```
+browser: "I am not sure" / "Not this"
+  └─ logBrisiMiss()   refuses the demo user · per-user hour/day caps · anonymises (names, codes, long numbers) · salted hash of the user
+       └─ sheet LEARN_SHEET_ID, tab "Brisi misses" (kept LEARN_KEEP_DAYS)
+time trigger (03:00) ── nightlyLearn()          by hand only the owner or ADMINS
+  ├─ at most LEARN_MAX_QUESTIONS, at most 5 per person
+  ├─ one request to the Claude API (no tools, structured output; one retry on network error / 429 / 5xx)
+  ├─ validateProposal_()   auto only if it adds an unknown word, has enough confidence and was seen LEARN_AUTO_MIN_SIGHTINGS times
+  └─ tab "Brisi learned" (auto · review · approved · off) ── getBootstrap().learned ── browser (validated again)
+```
+
+The full security model and the setup are in [LEARNING.md](LEARNING.md).

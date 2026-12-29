@@ -61,14 +61,16 @@
     'hello hi hey bye goodbye help explain mean means meaning define definition calculated calculate calculation computed compute work works find found ' +
     'screen page tab figure figures number numbers total far up down more less over per same other another vs versus team data question answer ' +
     'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours ' +
-    'one two three four five six seven eight nine ten twenty thirty uno dos tres cuatro cinco seis siete ocho nueve diez veinte treinta').split(' ');
-  const KNOWN = new Set(DOMAIN.concat(COMMON));
+    'one two three four five six seven eight nine ten twenty thirty uno dos tres cuatro cinco seis siete ocho nueve diez veinte treinta ' +
+    'entero entera enteros enteras completo completa completos completas').split(' ');
+  const KNOWN = new Set(DOMAIN.concat(COMMON, ['ytd']));
 
   // Abbreviations and chat forms (one word → another). Spanish and English share the table: no clashes.
   const ABBR = {
     howmany: 'how many', howmuch: 'how much', whats: 'what is', hows: 'how is', wheres: 'where is', whos: 'who is', u: 'you', ur: 'your', r: 'are',
     thx: 'thanks', ty: 'thanks', plz: '', pls: '', please: '', asap: '', btw: '', yr: 'year', mth: 'month', mo: 'month', wk: 'week', yday: 'yesterday', tmrw: 'tomorrow',
-    avg: 'average', approx: '', no: 'no', ytd: 'this year', mtd: 'this month', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
+    avg: 'average', approx: '', no: 'no', mtd: 'this month', qtd: 'this quarter', lst: 'last', mnth: 'month', mnths: 'months', yest: 'yesterday',
+    hon: 'honorarios', capt: 'captaciones', conv: 'conversion', fy: 'year', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
     d: 'de', dl: 'del', x: 'por', xa: 'para', pa: 'para', cn: 'con', sn: 'son', n: 'en', nº: 'numero', num: 'numero', nro: 'numero', cuant: 'cuanto', cuants: 'cuantos',
     hemo: 'hemos', tamos: 'estamos', toy: 'estoy', ta: 'esta', tan: 'estan', toi: 'estoy', porfa: '', porfi: '', plis: '', xfa: '', xfavor: '',
     anio: 'ano', anyo: 'ano', anyos: 'anos', anios: 'anos', 'ano': 'ano', pf: '', bn: 'bien', mxo: 'mucho', mucho: 'mucho',
@@ -103,10 +105,12 @@
   let KEYLIST = Object.keys(KEYS);
   const swapFix = w => { for (let i = 0; i < w.length - 1; i++) { const s = w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2); if (KNOWN.has(s)) return s; } return null; };   // "vistis" → "visits", "cpatacion" → "captacion"
 
+  // A letter left out of a dashboard word: "vists" → "visits", "cieres" → "cierres" (same first letter, one letter shorter)
+  const dropFix = w => DOMAIN.find(d => d.length === w.length + 1 && d[0] === w[0] && Array.from(d).some((_, i) => i < d.length - 1 && d.slice(0, i) + d.slice(i + 1) === w)) || null;   // not the last letter: "close" is not "closed"
   /** Corrects one word; extra(w) says whether it is a known proper name (agent, office). */
   function correct(w, extra) {
     if (!w || w.length < 4 || KNOWN.has(w) || /\d/.test(w) || (extra && extra(w))) return w;
-    const sw = swapFix(w); if (sw) return sw;
+    const sw = swapFix(w) || dropFix(w); if (sw) return sw;
     const k = pkey(w);
     if (KEYS[k]) return KEYS[k];
     if (w.length < 5 || k.length < 6) return w;   // short words: only if they sound exactly the same (otherwise "hacer" would end up as "ayer")
@@ -133,9 +137,14 @@
   const PHRASES = [
     // ---- English
     [/\b(what|how|where|who|that|it) s\b/g, '$1 is'], [/\b(i|you|we|they) re\b/g, '$1 are'], [/\b(i|you|we|they) ve\b/g, '$1 have'], [/\b(do|does|did|is|are|have|has) nt\b/g, '$1 not'],
+    [/\b(has|have|had|did|does|do|is|are|was|were|could|would|should)n t\b/g, '$1 not'], [/\bcan t\b/g, 'can not'], [/\bwon t\b/g, 'will not'],
+    [/\b(how|what|where|who|why) re\b/g, '$1 are'], [/\bi m\b/g, 'i am'], [/\b(i|you|we|they|he|she|it) ll\b/g, '$1 will'], [/\b(how|what|where|who) d\b/g, '$1 did'],
+    [/\b(last|previous|past|prior) (financial|fiscal) year\b/g, 'last year'], [/\b(this|current) (financial|fiscal) year\b/g, 'this year'],
+    [/\b(christmas day|xmas day)\b/g, '25 december'], [/\bchristmas eve\b/g, '24 december'], [/\bnew year s eve\b/g, '31 december'], [/\bnew year s day\b/g, '1 january'],
     [/\b(so far this year|this year so far|year to date|to date this year|until now|so far)\b/g, 'this year'],
-    [/\b(so far this month|this month so far|month to date)\b/g, 'this month'],
-    [/\b(previous year|the year before|prior year)\b/g, 'last year'], [/\b(previous month|the month before|prior month)\b/g, 'last month'],
+    [/\b(so far this month|this month so far|month to date|(since|from) the (start|beginning) of (the|this) month)\b/g, 'this month'],
+    [/\b(so far this quarter|this quarter so far|quarter to date|(since|from) the (start|beginning) of (the|this) quarter)\b/g, 'this quarter'],
+    // "the month before" / "previous month" stay as they are: after a figure they mean the month before THAT one (BrisiAdapter)
     [/\b(past|previous) week\b/g, 'last week'], [/\b(the )?past (\d{1,3}) days\b/g, 'last $2 days'],
     [/\b(properties|homes|houses|flats|apartments|units)\s+(sold|closed|completed)\b/g, 'closings'], [/\b(completions|completed sales|transactions)\b/g, 'closings'],
     [/\b(new instructions|properties listed|homes listed|properties taken on|took on|won instructions)\b/g, 'listings'],
@@ -190,7 +199,12 @@
     [/\b(en comparacion con|comparandolo con|comparado con|en relacion (a|con)|respecto del|respecto al|vs\.|v\/s|contra el|frente al)\b/g, 'vs'],
     // periods
     [/\b(lo que llevamos de ano|lo que va de ano|en lo que va de ano|este ano hasta hoy|a dia de hoy|hasta la fecha|hasta ahora|de momento|por ahora|hasta el momento)\b/g, 'este ano'],
-    [/\b(lo que va de mes|en lo que va de mes|este mes hasta hoy|mes en curso)\b/g, 'este mes'],
+    [/\b((en )?lo que (va|llevamos) de mes|este mes hasta hoy|mes en curso|(desde|a partir de) (el )?(principio|principios|inicio|comienzo) (de|del) mes)\b/g, 'este mes'],
+    [/\b((en )?lo que (va|llevamos) de trimestre|este trimestre hasta hoy|trimestre en curso|(desde|a partir de) (el )?(principio|principios|inicio|comienzo) (de|del) trimestre)\b/g, 'este trimestre'],
+    [/\b(el )?(ejercicio|ano fiscal) (pasado|anterior)\b/g, 'ano pasado'], [/\b(este|el) (ejercicio|ano fiscal)( actual)?\b/g, 'este ano'],
+    [/\b(clientes nuevos|nuevos clientes|pedidos de informacion|peticiones de info)\b/g, 'leads'],
+    [/\b(dia de navidad|el dia de navidad)\b/g, '25 diciembre'], [/\bnochebuena\b/g, '24 diciembre'], [/\bnochevieja\b/g, '31 diciembre'], [/\b(dia de )?ano nuevo\b/g, '1 enero'],
+    [/\bpuente de diciembre\b/g, 'del 6 al 8 de diciembre'],
     [/\b(mes de )(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '$2'],
     [/\b(ano pasado|el ano anterior|el pasado ano|ano previo)\b/g, 'ano pasado'],
     [/\b(primer cuatrimestre)\b/g, 'de enero a abril'],
@@ -203,7 +217,11 @@
 
   /** Normalises a question already passed through norm() (lowercase, no accents). extra(w) = known proper name. */
   function canon(n, extra) {
-    let words = String(n || '').replace(/([a-z])\1{2,}/g, '$1').split(' ').filter(Boolean);
+    let words = String(n || '').split(' ').filter(Boolean).map(w => {
+      if (!/([a-z])\1{2,}/.test(w)) return w;
+      const two = w.replace(/([a-z])\1{2,}/g, '$1$1');
+      return KNOWN.has(two) ? two : w.replace(/([a-z])\1{2,}/g, '$1');
+    });
     words = words.map(w => (Object.prototype.hasOwnProperty.call(ABBR, w) ? ABBR[w] : colloquial(w))).filter(w => w !== '');
     words = words.map(w => split(w)).join(' ').split(' ');
     words = words.map(w => correct(w, extra));

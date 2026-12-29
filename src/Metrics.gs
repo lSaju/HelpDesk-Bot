@@ -63,8 +63,38 @@ function periodRange_(p, today) {
 }
 
 /** The same period of the previous year (for "vs previous year"): same dates, one year earlier. */
+/**
+ * The same period one year earlier.
+ *  - Up to 7 days (a day, a week, a weekend): 364 days earlier, so it falls on the same weekdays (a Monday against a Monday:
+ *    there is no activity on Sundays and little on Saturdays, so the calendar date would compare unlike days).
+ *  - Longer: the same calendar dates. A period that ends on the last day of a month ends on the last day of that month
+ *    (28 Feb 2025 → 29 Feb 2024, 29 Feb 2024 → 28 Feb 2023).
+ */
 function previousYearRange_(r) {
-  return { from: shiftYear_(r.from, -1), to: shiftYear_(r.to, -1), months: r.months };
+  var d = function (iso) { return new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))); };
+  var a = d(r.from), b = d(r.to), days = Math.round((b - a) / 864e5) + 1;
+  if (days <= 7) {
+    a.setDate(a.getDate() - 364); b.setDate(b.getDate() - 364);
+    return { from: isoDate_(a), to: isoDate_(b), months: r.months, aligned: true };
+  }
+  var to = shiftYear_(r.to, -1), y = Number(r.to.slice(0, 4)), m = Number(r.to.slice(5, 7));
+  if (Number(r.to.slice(8, 10)) === lastDay_(y, m)) to = (y - 1) + '-' + pad2_(m) + '-' + pad2_(lastDay_(y - 1, m));
+  return { from: shiftYear_(r.from, -1), to: to, months: r.months };
+}
+/** First date with data (the comparison with a year before it would read "up from 0"). */
+function firstDataDate_(data) {
+  if (data.firstDate_ !== undefined) return data.firstDate_;
+  var min = null;
+  data.activity.forEach(function (r) { if (!min || r[0] < min) min = r[0]; });
+  try { Object.defineProperty(data, 'firstDate_', { value: min, enumerable: false }); } catch (e) { /* frozen: recomputed next time */ }
+  return min;
+}
+/** Totals with every figure null: "there is nothing to compare with", never zeros. */
+function noTotals_() { var t = emptyTotals_(); BASE_METRICS.forEach(function (k) { t[k] = null; }); Object.keys(DERIVED_METRICS).forEach(function (k) { t[k] = null; }); return t; }
+/** Last year's totals, or nulls when that period starts before the first year with data. */
+function lastYearTotals_(data, ly, scope) {
+  var first = firstDataDate_(data);
+  return first && ly.from < first.slice(0, 4) + '-01-01' ? noTotals_() : aggregate_(data, ly, scope);
 }
 
 function emptyTotals_() { var t = {}; BASE_METRICS.forEach(function (k) { t[k] = 0; }); return t; }
@@ -99,7 +129,7 @@ function aggregate_(data, range, scope) {
 /** Summary: every figure for the period and for the same period of the previous year. */
 function summary_(data, p, scope, today) {
   var r = periodRange_(p, today), ly = previousYearRange_(r);
-  return { from: r.from, to: r.to, future: r.future, totals: aggregate_(data, r, scope), totals_ly: aggregate_(data, ly, scope) };
+  return { from: r.from, to: r.to, future: r.future, totals: aggregate_(data, r, scope), totals_ly: lastYearTotals_(data, ly, scope) };
 }
 
 /** Ranking of one figure (base or derived) by agent or office. p.by = 'agent' | 'office'. */
@@ -122,9 +152,10 @@ function ranking_(data, p, scope, today) {
   });
   var rows = Object.keys(groups).map(function (id) {
     var t = withDerived_(groups[id]);
-    return { id: id, name: by === 'agent' ? names[id] : names['office:' + id], office: by === 'agent' ? agentOffice[id] : id, value: t[metric] };
+    var base = { conversion: 'visits', listing_rate: 'valuations', avg_fee: 'closings' }[metric];
+    return { id: id, name: by === 'agent' ? names[id] : names['office:' + id], office: by === 'agent' ? agentOffice[id] : id, value: t[metric], base: base ? t[base] : null };
   }).filter(function (x) { return x.value != null; });
-  rows.sort(function (a, b) { return b.value - a.value || (a.name < b.name ? -1 : 1); });
+  rows.sort(function (a, b) { return b.value - a.value || String(a.name).localeCompare(String(b.name), 'es'); });
   return { from: r.from, to: r.to, metric: metric, by: by, rows: rows };
 }
 
@@ -135,7 +166,7 @@ function trend_(data, p, scope, today) {
   var lastM = y === today.getFullYear() ? today.getMonth() + 1 : 12, months = [];
   for (var m = 1; m <= lastM; m++) {
     var r = periodRange_({ year: y, months: [m] }, today);
-    months.push({ month: m, value: aggregate_(data, r, scope)[metric], value_ly: aggregate_(data, previousYearRange_(r), scope)[metric] });
+    months.push({ month: m, value: aggregate_(data, r, scope)[metric], value_ly: lastYearTotals_(data, previousYearRange_(r), scope)[metric], partial: r.to < y + '-' + pad2_(m) + '-' + pad2_(lastDay_(y, m)) });
   }
   return { year: y, metric: metric, months: months };
 }
