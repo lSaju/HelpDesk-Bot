@@ -14,13 +14,15 @@
  * Next morning:    getBootstrap() returns the active rules; the browser adds them to Brisi (VNLU.extend and the cards'
  *                  terms). A rule is learned on its own ("auto") only if Claude is confident, its phrase has a word Brisi
  *                  did not know (so it cannot change how a question that already worked is understood) AND the phrase came
- *                  up on LEARN_AUTO_MIN_SIGHTINGS different days or from as many different people (one person cannot
- *                  teach Brisi on their own). Anything else waits for a person (status "review" → change it to
- *                  "approved" in the sheet, or to "off" to switch any rule off).
+ *                  from LEARN_AUTO_MIN_SIGHTINGS different people (one person, or one person on several days, cannot
+ *                  teach Brisi on their own). The browser checks it once more against its canary questions (questions that
+ *                  already work): a rule that would touch one of them is not applied. Anything else waits for a person
+ *                  (status "review" → change it to "approved" in the sheet, or to "off" to switch any rule off).
  *
  * What the AI can reach: nothing. No tools, no data, no sheet. It receives a text and returns a JSON that this file
  * validates. The API key lives in a Script property (ANTHROPIC_API_KEY), never in the code or in the browser.
- * Cost: one request per night, only when there are new misses (LEARN_MAX_QUESTIONS caps it). See docs/LEARNING.md.
+ * Cost: one request per night, only when there are new misses (LEARN_MAX_QUESTIONS caps it): about 10 USD a month at most,
+ * usually much less. See docs/LEARNING.md.
  */
 
 var LEARN_TABS_ = { misses: 'Brisi misses', rules: 'Brisi learned' };
@@ -87,9 +89,14 @@ function anonymiseQuestion_(q, data, known) {
   // Capitalised words in the middle of a sentence that Brisi does not know: probably a person (before lowercasing)
   s = s.replace(/(\S\s+)([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,})\b/g, function (all, pre, w) { return /[.!?¿¡]\s+$/.test(pre) || known[plain(w)] || names[plain(w)] ? all : pre + '{name}'; });   // agents and offices get their own tag below
   s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.replace(/\b(password|passwd|pwd|contrasena|clave|pin|token)( (is|es|:|=))? *\S+/g, '$1 {secret}')   // a password or code written in the question
+       .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|es|net|org|io|app|dev|co|uk|eu|cat|info|example)(\/\S*)?\b/g, ' {link} ')   // links, with or without http
+       .replace(/\d[\d.,]*\s*(€|eur|euros|k|mil|m|millones|usd|\$)(?![a-z])/g, ' {amount} ')                     // amounts: 350.000 €, 350k, 1,2 m
+       .replace(/[€$]\s*\d[\d.,]*/g, ' {amount} ');
   s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ')                      // e-mail addresses
        .replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
        .replace(/\b\d{5,}\b/g, ' ')                                                  // long numbers (ids, amounts)
+       .replace(/\b(?!(19|20)\d\d\b)\d{4}\b/g, ' ')                                  // 4-digit codes (a PIN, a door code); years stay
        .replace(/\b[a-z]{1,4}\d{2,}[a-z]*\b/g, ' ');                                  // codes: a06, ref123
   var swap = function (names, tag) {
     names.map(plain).filter(function (n) { return n.length >= 3; }).sort(function (a, b) { return b.length - a.length; })
@@ -102,6 +109,17 @@ function anonymiseQuestion_(q, data, known) {
   // One letter off a name ("lucai", "navaro"): also a name
   var parts = agentNames.concat((data.offices || []).map(function (o) { return o[1]; })).map(plain).filter(function (n) { return n.length >= 4 && n.indexOf(' ') < 0; });
   s = s.replace(/[a-z]{4,}/g, function (w) { return !known[w] && parts.some(function (n) { return Math.abs(n.length - w.length) <= 1 && learnLev_(n, w) <= 1; }) ? '{agent}' : w; });
+  // A name written in lowercase after a word that introduces a person ("el piso de juan garcia", "cliente marta")
+  var INTRO = /^(de|del|para|con|cliente|clienta|senor|senora|sr|sra|don|dona|mr|mrs|ms|client|owner|propietari[oa]|compradora?|buyer|seller|vendedora?|llamad[oa]|called|named)$/;
+  var ws = s.split(' '), out = [];
+  for (var i = 0; i < ws.length; i++) {
+    out.push(ws[i]);
+    if (!INTRO.test(ws[i])) continue;
+    var j = i + 1;
+    while (j < ws.length && j <= i + 2 && /^[a-z]{3,}$/.test(ws[j]) && !known[ws[j]] && !INTRO.test(ws[j])) j++;   // up to two unknown words right after it
+    if (j > i + 1) { out.push('{name}'); i = j - 1; }
+  }
+  s = out.join(' ');
   return s.replace(/[^a-z0-9%{}?¿ ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
 
@@ -128,7 +146,7 @@ function installLearnTrigger() {
  */
 function nightlyLearn(e) {
   var cfg = getConfig_();
-  if (!(e && e.triggerUid)) assertAdmin_();
+  if (!isLearnTrigger_(e)) assertAdmin_();
   if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
   var props = PropertiesService.getScriptProperties(), today = isoDate_(new Date());
   var lock = LockService.getScriptLock();
@@ -147,6 +165,10 @@ function nightlyLearn(e) {
 
     var catalog = learnCatalog_();
     var res = askClaude_(key, cfg, catalog, batch);
+    if (!res.ok && res.error === 'max_tokens' && batch.length > 5) {   // too many questions for one answer: half of them now, the rest stay for tomorrow
+      batch = batch.slice(0, Math.ceil(batch.length / 2)); batch.forEach(function (b, i) { b.id = i; });
+      res = askClaude_(key, cfg, catalog, batch);
+    }
     var added = { auto: 0, review: 0 }, rejected = 0;
     if (res.ok) {
       var existing = rules.rows.map(function (r) { return r.action + '|' + r.lang + '|' + r.phrase; });
@@ -162,7 +184,7 @@ function nightlyLearn(e) {
         added[r.status]++;
       });
     }
-    markProcessed_(missSheet, misses.rows, batch, res.ok ? today : 'error ' + today);
+    markProcessed_(missSheet, misses.rows, batch, res.ok ? today : null, today);
     purgeMisses_(missSheet, misses.rows, cfg.LEARN_KEEP_DAYS, today);              // after marking: deleting shifts row numbers
     CacheService.getScriptCache().remove('brisi_learned');
     var summary = { questions: batch.length, auto: added.auto, review: added.review, rejected: rejected, error: res.ok ? '' : res.error,
@@ -173,18 +195,29 @@ function nightlyLearn(e) {
   } finally { lock.releaseLock(); }
 }
 
-/** How many different days or people (whichever is more) asked something containing the phrase, in the stored misses. */
+/**
+ * True only for a real run of this project's time trigger: google.script.run can call nightlyLearn() from any browser with a
+ * made-up { triggerUid }, so the id must be one of the project's own triggers and its handler must be nightlyLearn.
+ */
+function isLearnTrigger_(e) {
+  if (!e || !e.triggerUid) return false;
+  try {
+    return ScriptApp.getProjectTriggers().some(function (t) { return t.getUniqueId() === String(e.triggerUid) && t.getHandlerFunction() === 'nightlyLearn'; });
+  } catch (x) { return false; }
+}
+/** How many DIFFERENT PEOPLE asked something containing the phrase, in the stored misses (the same person on several days counts once). */
 function sightings_(rows, phrase) {
-  var p = ' ' + String(phrase || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() + ' ', days = {}, people = {};
-  rows.forEach(function (r) { if ((' ' + r.question + ' ').indexOf(p) >= 0) { days[r.created] = true; if (r.who) people[r.who] = true; } });
-  return Math.max(Object.keys(days).length, Object.keys(people).length);
+  var clean = function (x) { return ' ' + String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9{} ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '; };
+  var p = clean(phrase), people = {};
+  rows.forEach(function (r) { if (r.who && clean(r.question).indexOf(p) >= 0) people[r.who] = true; });
+  return Object.keys(people).length;
 }
 /** Unprocessed misses, one per distinct question (most recent first), at most max and at most 5 per person (nobody fills
     the night on their own). Each gets an index id for Claude. */
 function pendingMisses_(rows, max) {
   var seen = {}, out = [], per = {};
   rows.slice().reverse().forEach(function (r) {
-    if (r.processed || out.length >= max) return;
+    if ((r.processed && !/^retry:[12] /.test(String(r.processed))) || out.length >= max) return;   // a night that failed is tried again (twice)
     var k = r.lang + '|' + r.question;
     if (seen[k] || (r.who && (per[r.who] || 0) >= 5)) return;
     seen[k] = true; if (r.who) per[r.who] = (per[r.who] || 0) + 1;
@@ -213,6 +246,16 @@ function learnCatalog_() {
   if (extra) take(extra[0]);
   var voc = adapter.match(/vocab: \{\s*words: \[([\s\S]*?)\]/);
   if (voc) take(voc[1]);
+  // The words inside the phrase rules (the browser's VNLU adds them to its vocabulary the same way: escapes taken out first)
+  var rxWords = function (src) { (src.replace(/\\[a-zA-Z]/g, ' ').match(/[a-z]{3,}/g) || []).forEach(function (w) { words[w] = true; }); };
+  var phr = nlu.match(/const PHRASES = \[([\s\S]*?)\n  \];/);
+  if (phr) (phr[1].match(/\[\/((?:[^\/\\\n]|\\.)+)\/g,/g) || []).forEach(function (x) { rxWords(x.slice(2, -3)); });
+  var vph = adapter.match(/phrases: \[([\s\S]*?)\n {6}\],/);
+  if (vph) (vph[1].match(/\[\/((?:[^\/\\\n]|\\.)+)\/g,/g) || []).forEach(function (x) { rxWords(x.slice(2, -3)); });
+  var vtgt = adapter.match(/phrases: \[([\s\S]*?)\n {6}\],/);
+  if (vtgt) (vtgt[1].match(/, '([a-z ]+)'\]/g) || []).forEach(function (x) { x.replace(/[^a-z ]/g, ' ').split(/\s+/).forEach(function (w) { if (w.length >= 2) words[w] = true; }); });
+  var kn = nlu.match(/const KNOWN = new Set\(DOMAIN\.concat\(COMMON, \[([^\]]*)\]/);
+  if (kn) take(kn[1]);
   var cards = [];
   var rx = /K\('([a-z0-9_]+)', '[a-z_]+',\s*\{ en: '((?:[^'\\]|\\.)*)', es: '((?:[^'\\]|\\.)*)' \}/g, m;
   while ((m = rx.exec(kb))) cards.push({ id: m[1], en: m[2].replace(/\\'/g, "'"), es: m[3].replace(/\\'/g, "'") });
@@ -283,17 +326,22 @@ function askClaude_(key, cfg, catalog, batch) {
       JSON.stringify(batch.map(function (b) { return { id: b.id, lang: b.lang, reason: b.kind, question: b.question }; })) }]
   };
   var resp, code;
-  // One retry after a short wait when the API is busy or overloaded (429, 5xx): a single night is not lost to a blip
-  for (var attempt = 0; attempt < 2; attempt++) {
+  // Up to three tries with a growing wait (5 s, 20 s) when the API is busy or overloaded (429, 5xx) or the network fails:
+  // a night is not lost to a blip. A 429 with retry-after waits what it says (at most 60 s).
+  var WAITS = [5000, 20000];
+  for (var attempt = 0; attempt <= WAITS.length; attempt++) {
     try {
       resp = UrlFetchApp.fetch(LEARN_API_URL_, {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
         payload: JSON.stringify(body)
       });
-    } catch (e) { if (attempt) return { ok: false, error: 'network' }; Utilities.sleep(5000); continue; }
+    } catch (e) { if (attempt === WAITS.length) return { ok: false, error: 'network' }; Utilities.sleep(WAITS[attempt]); continue; }
     code = resp.getResponseCode();
-    if (code === 429 || code >= 500) { if (!attempt) { Utilities.sleep(5000); continue; } }
+    if ((code === 429 || code >= 500) && attempt < WAITS.length) {
+      var ra = Number(((resp.getHeaders && resp.getHeaders()) || {})['retry-after'] || 0);
+      Utilities.sleep(ra > 0 ? Math.min(60000, ra * 1000) : WAITS[attempt]); continue;
+    }
     break;
   }
   if (code !== 200) return { ok: false, error: 'http_' + code };
@@ -396,10 +444,16 @@ function sheetRows_(sh) {
     var o = { _row: i + 2 }; head.forEach(function (h, j) { o[h] = r[j] instanceof Date ? isoDate_(r[j]) : r[j]; }); return o;
   }) };
 }
-function markProcessed_(sh, rows, batch, stamp) {
+/** stamp = the date (done) or null (the run failed: "retry:1 <date>", then "retry:2 <date>", then "failed <date>"). */
+function markProcessed_(sh, rows, batch, stamp, today) {
   var col = LEARN_MISS_COLS_.indexOf('processed') + 1, ids = {};
   batch.forEach(function (b) { ids[b.lang + '|' + b.question] = true; });
-  rows.forEach(function (r) { if (!r.processed && ids[(r.lang === 'es' ? 'es' : 'en') + '|' + r.question]) sh.getRange(r._row, col).setValue(stamp); });
+  rows.forEach(function (r) {
+    var p = String(r.processed || ''), retry = p.match(/^retry:([12]) /);
+    if ((p && !retry) || !ids[(r.lang === 'es' ? 'es' : 'en') + '|' + r.question]) return;
+    var n = retry ? Number(retry[1]) : 0;
+    sh.getRange(r._row, col).setValue(stamp || (n >= 2 ? 'failed ' + today : 'retry:' + (n + 1) + ' ' + today));
+  });
 }
 /** Misses older than LEARN_KEEP_DAYS are deleted (bottom-up, so row numbers stay valid). */
 function purgeMisses_(sh, rows, keepDays, today) {
