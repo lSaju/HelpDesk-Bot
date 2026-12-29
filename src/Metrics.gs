@@ -152,10 +152,12 @@ function ranking_(data, p, scope, today) {
   });
   var rows = Object.keys(groups).map(function (id) {
     var t = withDerived_(groups[id]);
-    var base = { conversion: 'visits', listing_rate: 'valuations', avg_fee: 'closings' }[metric];
-    return { id: id, name: by === 'agent' ? names[id] : names['office:' + id], office: by === 'agent' ? agentOffice[id] : id, value: t[metric], base: base ? t[base] : null };
+    var base = { conversion: 'visits', listing_rate: 'valuations', avg_fee: 'closings' }[metric], num = { conversion: 'closings', listing_rate: 'listings' }[metric];
+    return { id: id, name: by === 'agent' ? names[id] : names['office:' + id], office: by === 'agent' ? agentOffice[id] : id, value: t[metric], base: base ? t[base] : null, num: num ? t[num] : null };
   }).filter(function (x) { return x.value != null; });
   rows.sort(function (a, b) { return b.value - a.value || String(a.name).localeCompare(String(b.name), 'es'); });
+  // Competition ranking (1, 1, 1, 4): ties share a position. The Ranking screen and Brisi both show this number.
+  rows.forEach(function (x, i) { x.pos = i && rows[i - 1].value === x.value ? rows[i - 1].pos : i + 1; });
   return { from: r.from, to: r.to, metric: metric, by: by, rows: rows };
 }
 

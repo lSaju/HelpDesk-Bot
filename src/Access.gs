@@ -77,6 +77,7 @@ function effectiveScope_(user, p, data) {
     if (s.agent && agentOffice[s.agent] !== user.office) throw new Error('FORBIDDEN');
     s.office = user.office;
   }
+  if (s.agent && s.office && agentOffice[s.agent] !== s.office) throw new Error('AGENT_NOT_IN_OFFICE');   // an agent and an office that do not match: an error, never a row of zeros
   return s;
 }
 

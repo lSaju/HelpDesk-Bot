@@ -37,9 +37,11 @@
     const r = G.__SHIM.fetch ? G.__SHIM.fetch(url, opts) : { code: 599, body: '' };
     return { getResponseCode: () => r.code, getContentText: () => (typeof r.body === 'string' ? r.body : JSON.stringify(r.body)) };
   } };
-  G.__SHIM.triggers = [];
+  let trigN = 1;
+  const trig = (fn, id) => ({ fn, getHandlerFunction: () => fn, getUniqueId: () => id });
+  G.__SHIM.triggers = [trig('nightlyLearn', 't1')];
   G.ScriptApp = { getProjectTriggers: () => G.__SHIM.triggers.slice(), deleteTrigger: t => { G.__SHIM.triggers = G.__SHIM.triggers.filter(x => x !== t); },
-    newTrigger: fn => { const t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: () => b, atHour: h => { t.hour = h; return b; }, create: () => { G.__SHIM.triggers.push(t); return t; } }; return b; } };
+    newTrigger: fn => { const t = trig(fn, 't' + (++trigN)); const b = { timeBased: () => b, everyDays: () => b, atHour: h => { t.hour = h; return b; }, create: () => { G.__SHIM.triggers.push(t); return t; } }; return b; } };
   const p2 = n => String(n).padStart(2, '0');
   G.Utilities = {
     formatDate: (d, tz, f) => f.replace('yyyy', d.getFullYear()).replace('MM', p2(d.getMonth() + 1)).replace('dd', p2(d.getDate())).replace('HH', p2(d.getHours())).replace('mm', p2(d.getMinutes())),

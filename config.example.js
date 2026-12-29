@@ -73,7 +73,7 @@ var BRISI_CONFIG = {
   LEARN_HOUR: 3,                    // hour of the nightly run (installLearnTrigger)
   LEARN_MAX_QUESTIONS: 40,          // questions per night (caps the cost)
   LEARN_MIN_CONFIDENCE: 0.8,        // below this, a proposal waits for review
-  LEARN_AUTO_MIN_SIGHTINGS: 3,      // a rule is learned on its own only if its phrase came up on 3 different days or from 3 different people
+  LEARN_AUTO_MIN_SIGHTINGS: 3,      // a rule is learned on its own only if its phrase was asked by 3 different people (one person on several days counts once)
   LEARN_KEEP_DAYS: 30,              // anonymised questions are deleted after this
 
   // ---- Colours (interface and email). Change the branding without touching the code.

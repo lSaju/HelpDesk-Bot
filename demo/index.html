@@ -2,17 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eCfp1FaIaphALnPecsmo5cjZkwpgZ8PrrMF+61MB/Yg=' 'sha256-9oOHxGHneKHkw7Rs+nXA3OFR0xEC7pojvow1JY7hLOE=' 'sha256-MxYw/TqCOy7Mi+22Mzf0S7xHTxsN/Mpt9XtjH71SNFc=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-xr8gwyCfq+aG9xkJkv7NvQD0LinD/1YFaErKId50oFg=' 'sha256-VmSPsVqwcd8Z2CCnkNOQbiVefG7kKCXRXyc7F6gdSN4=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-ncs1E5tTPCRfWGV9EaZU9eILo5Nxyg7ZP4t+DLSQljY=' 'sha256-RO6ZgU7h2etxf4cvXm0P3LI+rVki+1ZYLR6Ir4kSp8k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-GDq6LoE08XNJ8CaN7wIVl2p5q4hJPMlRUPbdr2dJZFk=' 'sha256-895OXLJtB14/2NmMN6IvzAEQbfC82HCoZWM7UjXzqzE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-DLo8+Z8hioSFtj58/mxiZIWFX2U8g5i88v7gKT2xeno=' 'sha256-kAsJMn1dCU8sL5yq+BdK9aoHrJEf3euakpYl2+agou8=' 'sha256-NfG26+SnQ7lML02oCqykaDSrGmkr4wbdmy1s87qczRo=' 'sha256-+6BvWS6JyxRLdizQ4Xf9wJzro+BZq+Pf1+7xmMDE/lU=' 'sha256-WJH96in4hmznwQCTtF47ExjvjIzCeYDxZISYvybqfeo='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sales Dashboard · Brisa Homes · Brisi demo</title>
+<meta name="description" content="Brisi, a rule-based help-desk assistant (no AI, no running cost) inside a sales dashboard: figures, rankings, comparisons and help in English and Spanish, with the same permissions as the screens. Fictitious data.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brisi · help-desk assistant demo">
+<meta property="og:description" content="Brisi, a rule-based help-desk assistant (no AI, no running cost) inside a sales dashboard: figures, rankings, comparisons and help in English and Spanish, with the same permissions as the screens. Fictitious data.">
+<meta property="og:url" content="https://lsaju.github.io/HelpDesk-Bot/demo/">
+<meta property="og:image" content="https://lsaju.github.io/HelpDesk-Bot/assets/screenshots/00-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 
 <style>
   /* Sample host app (the "Sales Dashboard"). Brisi takes these colours from the CSS variables (--brand, --ink...). */
   :root { --brand: #0e7c86; --brand-dark: #0a5f67; --accent: #f2994a; --ink: #24323a; --ink-muted: #56656d; --on-ink: #fff;
-    --surface: #fff; --surface-alt: #f1f5f6; --hairline: #e3e8eb; --border-strong: #9fb0b8;
+    --surface: #fff; --surface-alt: #f1f5f6; --hairline: #e3e8eb; --border-strong: #768790;
     --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-head: var(--font-text); }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/20px var(--font-text); color: var(--ink); background: var(--surface-alt); }
@@ -30,7 +39,7 @@
   h1 { margin: 0 0 14px; font-size: 22px; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
   .filters label { font-size: 12px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 2px; }
-  .filters select { font: inherit; padding: 5px 8px; border: 1px solid var(--border-strong); background: var(--surface); }
+  .filters select { font: inherit; padding: 5px 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); min-height: 32px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
   .card { background: var(--surface); border: 1px solid var(--hairline); padding: 12px 14px; }
   .card .k { font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -39,10 +48,13 @@
   table.grid { border-collapse: collapse; width: 100%; max-width: 640px; background: var(--surface); }
   table.grid th, table.grid td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); text-align: left; }
   table.grid td.n, table.grid th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .bars { display: flex; align-items: flex-end; gap: 8px; height: 220px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); }
-  .bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--ink-muted); }
-  .bars .b i { display: block; width: 70%; background: var(--brand); min-height: 1px; }
-  .bars .b em { display: block; width: 70%; background: #b9c5cb; min-height: 1px; margin-top: 2px; }
+  /* Trend: each month is a pair of bars (this year in colour, last year in grey) on the same scale, with the month underneath */
+  .bars { display: flex; gap: 6px; height: 220px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bars .b { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; height: 100%; font-size: 11px; color: var(--ink-muted); }
+  .bars .plot { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--border-strong); }
+  .bars .b i, .bars .b em { display: block; width: 42%; max-width: 18px; min-height: 1px; }
+  .bars .b i { background: var(--brand); } .bars .b em { background: #768790; }
+  .bars .lbl { text-align: center; padding-top: 3px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
   .card .d.same { color: var(--ink-muted); }
   .chip { display: inline-flex; align-items: center; gap: 6px; align-self: flex-end; padding: 5px 8px; border: 1px solid var(--brand); background: var(--surface); color: var(--brand-dark); font: inherit; font-size: 13px; cursor: pointer; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -54,13 +66,17 @@
     nav.side { width: auto; display: flex; padding: 0; border-right: 0; border-bottom: 1px solid var(--hairline); overflow-x: auto; }
     nav.side button { width: auto; flex: 1; text-align: center; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 8px; white-space: nowrap; }
     nav.side button[aria-current="page"] { border-bottom-color: var(--brand); }
-    main { padding: 16px 14px 120px; }
+    main { padding: 16px 14px 110px; }
+    .filters select, .chip { font-size: 16px; }                     /* 16 px: iOS does not zoom into the control */
+    .bars { gap: 2px; padding: 8px 4px; } .bars .b { font-size: 10px; } .bars .plot { gap: 1px; }
+    table.grid { font-size: 13px; } table.grid th, table.grid td { padding: 6px 6px; }
     .top { flex-wrap: wrap; padding: 10px 14px; }
   }
   /* Printing a screen: the figures only, in black on white */
   @media print {
     body { background: #fff; } nav.side, .top .lang, .filters .chip, .demo-bar { display: none !important; }
     .layout { display: block; min-height: 0; } main { padding: 0; } .card, table.grid, .bars { border-color: #999; break-inside: avoid; }
+    .bars .b i { background: #0e7c86 !important; } .bars .b em { background: #8a9aa2 !important; }
   }
 </style>
 </head>
@@ -118,9 +134,11 @@
     const r = G.__SHIM.fetch ? G.__SHIM.fetch(url, opts) : { code: 599, body: '' };
     return { getResponseCode: () => r.code, getContentText: () => (typeof r.body === 'string' ? r.body : JSON.stringify(r.body)) };
   } };
-  G.__SHIM.triggers = [];
+  let trigN = 1;
+  const trig = (fn, id) => ({ fn, getHandlerFunction: () => fn, getUniqueId: () => id });
+  G.__SHIM.triggers = [trig('nightlyLearn', 't1')];
   G.ScriptApp = { getProjectTriggers: () => G.__SHIM.triggers.slice(), deleteTrigger: t => { G.__SHIM.triggers = G.__SHIM.triggers.filter(x => x !== t); },
-    newTrigger: fn => { const t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: () => b, atHour: h => { t.hour = h; return b; }, create: () => { G.__SHIM.triggers.push(t); return t; } }; return b; } };
+    newTrigger: fn => { const t = trig(fn, 't' + (++trigN)); const b = { timeBased: () => b, everyDays: () => b, atHour: h => { t.hour = h; return b; }, create: () => { G.__SHIM.triggers.push(t); return t; } }; return b; } };
   const p2 = n => String(n).padStart(2, '0');
   G.Utilities = {
     formatDate: (d, tz, f) => f.replace('yyyy', d.getFullYear()).replace('MM', p2(d.getMonth() + 1)).replace('dd', p2(d.getDate())).replace('HH', p2(d.getHours())).replace('mm', p2(d.getMinutes())),
@@ -211,7 +229,7 @@ var BRISI_CONFIG = {
   LEARN_HOUR: 3,                    // hour of the nightly run (installLearnTrigger)
   LEARN_MAX_QUESTIONS: 40,          // questions per night (caps the cost)
   LEARN_MIN_CONFIDENCE: 0.8,        // below this, a proposal waits for review
-  LEARN_AUTO_MIN_SIGHTINGS: 3,      // a rule is learned on its own only if its phrase came up on 3 different days or from 3 different people
+  LEARN_AUTO_MIN_SIGHTINGS: 3,      // a rule is learned on its own only if its phrase was asked by 3 different people (one person on several days counts once)
   LEARN_KEEP_DAYS: 30,              // anonymised questions are deleted after this
 
   // ---- Colours (interface and email). Change the branding without touching the code.
@@ -423,10 +441,12 @@ function ranking_(data, p, scope, today) {
   });
   var rows = Object.keys(groups).map(function (id) {
     var t = withDerived_(groups[id]);
-    var base = { conversion: 'visits', listing_rate: 'valuations', avg_fee: 'closings' }[metric];
-    return { id: id, name: by === 'agent' ? names[id] : names['office:' + id], office: by === 'agent' ? agentOffice[id] : id, value: t[metric], base: base ? t[base] : null };
+    var base = { conversion: 'visits', listing_rate: 'valuations', avg_fee: 'closings' }[metric], num = { conversion: 'closings', listing_rate: 'listings' }[metric];
+    return { id: id, name: by === 'agent' ? names[id] : names['office:' + id], office: by === 'agent' ? agentOffice[id] : id, value: t[metric], base: base ? t[base] : null, num: num ? t[num] : null };
   }).filter(function (x) { return x.value != null; });
   rows.sort(function (a, b) { return b.value - a.value || String(a.name).localeCompare(String(b.name), 'es'); });
+  // Competition ranking (1, 1, 1, 4): ties share a position. The Ranking screen and Brisi both show this number.
+  rows.forEach(function (x, i) { x.pos = i && rows[i - 1].value === x.value ? rows[i - 1].pos : i + 1; });
   return { from: r.from, to: r.to, metric: metric, by: by, rows: rows };
 }
 
@@ -525,6 +545,7 @@ function effectiveScope_(user, p, data) {
     if (s.agent && agentOffice[s.agent] !== user.office) throw new Error('FORBIDDEN');
     s.office = user.office;
   }
+  if (s.agent && s.office && agentOffice[s.agent] !== s.office) throw new Error('AGENT_NOT_IN_OFFICE');   // an agent and an office that do not match: an error, never a row of zeros
   return s;
 }
 
@@ -599,7 +620,7 @@ function readSpreadsheet_(cfg) {
  */
 var SAMPLE_FIXED_YEAR_ = 2026;
 function sampleData_(cfg) {
-  var y = cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR ? new Date().getFullYear() : SAMPLE_FIXED_YEAR_, key = 'brisi_sample_v2_' + y;
+  var y = cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR ? new Date().getFullYear() : SAMPLE_FIXED_YEAR_, key = 'brisi_sample_v3_' + y;
   var data = cacheGetJson_(key);                                  // generating takes a moment: keep a copy for 6 hours
   if (!data) { data = sampleSet_(y - SAMPLE_PAST_YEARS_, y); cachePutJson_(key, data, 21600); }
   return data;
@@ -702,7 +723,7 @@ function getTrend(p) {
   return api_(function (user, data) { p = cleanParams_(p); return trend_(data, p, effectiveScope_(user, p, data), new Date()); });
 }
 
-var API_ERRORS_ = ['NO_ACCESS', 'FORBIDDEN', 'UNKNOWN_AGENT', 'UNKNOWN_METRIC', 'RATE_LIMIT'];
+var API_ERRORS_ = ['NO_ACCESS', 'FORBIDDEN', 'UNKNOWN_AGENT', 'AGENT_NOT_IN_OFFICE', 'UNKNOWN_METRIC', 'RATE_LIMIT'];
 /**
  * Common wrapper: user, data and readable errors. Expected errors return their code; unexpected ones go to the
  * execution log and the browser only gets INTERNAL (never sheet names, IDs or stack traces).
@@ -806,10 +827,14 @@ function takeQuota_(bucket, max, seconds, who) { return takeQuotas_([[bucket, ma
 /** Truncates and normalises what the browser sends (pure function: tested in Node). */
 function sanitizeReport_(rep, user, when) {
   rep = rep || {};
-  // Links are defanged: "https://x.com" → "hxxps://x[.]com" (nothing in the email is clickable by mistake)
+  // Links are defanged: "https://x.com" → "hxxps://x[.]com", "www.x.anything" → "www[.]x[.]anything", ftp:// → fxp://
+  // (nothing in the email is clickable by mistake, whatever the ending of the domain)
+  var dots = function (d) { return d.replace(/\./g, '[.]'); };
   var defang = function (s) {
-    return s.replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2')
-      .replace(/\b([a-z0-9-]+\.)+(com|net|org|io|es|eu|info|biz|ru|cn|xyz|top|ly|co|me|app|dev|link|site|online)\b/gi, function (d) { return d.replace(/\./g, '[.]'); });
+    return s.replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2').replace(/\b(f)t(p:\/\/)/gi, '$1x$2')
+      .replace(/\bwww\.[^\s<>"'«»]+/gi, dots)
+      .replace(/\b(hxxps?|fxp):\/\/[^\s<>"'«»\/]+/gi, dots)
+      .replace(/\b([a-z0-9-]+\.)+(com|net|org|io|es|eu|info|biz|ru|cn|xyz|top|ly|co|me|app|dev|link|site|online|example|cat|uk|de|fr|it|pt|nl|be|ch|at|us|ca|au|tv|gg|sh|to|ws|cc|su|tk|ml|ga|cf|gq|pw|click|live|shop|store|club|win|vip|zip|mov|ai)\b/gi, dots);
   };
   var cut = function (s, m) { return defang(String(s == null ? '' : s).slice(0, m)); };
   return {
@@ -905,13 +930,15 @@ function reportText_(R, cfg) {
  * Next morning:    getBootstrap() returns the active rules; the browser adds them to Brisi (VNLU.extend and the cards'
  *                  terms). A rule is learned on its own ("auto") only if Claude is confident, its phrase has a word Brisi
  *                  did not know (so it cannot change how a question that already worked is understood) AND the phrase came
- *                  up on LEARN_AUTO_MIN_SIGHTINGS different days or from as many different people (one person cannot
- *                  teach Brisi on their own). Anything else waits for a person (status "review" → change it to
- *                  "approved" in the sheet, or to "off" to switch any rule off).
+ *                  from LEARN_AUTO_MIN_SIGHTINGS different people (one person, or one person on several days, cannot
+ *                  teach Brisi on their own). The browser checks it once more against its canary questions (questions that
+ *                  already work): a rule that would touch one of them is not applied. Anything else waits for a person
+ *                  (status "review" → change it to "approved" in the sheet, or to "off" to switch any rule off).
  *
  * What the AI can reach: nothing. No tools, no data, no sheet. It receives a text and returns a JSON that this file
  * validates. The API key lives in a Script property (ANTHROPIC_API_KEY), never in the code or in the browser.
- * Cost: one request per night, only when there are new misses (LEARN_MAX_QUESTIONS caps it). See docs/LEARNING.md.
+ * Cost: one request per night, only when there are new misses (LEARN_MAX_QUESTIONS caps it): about 10 USD a month at most,
+ * usually much less. See docs/LEARNING.md.
  */
 
 var LEARN_TABS_ = { misses: 'Brisi misses', rules: 'Brisi learned' };
@@ -978,13 +1005,18 @@ function anonymiseQuestion_(q, data, known) {
   // Capitalised words in the middle of a sentence that Brisi does not know: probably a person (before lowercasing)
   s = s.replace(/(\S\s+)([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,})\b/g, function (all, pre, w) { return /[.!?¿¡]\s+$/.test(pre) || known[plain(w)] || names[plain(w)] ? all : pre + '{name}'; });   // agents and offices get their own tag below
   s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.replace(/\b(password|passwd|pwd|contrasena|clave|pin|token)( (is|es|:|=))? *\S+/g, '$1 {secret}')   // a password or code written in the question
+       .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|es|net|org|io|app|dev|co|uk|eu|cat|info|example)(\/\S*)?\b/g, ' {link} ')   // links, with or without http
+       .replace(/\d[\d.,]*\s*(€|eur|euros|k|mil|m|millones|usd|\$)(?![a-z])/g, ' {amount} ')                     // amounts: 350.000 €, 350k, 1,2 m
+       .replace(/[€$]\s*\d[\d.,]*/g, ' {amount} ');
   s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ')                      // e-mail addresses
        .replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
        .replace(/\b\d{5,}\b/g, ' ')                                                  // long numbers (ids, amounts)
+       .replace(/\b(?!(19|20)\d\d\b)\d{4}\b/g, ' ')                                  // 4-digit codes (a PIN, a door code); years stay
        .replace(/\b[a-z]{1,4}\d{2,}[a-z]*\b/g, ' ');                                  // codes: a06, ref123
   var swap = function (names, tag) {
     names.map(plain).filter(function (n) { return n.length >= 3; }).sort(function (a, b) { return b.length - a.length; })
-      .forEach(function (n) { s = s.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\<script>window.PUBLIC_CONFIG') + '\\b', 'g'), tag); });
+      .forEach(function (n) { s = s.replace(new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g'), tag); });
   };
   var agentNames = [];
   (data.agents || []).forEach(function (a) { agentNames.push(a[1]); String(a[1] || '').split(/\s+/).forEach(function (p) { agentNames.push(p); }); });
@@ -993,6 +1025,17 @@ function anonymiseQuestion_(q, data, known) {
   // One letter off a name ("lucai", "navaro"): also a name
   var parts = agentNames.concat((data.offices || []).map(function (o) { return o[1]; })).map(plain).filter(function (n) { return n.length >= 4 && n.indexOf(' ') < 0; });
   s = s.replace(/[a-z]{4,}/g, function (w) { return !known[w] && parts.some(function (n) { return Math.abs(n.length - w.length) <= 1 && learnLev_(n, w) <= 1; }) ? '{agent}' : w; });
+  // A name written in lowercase after a word that introduces a person ("el piso de juan garcia", "cliente marta")
+  var INTRO = /^(de|del|para|con|cliente|clienta|senor|senora|sr|sra|don|dona|mr|mrs|ms|client|owner|propietari[oa]|compradora?|buyer|seller|vendedora?|llamad[oa]|called|named)$/;
+  var ws = s.split(' '), out = [];
+  for (var i = 0; i < ws.length; i++) {
+    out.push(ws[i]);
+    if (!INTRO.test(ws[i])) continue;
+    var j = i + 1;
+    while (j < ws.length && j <= i + 2 && /^[a-z]{3,}$/.test(ws[j]) && !known[ws[j]] && !INTRO.test(ws[j])) j++;   // up to two unknown words right after it
+    if (j > i + 1) { out.push('{name}'); i = j - 1; }
+  }
+  s = out.join(' ');
   return s.replace(/[^a-z0-9%{}?¿ ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
 }
 
@@ -1019,7 +1062,7 @@ function installLearnTrigger() {
  */
 function nightlyLearn(e) {
   var cfg = getConfig_();
-  if (!(e && e.triggerUid)) assertAdmin_();
+  if (!isLearnTrigger_(e)) assertAdmin_();
   if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
   var props = PropertiesService.getScriptProperties(), today = isoDate_(new Date());
   var lock = LockService.getScriptLock();
@@ -1038,6 +1081,10 @@ function nightlyLearn(e) {
 
     var catalog = learnCatalog_();
     var res = askClaude_(key, cfg, catalog, batch);
+    if (!res.ok && res.error === 'max_tokens' && batch.length > 5) {   // too many questions for one answer: half of them now, the rest stay for tomorrow
+      batch = batch.slice(0, Math.ceil(batch.length / 2)); batch.forEach(function (b, i) { b.id = i; });
+      res = askClaude_(key, cfg, catalog, batch);
+    }
     var added = { auto: 0, review: 0 }, rejected = 0;
     if (res.ok) {
       var existing = rules.rows.map(function (r) { return r.action + '|' + r.lang + '|' + r.phrase; });
@@ -1053,7 +1100,7 @@ function nightlyLearn(e) {
         added[r.status]++;
       });
     }
-    markProcessed_(missSheet, misses.rows, batch, res.ok ? today : 'error ' + today);
+    markProcessed_(missSheet, misses.rows, batch, res.ok ? today : null, today);
     purgeMisses_(missSheet, misses.rows, cfg.LEARN_KEEP_DAYS, today);              // after marking: deleting shifts row numbers
     CacheService.getScriptCache().remove('brisi_learned');
     var summary = { questions: batch.length, auto: added.auto, review: added.review, rejected: rejected, error: res.ok ? '' : res.error,
@@ -1064,18 +1111,29 @@ function nightlyLearn(e) {
   } finally { lock.releaseLock(); }
 }
 
-/** How many different days or people (whichever is more) asked something containing the phrase, in the stored misses. */
+/**
+ * True only for a real run of this project's time trigger: google.script.run can call nightlyLearn() from any browser with a
+ * made-up { triggerUid }, so the id must be one of the project's own triggers and its handler must be nightlyLearn.
+ */
+function isLearnTrigger_(e) {
+  if (!e || !e.triggerUid) return false;
+  try {
+    return ScriptApp.getProjectTriggers().some(function (t) { return t.getUniqueId() === String(e.triggerUid) && t.getHandlerFunction() === 'nightlyLearn'; });
+  } catch (x) { return false; }
+}
+/** How many DIFFERENT PEOPLE asked something containing the phrase, in the stored misses (the same person on several days counts once). */
 function sightings_(rows, phrase) {
-  var p = ' ' + String(phrase || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() + ' ', days = {}, people = {};
-  rows.forEach(function (r) { if ((' ' + r.question + ' ').indexOf(p) >= 0) { days[r.created] = true; if (r.who) people[r.who] = true; } });
-  return Math.max(Object.keys(days).length, Object.keys(people).length);
+  var clean = function (x) { return ' ' + String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9{} ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' '; };
+  var p = clean(phrase), people = {};
+  rows.forEach(function (r) { if (r.who && clean(r.question).indexOf(p) >= 0) people[r.who] = true; });
+  return Object.keys(people).length;
 }
 /** Unprocessed misses, one per distinct question (most recent first), at most max and at most 5 per person (nobody fills
     the night on their own). Each gets an index id for Claude. */
 function pendingMisses_(rows, max) {
   var seen = {}, out = [], per = {};
   rows.slice().reverse().forEach(function (r) {
-    if (r.processed || out.length >= max) return;
+    if ((r.processed && !/^retry:[12] /.test(String(r.processed))) || out.length >= max) return;   // a night that failed is tried again (twice)
     var k = r.lang + '|' + r.question;
     if (seen[k] || (r.who && (per[r.who] || 0) >= 5)) return;
     seen[k] = true; if (r.who) per[r.who] = (per[r.who] || 0) + 1;
@@ -1104,6 +1162,16 @@ function learnCatalog_() {
   if (extra) take(extra[0]);
   var voc = adapter.match(/vocab: \{\s*words: \[([\s\S]*?)\]/);
   if (voc) take(voc[1]);
+  // The words inside the phrase rules (the browser's VNLU adds them to its vocabulary the same way: escapes taken out first)
+  var rxWords = function (src) { (src.replace(/\\[a-zA-Z]/g, ' ').match(/[a-z]{3,}/g) || []).forEach(function (w) { words[w] = true; }); };
+  var phr = nlu.match(/const PHRASES = \[([\s\S]*?)\n  \];/);
+  if (phr) (phr[1].match(/\[\/((?:[^\/\\\n]|\\.)+)\/g,/g) || []).forEach(function (x) { rxWords(x.slice(2, -3)); });
+  var vph = adapter.match(/phrases: \[([\s\S]*?)\n {6}\],/);
+  if (vph) (vph[1].match(/\[\/((?:[^\/\\\n]|\\.)+)\/g,/g) || []).forEach(function (x) { rxWords(x.slice(2, -3)); });
+  var vtgt = adapter.match(/phrases: \[([\s\S]*?)\n {6}\],/);
+  if (vtgt) (vtgt[1].match(/, '([a-z ]+)'\]/g) || []).forEach(function (x) { x.replace(/[^a-z ]/g, ' ').split(/\s+/).forEach(function (w) { if (w.length >= 2) words[w] = true; }); });
+  var kn = nlu.match(/const KNOWN = new Set\(DOMAIN\.concat\(COMMON, \[([^\]]*)\]/);
+  if (kn) take(kn[1]);
   var cards = [];
   var rx = /K\('([a-z0-9_]+)', '[a-z_]+',\s*\{ en: '((?:[^'\\]|\\.)*)', es: '((?:[^'\\]|\\.)*)' \}/g, m;
   while ((m = rx.exec(kb))) cards.push({ id: m[1], en: m[2].replace(/\\'/g, "'"), es: m[3].replace(/\\'/g, "'") });
@@ -1174,17 +1242,22 @@ function askClaude_(key, cfg, catalog, batch) {
       JSON.stringify(batch.map(function (b) { return { id: b.id, lang: b.lang, reason: b.kind, question: b.question }; })) }]
   };
   var resp, code;
-  // One retry after a short wait when the API is busy or overloaded (429, 5xx): a single night is not lost to a blip
-  for (var attempt = 0; attempt < 2; attempt++) {
+  // Up to three tries with a growing wait (5 s, 20 s) when the API is busy or overloaded (429, 5xx) or the network fails:
+  // a night is not lost to a blip. A 429 with retry-after waits what it says (at most 60 s).
+  var WAITS = [5000, 20000];
+  for (var attempt = 0; attempt <= WAITS.length; attempt++) {
     try {
       resp = UrlFetchApp.fetch(LEARN_API_URL_, {
         method: 'post', contentType: 'application/json', muteHttpExceptions: true,
         headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
         payload: JSON.stringify(body)
       });
-    } catch (e) { if (attempt) return { ok: false, error: 'network' }; Utilities.sleep(5000); continue; }
+    } catch (e) { if (attempt === WAITS.length) return { ok: false, error: 'network' }; Utilities.sleep(WAITS[attempt]); continue; }
     code = resp.getResponseCode();
-    if (code === 429 || code >= 500) { if (!attempt) { Utilities.sleep(5000); continue; } }
+    if ((code === 429 || code >= 500) && attempt < WAITS.length) {
+      var ra = Number(((resp.getHeaders && resp.getHeaders()) || {})['retry-after'] || 0);
+      Utilities.sleep(ra > 0 ? Math.min(60000, ra * 1000) : WAITS[attempt]); continue;
+    }
     break;
   }
   if (code !== 200) return { ok: false, error: 'http_' + code };
@@ -1287,10 +1360,16 @@ function sheetRows_(sh) {
     var o = { _row: i + 2 }; head.forEach(function (h, j) { o[h] = r[j] instanceof Date ? isoDate_(r[j]) : r[j]; }); return o;
   }) };
 }
-function markProcessed_(sh, rows, batch, stamp) {
+/** stamp = the date (done) or null (the run failed: "retry:1 <date>", then "retry:2 <date>", then "failed <date>"). */
+function markProcessed_(sh, rows, batch, stamp, today) {
   var col = LEARN_MISS_COLS_.indexOf('processed') + 1, ids = {};
   batch.forEach(function (b) { ids[b.lang + '|' + b.question] = true; });
-  rows.forEach(function (r) { if (!r.processed && ids[(r.lang === 'es' ? 'es' : 'en') + '|' + r.question]) sh.getRange(r._row, col).setValue(stamp); });
+  rows.forEach(function (r) {
+    var p = String(r.processed || ''), retry = p.match(/^retry:([12]) /);
+    if ((p && !retry) || !ids[(r.lang === 'es' ? 'es' : 'en') + '|' + r.question]) return;
+    var n = retry ? Number(retry[1]) : 0;
+    sh.getRange(r._row, col).setValue(stamp || (n >= 2 ? 'failed ' + today : 'retry:' + (n + 1) + ' ' + today));
+  });
 }
 /** Misses older than LEARN_KEEP_DAYS are deleted (bottom-up, so row numbers stay valid). */
 function purgeMisses_(sh, rows, keepDays, today) {
@@ -1310,7 +1389,6 @@ function purgeMisses_(sh, rows, keepDays, today) {
  * on 1 January or 25 December, 29 February only in leap years). With SHIFT_SAMPLE_TO_CURRENT_YEAR the demo always has
  * SAMPLE_PAST_YEARS full years behind the current one, so it never "runs out" of data on 1 January.
  * tools/generate-sample-data.mjs writes the same tables to data/sample/*.csv (a template to import into a Google Sheet).
- * Every year is generated whole, from 1 January, so the closings pipeline (see below) gives the same days whatever range is asked for.
  * Activity rows: [ISO date, agent, leads, visits, valuations, listings, offers, closings, fees €]
  */
 var SAMPLE_OFFICES_ = [['CEN', 'Centro'], ['RIB', 'Ribera'], ['ALA', 'Alameda'], ['PUE', 'Puerto'], ['ENS', 'Ensanche'], ['CAS', 'Castillo']];
@@ -1333,16 +1411,24 @@ function sampleRng_(seed) {
 }
 function sampleHash_(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h | 0; }
 
-/** Each agent's own small swing for a year (±4 %, seeded): people keep their level from one year to the next. */
-function agentYear_(id, y) { return 1 + 0.08 * (sampleRng_(sampleHash_(y + ':' + id))() - 0.5); }
+/**
+ * Each agent's own course over the years: a seeded trend (some improve, some slow down, between −6 % and +8 % a year; the
+ * best agents of each office are on the way up) plus a seeded swing of ±6 % each year. People keep their level, but no two
+ * agents have the same year twice.
+ */
+var SAMPLE_RISING_ = { A01: 0.07, A06: 0.04, A11: 0.03, A19: 0.04, A21: 0.02, A27: 0.03 };
+function agentTrend_(id) { return Object.prototype.hasOwnProperty.call(SAMPLE_RISING_, id) ? SAMPLE_RISING_[id] : -0.06 + 0.14 * sampleRng_(sampleHash_('trend:' + id))(); }
+function agentYear_(id, y) { return (1 + agentTrend_(id) * (y - 2024.5)) * (1 + 0.12 * (sampleRng_(sampleHash_(y + ':' + id))() - 0.5)); }
+/** Each office's own year (±5 %, seeded): offices do not all rise or fall together. */
+function officeYear_(id, y) { return 1 + 0.1 * (sampleRng_(sampleHash_('office' + y + id))() - 0.5); }
+/** A run of luck with deals for an agent in a year (±10 %, seeded): closings are few, so they swing more than visits. */
+function dealYear_(id, y) { return 1 + 0.2 * (sampleRng_(sampleHash_('deals' + y + id))() - 0.5); }
 
 /** Activity from 1 January of fromYear to 31 December of toYear (real calendar). */
 function sampleActivity_(fromYear, toYear) {
   var rows = [], pad = function (n) { return (n < 10 ? '0' : '') + n; };
   for (var y = fromYear; y <= toYear; y++) {
-    var growth = 1 + 0.03 * (((y % 5) + 5) % 5) - 0.04;               // a made-up, bounded year-to-year swing (the company moves less than 15 % a year)
-    // Closings come out of a pipeline that fills up a little every day (seeded per agent and year): steady counts, as in a real office
-    var pipe = SAMPLE_AGENTS_.map(function (ag) { return sampleRng_(sampleHash_('pipe' + y + ag[0]))(); });
+    var growth = 1 + 0.025 * (y - 2024);                               // the company grows gently (2,5 % a year); each office and agent adds its own swing
     for (var m = 1; m <= 12; m++) {
       var days = new Date(y, m, 0).getDate();
       for (var d = 1; d <= days; d++) {
@@ -1350,15 +1436,15 @@ function sampleActivity_(fromYear, toYear) {
         if (dow === 0 || md === '01-01' || md === '12-25') continue;    // Sundays and bank holidays: no activity
         var date = y + '-' + md, s = SAMPLE_SEASON_[m - 1] * (dow === 6 ? 0.35 : 1) * growth;
         for (var a = 0; a < SAMPLE_AGENTS_.length; a++) {
-          var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s * agentYear_(ag[0], y);
+          var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s * agentYear_(ag[0], y) * officeYear_(ag[2], y);
           var poisson = function (l) { var L = Math.exp(-l), n = 0, p = 1; do { n++; p *= rnd(); } while (p > L); return n - 1; };
           var leads = poisson(2.2 * k), visits = poisson(1.1 * k), valuations = poisson(0.3 * k);
           // A listing comes from a valuation: each one is won with a probability around 40 % (better agents win more)
           var win = Math.max(0.25, Math.min(0.55, 0.4 + 0.12 * (ag[3] - 1))), listings = 0;
           for (var v = 0; v < valuations; v++) if (rnd() < win) listings++;
           var offers = poisson(0.12 * k);
-          pipe[a] += 0.045 * k * (0.5 + rnd());
-          var closings = pipe[a] >= 1 ? 1 : 0; if (closings) pipe[a] -= 1;
+          var closings = rnd() < 0.045 * k * dealYear_(ag[0], y) ? 1 : 0;   // a closing is a chance on each working day, as in a real office: some months two, some none
+          if (offers < closings) offers = closings;                       // a closing always comes with its accepted offer
           var fees = closings ? Math.round((5200 + rnd() * 9800 * ag[3]) / 50) * 50 : 0;
           if (leads + visits + valuations + listings + offers + closings === 0) continue;
           rows.push([date, ag[0], leads, visits, valuations, listings, offers, closings, fees]);
@@ -1379,7 +1465,7 @@ function sampleSet_(fromYear, toYear) {
 <script>
 /* ===== Simulated google.script.run: calls the functions above after a short wait, like the real one ===== */
 (function () {
-  const USERS = [{"email":"management@brisahomes.example","name":"Marina Solís","level":"ALL"},{"email":"ribera.manager@brisahomes.example","name":"Raúl Pineda","level":"OFFICE"},{"email":"puerto.manager@brisahomes.example","name":"Teresa Lago","level":"OFFICE"},{"email":"noa.ferrer@brisahomes.example","name":"Noa Ferrer","level":"AGENT"},{"email":"lucia.navarro@brisahomes.example","name":"Lucía Navarro","level":"AGENT"}];
+  const USERS = [{"email":"management@brisahomes.example","name":"Marina Solís","level":"ALL","pair":null},{"email":"ribera.manager@brisahomes.example","name":"Raúl Pineda","level":"OFFICE","pair":["noa","bruno"]},{"email":"puerto.manager@brisahomes.example","name":"Teresa Lago","level":"OFFICE","pair":["pablo","laura"]},{"email":"noa.ferrer@brisahomes.example","name":"Noa Ferrer","level":"AGENT","pair":null},{"email":"lucia.navarro@brisahomes.example","name":"Lucía Navarro","level":"AGENT","pair":null}];
   let who = null; try { who = localStorage.getItem('brisi_demo_user'); } catch (e) { /* no storage */ }
   __SHIM.user = USERS.some(u => u.email === who) ? who : USERS[0].email;
   function chain(ok, ko) {
@@ -1388,7 +1474,7 @@ function sampleSet_(fromYear, toYear) {
       o[fn] = (...a) => setTimeout(() => {
         try {
           const r = JSON.parse(JSON.stringify(window[fn](...JSON.parse(JSON.stringify(a)))));
-          if (fn === 'sendBrisiReport' && r && r.to) r.to += (window.App && App.lang === 'es') ? ' · demo: no se envía de verdad' : ' · demo: nothing is actually sent';   // the demo has no mail server
+          if (fn === 'sendBrisiReport' && r && r.to) r.demo = true;   // the demo has no mail server: Brisi says nothing was sent
           ok && ok(r);
         } catch (e) { ko && ko(e); }
       }, 250 + Math.random() * 250);
@@ -1398,13 +1484,13 @@ function sampleSet_(fromYear, toYear) {
   window.google = { script: { run: chain() } };
   // Demo bar: switch user to see the permissions. It follows the EN/ES switch of the app.
   const TX = {
-    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Demo',
+    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar',
       tips: { ALL: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" (typo on purpose) · also in Spanish',
-        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "noa vs julia", "worst agent in listings", "and last month?" · other offices are refused · also in Spanish',
+        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "{a} vs {b}", "worst agent in listings", "and last month?" · other offices are refused · also in Spanish',
         AGENT: 'Try Brisi: "how am I doing", "my visits last month", "my best month for listings", "did I beat last year" · rankings and other agents are refused · also in Spanish' } },
-    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Demo',
+    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo',
       tips: { ALL: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» (errata a propósito) · también en inglés',
-        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «noa vs julia», «peor agente en captaciones», «¿y el mes pasado?» · otras oficinas se deniegan · también en inglés',
+        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «{a} vs {b}», «peor agente en captaciones», «¿y el mes pasado?» · otras oficinas se deniegan · también en inglés',
         AGENT: 'Prueba con Brisi: «cómo voy», «mis visitas del mes pasado», «mi mejor mes en captaciones», «he superado el año pasado» · los rankings y otros agentes se deniegan · también en inglés' } },
   };
   document.addEventListener('DOMContentLoaded', () => {
@@ -1420,10 +1506,17 @@ function sampleSet_(fromYear, toYear) {
     let folded = false; try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
     const setFold = v => { folded = v; [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
     fold.addEventListener('click', () => setFold(!folded));
-    sel.addEventListener('change', () => { try { localStorage.setItem('brisi_demo_user', sel.value); } catch (e) { /* nothing */ } location.reload(); });
+    let keyed = false, pending = false;
+    const apply = () => { pending = false; if (sel.value === __SHIM.user) return; try { localStorage.setItem('brisi_demo_user', sel.value); } catch (e) { /* nothing */ } location.reload(); };
+    sel.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } else if (/^(Arrow|Home|End|Page)/.test(e.key) || e.key.length === 1) keyed = true; });
+    sel.addEventListener('mousedown', () => { keyed = false; });
+    sel.addEventListener('change', () => { if (keyed) pending = true; else apply(); });
+    sel.addEventListener('blur', () => { if (pending) apply(); });
     const paint = () => {
       const T = TX[(window.App && App.lang) || 'en'] || TX.en, me = USERS.find(u => u.email === __SHIM.user) || USERS[0];
-      intro.textContent = T.intro + ' ·'; lab.textContent = T.view + ':'; tip.textContent = T.tips[me.level] || T.tips.ALL; fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
+      intro.textContent = T.intro + ' ·'; lab.textContent = T.view + ':'; tip.textContent = (T.tips[me.level] || T.tips.ALL).replace('{a}', (me.pair || [])[0] || 'noa').replace('{b}', (me.pair || [])[1] || 'julia');
+      b.hidden = folded;                                               // folded: only the button, never "Demo | Demo"
+      fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
     };
     setFold(folded);
@@ -1451,10 +1544,10 @@ window.App = (function () {
         avg_fee: 'Average fee', conversion: 'Visit → closing conversion', listing_rate: 'Listing rate' },
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       year: 'Year', month: 'Month', office: 'Office', figure: 'Figure', by: 'By', agent: 'Agent', all_year: 'Whole year', all_offices: 'All',
-      loading: 'Loading…', vs_ly: 'vs last year', same_ly: 'same as last year', new_ly: 'up from 0 last year', none_ly: 'down from {n} last year', pts: 'pts', range: 'From {from} to {to}.', ly: 'last year',
+      loading: 'Loading…', vs_ly: 'vs last year', same_ly: 'same as last year', new_ly: 'up from 0 last year', none_ly: 'down from {n} last year', pts: 'pts', range: 'From {from} to {to}.', ly: 'last year', ties: 'Ties share a position (1, 1, 3…).',
       trend_note: '{m} by month in {y} (colour) and last year (grey).', in_progress: '{m} is still in progress.', all_agents: 'All', period: 'Period', clear: 'Remove the period filter',
       no_rows: 'No data for these filters.', month_h: 'Month', nav: 'Screens', lang: 'Language',
-      errors: { NO_ACCESS: 'You do not have access to this app.', FORBIDDEN: 'You do not have permission to see that data.', UNKNOWN_AGENT: 'I do not know that agent.',
+      errors: { NO_ACCESS: 'You do not have access to this app.', FORBIDDEN: 'You do not have permission to see that data.', UNKNOWN_AGENT: 'I do not know that agent.', AGENT_NOT_IN_OFFICE: 'That agent does not work in that office: pick All in Office, or the agent’s own office.',
         UNKNOWN_METRIC: 'I do not know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
         INTERNAL: 'I could not calculate the figure. If it happens again, tell the Analytics Team.' } },
     es: { tabs: { summary: 'Resumen', ranking: 'Ranking', trend: 'Evolución' }, levels: { ALL: 'Dirección (todo)', OFFICE: 'Responsable de oficina', AGENT: 'Agente' },
@@ -1462,10 +1555,10 @@ window.App = (function () {
         avg_fee: 'Ticket medio', conversion: 'Conversión visita → cierre', listing_rate: 'Tasa de captación' },
       months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
       year: 'Año', month: 'Mes', office: 'Oficina', figure: 'Cifra', by: 'Por', agent: 'Agente', all_year: 'Todo el año', all_offices: 'Todas',
-      loading: 'Cargando…', vs_ly: 'vs año anterior', same_ly: 'igual que el año anterior', new_ly: 'sube desde 0 el año anterior', none_ly: 'baja desde {n} el año anterior', pts: 'pts', range: 'Del {from} al {to}.', ly: 'año anterior',
+      loading: 'Cargando…', vs_ly: 'vs año anterior', same_ly: 'igual que el año anterior', new_ly: 'sube desde 0 el año anterior', none_ly: 'baja desde {n} el año anterior', pts: 'pts', range: 'Del {from} al {to}.', ly: 'año anterior', ties: 'Los empates comparten posición (1, 1, 3…).',
       trend_note: '{m} por mes en {y} (color) y año anterior (gris).', in_progress: '{m} todavía está en curso.', all_agents: 'Todos', period: 'Periodo', clear: 'Quitar el filtro de periodo',
       no_rows: 'Sin datos para estos filtros.', month_h: 'Mes', nav: 'Pantallas', lang: 'Idioma',
-      errors: { NO_ACCESS: 'No tienes acceso a esta aplicación.', FORBIDDEN: 'No tienes permiso para ver esos datos.', UNKNOWN_AGENT: 'No conozco a ese agente.',
+      errors: { NO_ACCESS: 'No tienes acceso a esta aplicación.', FORBIDDEN: 'No tienes permiso para ver esos datos.', UNKNOWN_AGENT: 'No conozco a ese agente.', AGENT_NOT_IN_OFFICE: 'Ese agente no trabaja en esa oficina: elige Todas en Oficina, o su propia oficina.',
         UNKNOWN_METRIC: 'No conozco esa cifra.', RATE_LIMIT: 'Demasiadas consultas seguidas. Espera unos minutos y vuelve a probar.',
         INTERNAL: 'No he podido calcular la cifra. Si se repite, avisa al Equipo de Datos.' } },
   };
@@ -1486,7 +1579,7 @@ window.App = (function () {
   const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
   // Thousands always grouped (Spanish does not group 4-digit numbers by default) and a real minus sign
   const num = (v, max, min) => new Intl.NumberFormat(loc(), { maximumFractionDigits: max, minimumFractionDigits: min || 0, useGrouping: 'always' }).format(v).replace(/^-/, '−');
-  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? num(Math.round(v), 0) + ' €' : u === 'pct' ? num(v * 100, 1) + ' %' : num(Math.round(v), 0);
+  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? num(Math.round(v), 0) + ' €' : u === 'pct' ? num(v * 100, 1, 1) + ' %' : num(Math.round(v), 0);   // ratios always with one decimal: 4,0 % next to 4,2 %
   const metricLabel = k => t().metrics[k] || k;
   /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
   function change(m, v, ly) {
@@ -1579,6 +1672,7 @@ window.App = (function () {
     if (u.level !== 'AGENT' && state.tab !== 'ranking') h += '<label>' + T.agent + '<select id="f-agent">' + opt('', T.all_agents, state.agent) + agentsFor().map(a => opt(a.id, a.name, state.agent)).join('') + '</select></label>';
     if (state.tab !== 'summary') h += '<label>' + T.figure + '<select id="f-metric">' + METRICS.map(m => opt(m.k, metricLabel(m.k), state.metric)).join('') + '</select></label>';
     if (state.tab === 'ranking' && u.level === 'ALL') h += '<label>' + T.by + '<select id="f-by">' + opt('agent', T.agent, state.by) + opt('office', T.office, state.by) + '</select></label>';
+    const had = document.activeElement && document.activeElement.closest && document.activeElement.closest('#filters') ? document.activeElement.id : null;
     $('filters').innerHTML = h;
     [['f-year', 'year', Number], ['f-month', 'month', String], ['f-office', 'office', String], ['f-agent', 'agent', String], ['f-metric', 'metric', String], ['f-by', 'by', String]].forEach(([id, k, cast]) => {
       const el = $(id); if (el) el.addEventListener('change', () => {
@@ -1588,18 +1682,22 @@ window.App = (function () {
       });
     });
     const rg = $('f-range'); if (rg) rg.addEventListener('click', () => { state.range = null; render(); const y = $('f-year'); if (y) y.focus(); });
+    if (had && $(had)) $(had).focus();
   }
 
+  let renderN = 0;
   function render() {
-    const T = t();
+    const T = t(), my = ++renderN, live = () => my === renderN;
     document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === state.tab ? 'page' : 'false'));
     $('title').textContent = api.current.title;
     if (state.tab === 'trend') { state.month = ''; state.range = null; }
     if (state.tab === 'ranking') state.agent = '';
     renderFilters();
     const view = $('view'); view.innerHTML = '<p class="muted">' + T.loading + '</p>';
-    const fail = e => { view.innerHTML = '<p class="err">' + esc((e && e.message) || e) + '</p>'; };
-    const check = R => { if (R && R.error) throw new Error(errorText(R.error)); return R; };
+    // Errors in plain words: a server code has its own text; anything else (network, script) gets the general one, never the raw message
+    const fail = e => { if (!live()) return; try { console.error(e); } catch (x) { /* nothing */ } view.innerHTML = '<p class="err" role="alert">' + esc(e && e.friendly ? e.message : errorText('INTERNAL')) + '</p>'; };
+    const check = R => { if (!live()) throw Object.assign(new Error('stale'), { stale: true }); if (R && R.error) throw Object.assign(new Error(errorText(R.error)), { friendly: true }); return R; };
+    const failOr = e => { if (!(e && e.stale)) fail(e); };
     if (state.tab === 'summary') {
       run('getSummary', scopeOf()).then(check).then(R => {
         view.innerHTML = '<div class="cards">' + METRICS.map(m => {
@@ -1607,28 +1705,29 @@ window.App = (function () {
           return '<div class="card"><div class="k">' + esc(metricLabel(m.k)) + '</div><div class="v">' + fmt(R.totals[m.k], m.unit) + '</div>' +
             '<div class="d ' + c.cls + '">' + c.html + '</div></div>';
         }).join('') + '</div><p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + '</p>';
-      }).catch(fail);
+      }).catch(failOr);
     } else if (state.tab === 'ranking') {
       const m = METRICS.find(x => x.k === state.metric);
       run('getRanking', Object.assign(scopeOf(), { metric: state.metric, by: state.by })).then(check).then(R => {
         view.innerHTML = !R.rows.length ? '<p class="muted">' + esc(T.no_rows) + '</p>' :
           '<table class="grid"><caption class="sr-only">' + esc(metricLabel(m.k) + ' · ' + (R.by === 'office' ? T.office : T.agent)) + '</caption><thead><tr><th scope="col">#</th><th scope="col">' + (R.by === 'office' ? T.office : T.agent) + '</th><th scope="col" class="n">' + esc(metricLabel(m.k)) + '</th></tr></thead><tbody>' +
-          R.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n">' + fmt(r.value, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
-          '<p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + '</p>';
-      }).catch(fail);
+          R.rows.map((r, i) => '<tr><td>' + (r.pos || i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n">' + fmt(r.value, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
+          '<p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + (R.rows.some((r, i) => r.pos !== i + 1) ? ' ' + esc(T.ties) : '') + '</p>';
+      }).catch(failOr);
     } else {
       const m = METRICS.find(x => x.k === state.metric);
       run('getTrend', { year: state.year, metric: state.metric, office: state.office || null, agent: state.agent || null }).then(check).then(R => {
         const max = Math.max(1e-9, ...R.months.map(x => Math.max(x.value || 0, x.value_ly || 0)));
         const now = new Date(), cur = R.year === now.getFullYear() ? now.getMonth() + 1 : 0;
         // The bars are decoration for sighted users; screen readers get the same numbers as a table
+        const h = v => Math.max(0.5, Math.round((v || 0) / max * 1000) / 10);
         view.innerHTML = '<div class="bars" aria-hidden="true">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
-          '<i style="height:' + ((x.value || 0) / max * 85) + '%"></i><em style="height:' + ((x.value_ly || 0) / max * 85) + '%"></em>' + T.months[x.month - 1].slice(0, 3) + '</div>').join('') + '</div>' +
+          '<span class="plot"><i style="height:' + h(x.value) + '%"></i><em style="height:' + h(x.value_ly) + '%"></em></span><span class="lbl">' + esc(T.months[x.month - 1].slice(0, 3)) + '</span></div>').join('') + '</div>' +
           '<table class="sr-only"><caption>' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</caption><thead><tr><th scope="col">' + esc(T.month_h) + '</th><th scope="col">' + R.year + '</th><th scope="col">' + (R.year - 1) + '</th></tr></thead><tbody>' +
           R.months.map(x => '<tr><th scope="row">' + esc(T.months[x.month - 1]) + '</th><td>' + fmt(x.value, m.unit) + '</td><td>' + fmt(x.value_ly, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
           '<p class="muted" aria-hidden="true">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>' +
           (cur ? '<p class="muted">' + esc(fill(T.in_progress, { m: T.months[cur - 1] })) + '</p>' : '');
-      }).catch(fail);
+      }).catch(failOr);
     }
   }
 
@@ -1668,7 +1767,7 @@ window.App = (function () {
       if (R && R.error) { $('view').innerHTML = '<p class="err">' + esc(errorText(R.error)) + '</p>'; return; }
       api.boot = R; if (years().indexOf(state.year) < 0) state.year = years()[0]; renderShell(); render();
       if (window.BrisiAdapter && BrisiAdapter.learn) BrisiAdapter.learn(R.learned || []);   // what Brisi learned last night
-    }).catch(e => { $('view').innerHTML = '<p class="err">' + esc((e && e.message) || e) + '</p>'; });
+    }).catch(e => { try { console.error(e); } catch (x) { /* nothing */ } $('view').innerHTML = '<p class="err" role="alert">' + esc(errorText('INTERNAL')) + '</p>'; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   return api;
@@ -1739,15 +1838,21 @@ window.App = (function () {
     'screen page tab figure figures number numbers total far up down more less over per same other another vs versus team data question answer ' +
     'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours ' +
     'one two three four five six seven eight nine ten twenty thirty uno dos tres cuatro cinco seis siete ocho nueve diez veinte treinta ' +
-    'entero entera enteros enteras completo completa completos completas').split(' ');
+    'entero entera enteros enteras completo completa completos completas ' +
+    // words that look like a dashboard word but are not one: "instrucciones" (of a prompt) is not "instructions" (UK for listings)
+    'anteayer antier antepasada antepasado quincena quincenas pascua easter navidad christmas mediados principios finales verano invierno primavera otono ' +
+    'instrucciones instruccion reglas normas telefono movil direccion sueldo salario nomina ' +
+    'arras juntas juntos juntas suma diferencia reves inverso dos ambas ambos excepto salvo quitando black friday puente santa boxing').split(' ');
   const KNOWN = new Set(DOMAIN.concat(COMMON, ['ytd']));
+  /** The words of a regular expression's source, without its escapes ("\\bcan t" is "can", not "bcan"). */
+  const wordsOf = rx => (rx.source.replace(/\\[a-zA-Z]/g, ' ').match(/[a-z]{3,}/g) || []);
 
   // Abbreviations and chat forms (one word → another). Spanish and English share the table: no clashes.
   const ABBR = {
     howmany: 'how many', howmuch: 'how much', whats: 'what is', hows: 'how is', wheres: 'where is', whos: 'who is', u: 'you', ur: 'your', r: 'are',
     thx: 'thanks', ty: 'thanks', plz: '', pls: '', please: '', asap: '', btw: '', yr: 'year', mth: 'month', mo: 'month', wk: 'week', yday: 'yesterday', tmrw: 'tomorrow',
     avg: 'average', approx: '', no: 'no', mtd: 'this month', qtd: 'this quarter', lst: 'last', mnth: 'month', mnths: 'months', yest: 'yesterday',
-    hon: 'honorarios', capt: 'captaciones', conv: 'conversion', fy: 'year', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
+    hon: 'honorarios', fact: 'facturacion', facturac: 'facturacion', tkt: 'ticket', tckt: 'ticket', rev: 'revenue', revs: 'revenue', comm: 'commission', comms: 'commissions', capt: 'captaciones', conv: 'conversion', fy: 'year', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
     d: 'de', dl: 'del', x: 'por', xa: 'para', pa: 'para', cn: 'con', sn: 'son', n: 'en', nº: 'numero', num: 'numero', nro: 'numero', cuant: 'cuanto', cuants: 'cuantos',
     hemo: 'hemos', tamos: 'estamos', toy: 'estoy', ta: 'esta', tan: 'estan', toi: 'estoy', porfa: '', porfi: '', plis: '', xfa: '', xfavor: '',
     anio: 'ano', anyo: 'ano', anyos: 'anos', anios: 'anos', 'ano': 'ano', pf: '', bn: 'bien', mxo: 'mucho', mucho: 'mucho',
@@ -1832,7 +1937,7 @@ window.App = (function () {
     [/\b(compared (to|with)|in comparison (to|with)|against|versus|v s)\b/g, 'vs'],
     // ---- Spanish
     // "a captado", "an entrado", "e hecho", "emos vendido": the auxiliary verb written without h
-    [/\b(a|e|an|emos|abeis|as)\s+(?=[a-z]+(ado|ados|ido|idos|cho|isto|uesto)\b)/g, (m, a) => ({ a: 'ha ', e: 'he ', an: 'han ', emos: 'hemos ', abeis: 'habeis ', as: 'has ' }[a])],
+    [/\b(a|e|an|emos|abeis|as)\s+(?!(mediados|finales|principios|lado|todo|cuanto|dos|grado)\b)(?=[a-z]+(ado|ados|ido|idos|cho|isto|uesto)\b)/g, (m, a) => ({ a: 'ha ', e: 'he ', an: 'han ', emos: 'hemos ', abeis: 'habeis ', as: 'has ' }[a])],
     // how many flats / houses / properties have we sold = number of closings (not fees)
     [/\b(cuant[oa]s|numero de|n de|total de)\s+(pisos|casas|inmuebles|propiedades|viviendas|operaciones|ventas|unidades)\s+(se\s+)?(han|hemos|has|he|ha|habeis|hayamos|hemos)?\s*(vendido|vendidos|cerrado|cerrados|firmado|firmados|escriturado|escriturados)\b/g, 'cuantos cierres'],
     [/\b(pisos|casas|inmuebles|propiedades|viviendas|unidades)\s+(vendid[oa]s|cerrad[oa]s|escriturad[oa]s|firmad[oa]s)\b/g, 'cierres'],
@@ -1888,12 +1993,13 @@ window.App = (function () {
     [/\b(navidades|navidad|christmas|xmas)\b/g, 'diciembre'],
   ];
   // The words in these phrases are known too (they are not "corrected")
-  PHRASES.forEach(([rx]) => (rx.source.match(/[a-z]{3,}/g) || []).forEach(w => KNOWN.add(w)));
+  PHRASES.forEach(([rx]) => wordsOf(rx).forEach(w => KNOWN.add(w)));
   ('viewings viewing listings closings closing offers offer valuations valuation portfolio targets target share sales rentals revenue sources source agents agent teams team ' +
     'conversion login fees average price reductions withdrawn units new build second funnel market').split(' ').forEach(w => KNOWN.add(w));
 
   /** Normalises a question already passed through norm() (lowercase, no accents). extra(w) = known proper name. */
   function canon(n, extra) {
+    if (/^\s*ta\s*$/.test(String(n || ''))) return 'thanks';           // British "ta" = thanks (otherwise "ta" is Spanish chat for "esta")
     let words = String(n || '').split(' ').filter(Boolean).map(w => {
       if (!/([a-z])\1{2,}/.test(w)) return w;
       const two = w.replace(/([a-z])\1{2,}/g, '$1$1');
@@ -1917,7 +2023,7 @@ window.App = (function () {
     o = o || {};
     (o.words || []).forEach(w => { w = String(w).toLowerCase(); KNOWN.add(w); const k = pkey(w); if (!KEYS[k]) KEYS[k] = w; });
     KEYLIST = Object.keys(KEYS);
-    (o.phrases || []).slice().reverse().forEach(p => { PHRASES.unshift(p); (p[0].source.match(/[a-z]{3,}/g) || []).forEach(w => KNOWN.add(w)); });
+    (o.phrases || []).slice().reverse().forEach(p => { PHRASES.unshift(p); wordsOf(p[0]).forEach(w => KNOWN.add(w)); });
   }
 
   window.VNLU = { canon, pkey, correct, extend, KNOWN };
@@ -2579,8 +2685,8 @@ window.App = (function () {
         es: ['aprendes', 'aprendes solo', 'brisi aprende', 'autoaprendizaje', 'te entrenan', 'te vuelves mas listo', 'aprende de mis preguntas'] },
       { en: 'Not here. Brisi works with fixed rules written by people: it does not learn from your questions and does not use AI to answer.',
         es: 'Aquí no. Brisi funciona con reglas fijas escritas por personas: no aprende de tus preguntas y no usa IA para responder.' },
-      { en: 'The project includes an optional nightly-learning module, switched OFF in this dashboard: no key or account is connected to it. If a company switched it on, the questions Brisi could not answer would be saved without names, reviewed at night, and a person would approve any change. When people press "Not this", the Analytics Team improves Brisi by hand.',
-        es: 'El proyecto incluye un módulo opcional de aprendizaje nocturno, DESACTIVADO en este panel: no tiene conectada ninguna clave ni cuenta. Si una empresa lo activara, las preguntas que Brisi no supo responder se guardarían sin nombres, se revisarían por la noche y una persona aprobaría cualquier cambio. Cuando pulsas «No es esto», el Equipo de Datos mejora a Brisi a mano.' },
+      { en: 'The project includes an optional nightly-learning module, switched OFF in this dashboard: no key or account is connected to it. If a company switched it on, the questions Brisi could not answer would be saved without names, and at night an AI would propose only new words for things Brisi already knows. A new word would be used on its own only if at least three different people had asked that way and every test question still got the same answer; anything else would wait for a person to approve it. Today, if an answer is wrong, press "Not this" and then "Send the question to the Analytics Team": they improve Brisi by hand.',
+        es: 'El proyecto incluye un módulo opcional de aprendizaje nocturno, DESACTIVADO en este panel: no tiene conectada ninguna clave ni cuenta. Si una empresa lo activara, las preguntas que Brisi no supo responder se guardarían sin nombres y, por la noche, una IA propondría solo palabras nuevas para cosas que Brisi ya sabe. Una palabra nueva solo se usaría sola si la hubieran escrito al menos tres personas distintas y todas las preguntas de prueba siguieran dando la misma respuesta; lo demás esperaría a que lo aprobara una persona. Hoy, si una respuesta está mal, pulsa «No es esto» y luego «Enviar la pregunta al Equipo de Datos»: ellos mejoran a Brisi a mano.' },
       { en: 'See also "What happens to my questions".',
         es: 'Ver también «Qué pasa con mis preguntas».' }),
     K('gen_not_here', 'general',
@@ -2607,7 +2713,7 @@ window.App = (function () {
   // With nightly learning on (LEARN_ENABLED, src/BrisiLearn.gs) Brisi keeps the questions it could not answer: it must say so.
   if ((window.PUBLIC_CONFIG || {}).learning) {
     const g = window.BRISI_KB.find(x => x.id === 'gen_learning');
-    g.what = { en: 'Yes, at night, and only new words for things it already knows: the questions it could not answer are reviewed and anything else goes to a person.', es: 'Sí, por la noche, y solo palabras nuevas para cosas que ya sabe: se revisan las preguntas que no supo responder y lo demás pasa a una persona.' };
+    g.what = { en: 'Yes, at night, and only new words for things it already knows: a new word is used on its own only if three different people asked that way and the test questions still pass; anything else goes to a person.', es: 'Sí, por la noche, y solo palabras nuevas para cosas que ya sabe: una palabra nueva solo se usa sola si la escribieron tres personas distintas y las preguntas de prueba siguen pasando; lo demás lo revisa una persona.' };
     g.how = { en: 'See "What happens to my questions" for what is saved and for how long.', es: 'Mira «Qué pasa con mis preguntas» para saber qué se guarda y cuánto tiempo.' };
     const c = window.BRISI_KB.find(x => x.id === 'gen_chat_privacy');
     c.terms.en.push('does brisi learn', 'how does brisi learn', 'is my question saved'); c.terms.es.push('brisi aprende', 'como aprende brisi', 'se guarda mi pregunta');
@@ -2632,7 +2738,8 @@ window.App = (function () {
 .hb-head .hb-x { margin-left: auto; width: 36px; height: 36px; border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; color: var(--ink, #303030); }
 .hb-head .hb-x:hover, .hb-head .hb-x:focus-visible { background: var(--surface-alt, #f4f4f4); }
 .hb-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
-.hb-msg { max-width: 88%; font-size: 14px; line-height: 20px; animation: hb-msg .22s ease-out both; }
+.hb-msg { max-width: 88%; font-size: 14px; line-height: 20px; animation: hb-msg .22s ease-out both; overflow-wrap: anywhere; min-width: 0; }
+.hb-bub { min-width: 0; overflow-wrap: anywhere; }
 @keyframes hb-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .hb-bot { align-self: flex-start; display: grid; grid-template-columns: 28px 1fr; gap: 8px; max-width: 94%; }
 .hb-bot .hb-av { width: 28px; height: 28px; margin-top: 2px; }
@@ -2653,7 +2760,7 @@ window.App = (function () {
 .hb-go:hover, .hb-go:focus-visible { background: var(--ink, #303030); color: var(--on-ink, #fff); }
 .hb-bub a { color: var(--ink, #303030); font-weight: 700; }
 .hb-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 36px; }
-.hb-chip { border: 1px solid var(--chip-border, #7d8e96); background: var(--surface, #fff); color: var(--ink, #303030); padding: 5px 10px; font-size: 13px; line-height: 18px; cursor: pointer; text-align: left; }
+.hb-chip { border: 1px solid var(--chip-border, #768790); background: var(--surface, #fff); color: var(--ink, #303030); padding: 5px 10px; font-size: 13px; line-height: 18px; cursor: pointer; text-align: left; }
 .hb-chip:hover, .hb-chip:focus-visible { border-color: var(--ink, #303030); }
 .hb-chip:disabled, .hb-go:disabled, .hb-panel textarea:disabled { opacity: .55; cursor: default; }
 .hb-scroll { overflow-x: auto; max-width: 100%; }
@@ -2661,7 +2768,7 @@ window.App = (function () {
 .hb-typing i:nth-child(2) { animation-delay: .15s; } .hb-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes hb-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 .hb-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--hairline, #e5e5e5); }
-.hb-form input { flex: 1; min-width: 0; border: 1px solid var(--border-strong, #9a9a9a); padding: 9px 10px; font: 14px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
+.hb-form input { flex: 1; min-width: 0; border: 1px solid var(--border-strong, #768790); padding: 9px 10px; font: 14px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
 .hb-form input:focus { outline: 2px solid var(--ink, #303030); outline-offset: -1px; }
 .hb-form button { border: 0; background: var(--brand, #0e7c86); color: #fff; padding: 0 14px; cursor: pointer; font: 700 13px/1 var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); }
 .hb-form button:hover, .hb-form button:focus-visible { background: #0a5f67; }
@@ -2699,8 +2806,8 @@ window.App = (function () {
   font: 13px/18px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; transform: translateX(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
 .hb-tip::after { content: ""; position: absolute; right: -6px; bottom: 14px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink, #303030); }
 .hb-tip.show { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i { animation: none !important; transition: none !important; } }
-@media (max-width: 600px) { .hb-form input { font-size: 16px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+@media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i, .hb-tip, .hb-fab .hb-dot, .hb-fab.ping .hb-dot, .v-ring, .hb-av.think svg { animation: none !important; transition: none !important; } .hb-log { scroll-behavior: auto; } }
+@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-fab { width: 64px; height: 80px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
 @media print { .hb-fab, .hb-tip, .hb-panel { display: none; } }
 </style>
 <script>
@@ -2750,7 +2857,7 @@ window.App = (function () {
     int: v => (NA(v) ? '–' : nf(v, 0)),
     dec: (v, d) => (NA(v) ? '–' : nf(v, d == null ? 1 : d)),
     eur: v => (NA(v) ? '–' : nf(v, 0) + ' €'),
-    pct: v => (NA(v) ? '–' : nf(v * 100, 1) + ' %'),
+    pct: v => (NA(v) ? '–' : nf(v * 100, 1, 1) + ' %'),
     days: v => (NA(v) ? '–' : nf(v, 0) + (kbLang() === 'es' ? ' días' : ' days')),
   };
 
@@ -2765,7 +2872,7 @@ window.App = (function () {
       unsure: 'I am not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
       send_data: 'Send the question to the {support}', sent_data: 'I have opened an email to the {support} with your question. Check it and send it.',
       rep_intro: 'I will send the {support} your question, my answer, the context and our conversation ({n} messages). You will get a copy. Do you want to add a comment?', rep_ph: 'Comment (optional): what you expected, the figure you see on screen…', rep_send: 'Send to the {support}', rep_cancel: 'Cancel',
-      rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they will reply to you.', rep_fail: 'I could not send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I will not send it.', rep_hello: 'Hello, {support},',
+      rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they will reply to you.', rep_fail: 'I could not send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I will not send it.', rep_demo: 'This is the demo, so nothing was sent. In the real app it goes to the {support} ({to}) with a copy to you ({cc}).', rep_hello: 'Hello, {support},',
       loading: 'Looking it up…', still: 'Still looking it up… the first query of the day can take up to a minute.', slow: 'I got no answer from the server. Try again in a moment; if it happens again, send it to the {support}.',
       err: 'I could not get the figure right now. Try again in a moment.', err_user: 'I could not get that figure: {e}.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters',
       e_RATE_LIMIT: 'you have sent several questions in a short time; try again later', e_NOT_CONFIGURED: 'sending to the {support} is not set up', e_EMPTY: 'the question is empty',
@@ -2778,7 +2885,7 @@ window.App = (function () {
       e_NO_ACCESS: 'you do not have access to this app', e_INTERNAL: 'the server could not send it',
       talk_how: 'All good, thanks{who}! Ready to look up any figure for you. What do you need?', talk_thanks: 'You are welcome! Anything else?', talk_bye: 'See you! I will be waiting at the bottom right.',
       talk_ack: 'Great! Anything else? Ask me for a figure, a ranking or what something means.', talk_no: 'OK. Whenever you need a figure or an explanation, just ask.',
-      talk_laugh: 'Glad to hear it! Shall I look up a figure for you?', talk_joke: 'I am better with figures than with jokes… although a closing with no fees would make me cry. Shall I look up a figure instead?',
+      talk_compliment: 'Thank you, that is kind! Shall I look up another figure?', talk_laugh: 'Glad to hear it! Shall I look up a figure for you?', talk_joke: 'I am better with figures than with jokes… although a closing with no fees would make me cry. Shall I look up a figure instead?',
       talk_weather: 'I only know the dashboard figures, not the weather. Ask me about leads, visits, listings, closings or fees.',
       talk_bot: 'I am not a person: I am {bot}, a rule-based assistant (no AI) that runs in your browser and answers with the same data as the screens. For anything I cannot solve, I can pass your question to the {support}.',
       talk_name: 'I am {bot}, the {app} assistant.', talk_rude: 'Sorry I did not help. Tell me in other words what you were looking for, or send it to the {support} and a person will answer you.',
@@ -2786,6 +2893,7 @@ window.App = (function () {
       talk_human: 'Of course. I can send your question to the {support} with our conversation, and a person will answer you by email:',
       talk_confused: 'No problem. Ask me in your own words, for example:', talk_nonsense: 'I did not catch that. You can ask me, for example:',
       talk_oos: 'That is outside what I know: I only answer about the {app} (its figures, what they mean and where to find them). Ask me, for example, “visits last month”.',
+      talk_url: 'I do not open links: I only answer with the figures of the {app}. Tell me in words what you need, for example “visits last month”.',
       talk_advice: 'I do not give business advice, but I can show you the figures that help you decide: your conversion, your listing rate, your best month or how you compare with last year. For example: “how am I doing?”.' },
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
@@ -2796,7 +2904,7 @@ window.App = (function () {
       unsure: 'No estoy seguro de poder responder bien a esto.', maybe: '¿Quizá: {t}?', fb_rephrase: 'Preguntarlo de otra forma', fb_rephrase_t: 'Adelante: prueba con otras palabras, el periodo o el nombre.',
       send_data: 'Enviar la pregunta al {support}', sent_data: 'He abierto un correo al {support} con tu pregunta. Revísalo y envíalo.',
       rep_intro: 'Voy a enviar al {support} tu consulta, mi respuesta, el contexto y la conversación ({n} mensajes). Te llegará una copia. ¿Quieres añadir un comentario?', rep_ph: 'Comentario (opcional): qué esperabas, la cifra que ves en pantalla…', rep_send: 'Enviar al {support}', rep_cancel: 'Cancelar',
-      rep_ok: 'Enviado al {support} ({to}). Tienes una copia en tu correo ({cc}); te responderán a ti.', rep_fail: 'No he podido enviarlo desde la app ({e}). Puedo abrirlo como borrador en Gmail.', rep_gmail: 'Abrir en Gmail', rep_cancelled: 'Vale, no lo envío.', rep_hello: 'Hola, {support}:',
+      rep_ok: 'Enviado al {support} ({to}). Tienes una copia en tu correo ({cc}); te responderán a ti.', rep_fail: 'No he podido enviarlo desde la app ({e}). Puedo abrirlo como borrador en Gmail.', rep_gmail: 'Abrir en Gmail', rep_cancelled: 'Vale, no lo envío.', rep_demo: 'Esto es la demo, así que no se ha enviado nada. En la app real llega al {support} ({to}) con copia para ti ({cc}).', rep_hello: 'Hola, {support}:',
       loading: 'Consultando…', still: 'Sigo consultando… la primera consulta del día puede tardar hasta un minuto.', slow: 'No me ha llegado respuesta del servidor. Prueba de nuevo en un momento; si vuelve a pasar, envíalo al {support}.',
       err: 'Ahora no he podido sacar la cifra. Prueba en un momento.', err_user: 'No he podido sacar esa cifra: {e}.', caps_t: 'Esto es lo que sé hacer:', vs_ly: 'vs mismo periodo del año anterior', filters: 'Filtros',
       e_RATE_LIMIT: 'has enviado muchas consultas en poco tiempo; prueba dentro de un rato', e_NOT_CONFIGURED: 'el envío al {support} no está configurado', e_EMPTY: 'falta la consulta',
@@ -2809,7 +2917,7 @@ window.App = (function () {
       e_NO_ACCESS: 'no tienes acceso a esta aplicación', e_INTERNAL: 'el servidor no ha podido enviarlo',
       talk_how: '¡Todo bien, gracias{who}! Listo para buscarte cualquier cifra. ¿Qué necesitas?', talk_thanks: '¡De nada! ¿Algo más?', talk_bye: '¡Hasta luego! Me tienes abajo a la derecha.',
       talk_ack: '¡Genial! ¿Algo más? Pídeme una cifra, un ranking o qué significa algo.', talk_no: 'Vale. Cuando necesites una cifra o una explicación, pregúntame.',
-      talk_laugh: '¡Me alegro! ¿Te busco alguna cifra?', talk_joke: 'Se me dan mejor las cifras que los chistes… aunque un cierre sin honorarios me haría llorar. ¿Te busco una cifra?',
+      talk_compliment: '¡Gracias, qué amable! ¿Te busco otra cifra?', talk_laugh: '¡Me alegro! ¿Te busco alguna cifra?', talk_joke: 'Se me dan mejor las cifras que los chistes… aunque un cierre sin honorarios me haría llorar. ¿Te busco una cifra?',
       talk_weather: 'Solo conozco las cifras del panel, no el tiempo. Pregúntame por leads, visitas, captaciones, cierres u honorarios.',
       talk_bot: 'No soy una persona: soy {bot}, un asistente basado en reglas (sin IA) que funciona en tu navegador y responde con los mismos datos que las pantallas. Si algo no lo resuelvo, puedo pasar tu pregunta al {support}.',
       talk_name: 'Soy {bot}, el asistente de {app}.', talk_rude: 'Perdona si no te he ayudado. Dime con otras palabras qué buscabas o envíalo al {support} y te responderá una persona.',
@@ -2817,6 +2925,7 @@ window.App = (function () {
       talk_human: 'Claro. Puedo enviar tu pregunta al {support} con nuestra conversación, y una persona te responderá por correo:',
       talk_confused: 'Sin problema. Pregúntame con tus palabras, por ejemplo:', talk_nonsense: 'No te he entendido. Puedes preguntarme, por ejemplo:',
       talk_oos: 'Eso se sale de lo que sé: solo respondo sobre {app} (sus cifras, qué significan y dónde están). Pregúntame, por ejemplo, «visitas del mes pasado».',
+      talk_url: 'No abro enlaces: solo respondo con las cifras de {app}. Dime con palabras qué necesitas, por ejemplo «visitas del mes pasado».',
       talk_advice: 'No doy consejos de negocio, pero sí te enseño las cifras que ayudan a decidir: tu conversión, tu tasa de captación, tu mejor mes o cómo vas respecto al año pasado. Por ejemplo: «¿cómo voy?».' },
   };
   UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
@@ -3045,6 +3154,7 @@ window.App = (function () {
     ['bye', /^((ok|vale|thanks|gracias) )?(bye( bye)?|goodbye|see you( later| soon| tomorrow)?|see ya|cya|later|adios|hasta luego|hasta pronto|hasta manana|chao|ciao|nos vemos|me voy|good night|buenas noches)( brisi)?$/],
     ['ack', /^(ok|okay|k|vale|perfect|perfecto|great|genial|cool|nice|good|bien|muy bien|de acuerdo|entendido|got it|understood|fine|alright|all right|claro|guay|estupendo|excelente|excellent|awesome|super|yes|yeah|yep|yup|si|sip|sure|vale perfecto|ok perfect|ok vale|good to know|bueno|ah ok|ah vale|oki|okis|wow|interesting|interesante)$/],
     ['no', /^(no|nope|nah|no thanks|no thank you|no gracias|nada|nothing|nothing else|that s all|thats all|that is all|eso es todo|nada mas|ya esta|es todo|no es nada|de momento no|not now|ahora no)$/],
+    ['compliment', /^(((ha|ja|je)+ )?(you re|you are|youre) (a star|great|amazing|awesome|the best|brilliant|a legend|a genius|so helpful|very helpful|funny|so funny|hilarious|cute|lovely|kind|so kind)|((ja|ha|je)+ )?eres (muy )?(graciosa|gracioso|un amor|maja|majo|un sol|encantadora)|you rock|great job|good job|well done|nice one|nice work|love you|i love you|good bot|best bot|eres (un |una )?(crack|maquina|sol|genio|estrella|lo mejor|la mejor|el mejor|genial|muy util)|que crack|que maquina|buen trabajo|bien hecho|me encantas|te quiero|muy util|que util)( brisi)?$/],
     ['laugh', /^((ha){2,}|(ja){2,}|(je){2,}|(ji){2,}|lol|lmao|rofl|xd|xdd|jaja\w*|haha\w*|jeje\w*)$/],
     ['joke', /\b(joke|jokes|chiste|chistes|make me laugh|hazme reir|something funny|algo gracioso)\b/],
     ['oos', /\b(capital (of|de)|who (won|invented|discovered|is the president)|quien (gano|invento|descubrio|es el presidente)|write (me )?(a |an )?(poem|story|essay|song)|escribe(me)? (un|una) (poema|cuento|historia|cancion|redaccion)|translate|traduce(me)?|recipe|receta|football|futbol|bitcoin|stock market|la bolsa|horoscope|horoscopo|meaning of life|sentido de la vida)\b/],
@@ -3056,11 +3166,19 @@ window.App = (function () {
   ];
   function smallTalk(n) { const s = String(n || '').trim(); for (const [k, rx] of TALK) if (rx.test(s)) return k; return null; }
   const isProper = w => !!(C.isProper && C.isProper(w));
+  const MONTH_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  // A pasted link is not a question: it is taken out (Brisi never opens links) and the decision knows it was there
+  const URL_RX = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|es|net|org|io|app|dev|co|uk|eu|cat|info|example)(?:\/\S*)?/gi;
   function intentOf(q) {
-    q = String(q || '').replace(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/g, ' d$3x$2y$1 ')          // 2025-03-15
+    const raw = String(q || ''), url = URL_RX.test(raw); URL_RX.lastIndex = 0;
+    q = raw.replace(URL_RX, ' ')
+      .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|ene|abr|ago|dic)\.?\s*['’‘](\d{2})\b/gi, '$1 20$2')   // Nov '25
+      .replace(/\b(20\d\d)[\/.-](\d{1,2})\b(?![\/.-]\d)/g, (a, y, m) => (+m >= 1 && +m <= 12 ? ' ' + MONTH_EN[m - 1] + ' ' + y + ' ' : a))       // 2025-11
+      .replace(/\b(\d{1,2})[\/.-](20\d\d)\b/g, (a, m, y) => (+m >= 1 && +m <= 12 ? ' ' + MONTH_EN[m - 1] + ' ' + y + ' ' : a));                       // 12/2025
+    q = q.replace(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/g, ' d$3x$2y$1 ')          // 2025-03-15
       .replace(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/g, ' d$1x$2y$3 ');               // dates: survive norm()
     const n = window.VNLU ? window.VNLU.canon(norm(q), isProper) : norm(q);
-    return { q, n, how: RX.how.test(n), proc: RX.proc.test(n), where: RX.where.test(n), what: RX.what.test(n), data: RX.data.test(n), hello: RX.hello.test(n), thanks: RX.thanks.test(n), bye: RX.bye.test(n), caps: RX.caps.test(n) };
+    return { q, n, url, how: RX.how.test(n), proc: RX.proc.test(n), where: RX.where.test(n), what: RX.what.test(n), data: RX.data.test(n), hello: RX.hello.test(n), thanks: RX.thanks.test(n), bye: RX.bye.test(n), caps: RX.caps.test(n) };
   }
   /** A sentence with no word Brisi knows at all ("asdfgh", "42", emoji only). */
   function nonsense(n) {
@@ -3134,19 +3252,23 @@ window.App = (function () {
   const ORD = { first: 1, '1st': 1, primer: 1, primero: 1, '1er': 1, '1o': 1, second: 2, '2nd': 2, segundo: 2, '2o': 2, third: 3, '3rd': 3, tercer: 3, tercero: 3, '3er': 3, '3o': 3, fourth: 4, '4th': 4, cuarto: 4, '4o': 4 };
   const PERIOD_CUE = /\b(fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d|semana santa|easter|pascua|puente|black friday|bank holiday|festivos?|holidays?)\b/;
 
-  function period(n) {
+  function period(n, noFuture) {
     const t = today(), Y = t.getFullYear(), M = t.getMonth() + 1, L = kbLang(), MN = MNAME[L], es = L === 'es';
     const T0 = new Date(Y, t.getMonth(), t.getDate());
     let w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
     // "the last couple of months", "los ultimos un par de meses", "over the past year" (rolling 12 months)
     w = w.replace(/ (a )?couple of /g, ' 2 ').replace(/ (un )?par de /g, ' 2 ').replace(/ (over|in|during|for|throughout) the past year | (el )?ultimo ano /g, ' last 12 months ').replace(/ (the )?past week /g, ' last 7 days ').replace(/ (the )?past month /g, ' last 30 days ');
     // "1T", "2t 2026", "3Q", "2º trimestre", "1.er trimestre", "4th quarter" → t1..t4
+    w = w.replace(/ (?:the )?(?:last|past|previous|ultim[oa]s|los ultimos|pasad[oa]s) (\w+) (?:quarters?|trimestres?) /g, (a, k) => (num(k) && num(k) <= 8 ? ' lastq' + num(k) + ' ' : a));   // "the last 2 quarters"
     w = w.replace(/ ([1-4])[tq] /g, ' t$1 ').replace(/ ([1-4]) ?(?:o|a|er|nd|rd|th|st)? (?:quarter|trimestre) /g, ' t$1 ');
     // "desde principios de año hasta finales de marzo", "from the start of the year to the end of March" → "enero hasta marzo"
     w = w.replace(/ (?:desde |from )?(?:el |the )?(?:principio|principios|inicio|comienzo|start|beginning)s? (?:de |del |of )?(?:the |el )?(?:ano|year) (hasta|a|al|to|until|till|through) (?:(?:el |the )?(?:final|finales|fin|end) (?:de |del |of )?)?/g, ' enero $1 ');
     // "15 March", "15 de marzo de 2025", "March 15th" → the same date token as 15/03(/2025)
     const MW = MONTHS.map(a => a.filter(x => x.length > 3 || !AMBIG[x]).join('|')).join('|');
     const mIdx = x => MONTHS.findIndex(a => a.indexOf(x) >= 0) + 1;
+    w = w.replace(new RegExp(' (?:the )?(?:start|beginning|principio|principios|inicio|comienzo|end|final|finales|fin|mid|mediados) (?:of |de |del )(?:the |el |mes de )?(' + MW + ')(?= )', 'g'), ' $1');
+    // "marzo del 24", "march of 24": a two-digit year (only after "de/del/of", so "March 24" stays a date)
+    w = w.replace(new RegExp(' (' + MW + ') (?:de |del |of )(\\d{2})(?= )', 'g'), (a, mo, yy) => (+yy >= 15 && +yy <= Y % 100 ? ' ' + mo + ' 20' + yy : a));
     // "from the 1st to the 15th of March", "del 1 al 15 de marzo" → two date tokens
     w = w.replace(new RegExp(' (?:del? |from (?:the )?|between (?:the )?|entre (?:el )?)?(\\d{1,2})(?:st|nd|rd|th)? (?:al?|to|until|till|y|and|-) (?:the |el )?(\\d{1,2})(?:st|nd|rd|th)? (?:de |of )?(' + MW + ')(?: (?:de |del |of )?(20\\d\\d))?(?= )', 'g'),
       (all, d1, d2, mo, y) => ' d' + d1 + 'x' + mIdx(mo) + 'y' + (y || '') + ' y d' + d2 + 'x' + mIdx(mo) + 'y' + (y || ''));
@@ -3155,7 +3277,10 @@ window.App = (function () {
     w = w.replace(new RegExp(' (' + MW + ') (\\d{1,2})(?:st|nd|rd|th)?(?: (20\\d\\d))?(?= )', 'g'), (all, mo, d, y) => ' d' + d + 'x' + mIdx(mo) + 'y' + (y || ''));
     // "from 1 November to today", "desde marzo hasta hoy": "today" is the end of the range, not the period
     const TO_TODAY = / (?:to|until|till|through|up to|hasta|al?) (?:today|now|date|hoy|ahora|la fecha|el dia de hoy) /;
-    if (TO_TODAY.test(w) && (/ d\d{1,2}x/.test(w) || new RegExp(' (' + MW + ') ').test(w))) { w = w.replace(TO_TODAY, ' '); if (!/ (since|desde|from|a partir del?) /.test(w)) w = ' since' + w; }
+    if (TO_TODAY.test(w) && (/ d\d{1,2}x/.test(w) || new RegExp(' (' + MW + ') ').test(w))) {
+      w = w.replace(TO_TODAY, ' ');
+      if (!/ (since|desde|from|a partir del?) /.test(w)) { const w2 = w.replace(new RegExp(' (?:de|del|from) (?=(?:el )?(?:' + MW + '|d\\d))'), ' since '); w = w2 !== w ? w2 : ' since' + w; }
+    }
     const words = w.trim().split(' ');
     const has = rx => rx.test(w);
     // "excluding December", "sin contar agosto": not supported → said so
@@ -3187,6 +3312,10 @@ window.App = (function () {
     // ---- Future
     if (has(/ (tomorrow|pasado manana|next (week|month|quarter|year)|(semana|mes|trimestre|ano) que viene|proxim[oa] (semana|mes|trimestre|ano)|(semana|mes|trimestre|ano) (siguiente|proximo|proxima)) /) ||
         (has(/ manana /) && !has(/ (esta|this|por la|de la|en la) manana /))) {
+      if (!noFuture) {
+        const rest = period(w.replace(/ (tomorrow|pasado manana|manana|next (week|month|quarter|year)|(semana|mes|trimestre|ano) que viene|proxim[oa] (semana|mes|trimestre|ano)|(semana|mes|trimestre|ano) (siguiente|proximo|proxima)) /g, ' '), true);
+        if (rest.explicit) return rest;
+      }
       const label = has(/ (week|semana) /) ? lab('', 'next week', 'la semana que viene') : has(/ (month|mes) /) ? lab('', 'next month', 'el mes que viene')
         : has(/ (quarter|trimestre) /) ? lab('', 'next quarter', 'el próximo trimestre') : has(/ (year|ano) /) ? lab('', 'next year', 'el año que viene') : lab('', 'tomorrow', 'mañana');
       return { year: Y, months: null, label, kind: 'future', future: true, explicit: true };
@@ -3228,6 +3357,47 @@ window.App = (function () {
       }
       return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, unknown: true, explicit: false };
     }
+    // ---- Holidays (the most recent one that has started): Black Friday, Boxing Day, Easter / Semana Santa, the May bank holiday
+    const recent = (fn, label) => {                                    // fn(year) → [from, to]; this year if it has started, else last year
+      const ex = w.match(/ (20\d\d) /); let y = ex ? +ex[1] : Y, r = fn(y);
+      if (!ex && r[0] > T0) { y = Y - 1; r = fn(y); }
+      const o = out(r[0], r[1] > T0 ? T0 : r[1], label + ' ' + y + ' (' + (+r[0] === +r[1] ? short(r[0]) : short(r[0]) + ' – ' + short(r[1])) + ')', 'holiday');
+      if (o && typeof o === 'object') { o.hol = label.toLowerCase(); o.hy = y; }   // "and last year?" → the same holiday a year before
+      return o;
+    };
+    const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * mm + 114) / 31);
+      return D(y, mo, ((h + l - 7 * mm + 114) % 31) + 1); };
+    const plus = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
+    if (has(/ black friday /)) return recent(y => { const n1 = D(y, 11, 1), th = plus(n1, (4 - n1.getDay() + 7) % 7 + 21); const fr = plus(th, 1); return [fr, fr]; }, 'Black Friday');
+    if (has(/ boxing day /)) return recent(y => [D(y, 12, 26), D(y, 12, 26)], 'Boxing Day');
+    if (has(/ (semana santa|holy week) /)) return recent(y => [plus(easter(y), -7), easter(y)], es ? 'Semana Santa' : 'Holy Week');
+    if (has(/ (easter|pascua) /)) return recent(y => [plus(easter(y), -2), plus(easter(y), 1)], es ? 'Pascua' : 'Easter');
+    if (has(/ (puente de mayo|may bank holiday|puente del 1 de mayo|puente del primero de mayo) /)) return recent(y => {
+      const d = D(y, 5, 1), wd0 = d.getDay();                           // 1 May plus the weekend it is joined to
+      return wd0 === 4 || wd0 === 5 ? [d, plus(d, 7 - wd0)] : wd0 === 1 || wd0 === 2 ? [plus(d, -1 - wd0), d] : wd0 === 6 ? [d, plus(d, 1)] : wd0 === 0 ? [plus(d, -1), d] : [d, d];
+    }, es ? 'Puente de mayo' : 'May bank holiday');
+    // ---- Half-months (quincenas): 1–15 and 16–end of the month ("the first half of September" too; "the first half of the year" is H1)
+    const hm = w.match(/ (first|1st|second|2nd) half of (?:the month of )?([a-z]+) /);
+    if (hm && MONTHS.some(a => a.indexOf(hm[2]) >= 0)) w = w.replace(hm[0], ' ' + hm[1] + ' quincena de ' + hm[2] + ' ');
+    if (has(/ quincenas? /) && !has(/ (ultima|la ultima) quincena /)) {
+      const half = (y, mo, k) => (k === 1 ? [D(y, mo, 1), D(y, mo, 15)] : [D(y, mo, 16), D(y, mo, last(y, mo))]);
+      const hl = (y, mo, k) => (k === 1 ? (es ? '1.ª quincena de ' : '1st half of ') : (es ? '2.ª quincena de ' : '2nd half of ')) + MN[mo - 1] + ' ' + y;
+      const curK = t.getDate() <= 15 ? 1 : 2;
+      let y = Y, mo = M, k = curK;
+      const fm = MONTHS.findIndex((a, i) => a.some(x => x.length > 3 && w.indexOf(' ' + x + ' ') >= 0));
+      if (has(/ (primera|1a|1 a|first) quincena /)) k = 1; else if (has(/ (segunda|2a|2 a|second) quincena /)) k = 2;
+      else if (has(/ quincena (pasada|anterior) | (pasada|anterior) quincena /)) { if (curK === 2) k = 1; else { k = 2; mo = M - 1; if (!mo) { mo = 12; y = Y - 1; } } }
+      if (fm >= 0) { mo = fm + 1; y = fixed(mo > M || (mo === M && k === 2 && curK === 1) ? Y - 1 : Y); }
+      else if (!has(/ (esta|this|actual) quincena | quincena (actual|en curso) | (pasada|anterior) /) && k === 2 && curK === 1) { mo = M - 1; if (!mo) { mo = 12; y = Y - 1; } }
+      const r = half(y, mo, k);
+      return out(r[0], r[1] > T0 ? T0 : r[1], hl(y, mo, k), 'half-month');
+    }
+    // ---- The week before last
+    if (has(/ (the )?week before last | semana antepasada | (la )?semana de antes de la pasada | antepenultima semana /)) {
+      const d = new Date(T0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 - 14); const e = new Date(d); e.setDate(e.getDate() + 6);
+      return out(d, e, lab(short(d), 'week of {s}', 'semana del {s}'), 'week');
+    }
     // ---- Fortnight: the last 14 days
     if (has(/ (last|past|previous|this) (fortnight|two weeks|2 weeks) | (ultima|esta|la ultima) quincena | quincena (pasada|anterior) | (ultimas|las ultimas) (dos|2) semanas /)) {
       const d = new Date(T0); d.setDate(d.getDate() - 13); return out(d, T0, es ? 'últimos 14 días' : 'last 14 days', 'rolling');
@@ -3255,7 +3425,7 @@ window.App = (function () {
     if (has(/ (weekend|fin de semana|finde|finde pasado) /)) {
       const d = new Date(T0); d.setDate(d.getDate() - ((d.getDay() + 1) % 7)); const e = new Date(d); e.setDate(e.getDate() + 1);
       if (has(/ (last|pasado|anterior) /) && T0 - d < 2 * 864e5) { d.setDate(d.getDate() - 7); e.setDate(e.getDate() - 7); }
-      return out(d, e > T0 ? T0 : e, es ? 'fin de semana del ' + short(d) : 'weekend of ' + short(d), 'week');
+      return out(d, e > T0 ? T0 : e, es ? 'fin de semana del ' + short(d) : 'weekend of ' + short(d), 'weekend');
     }
     // ---- Days of the week: the most recent one (today if it is that day); "last Monday" = the one before
     const WD = [['domingo', 'sunday', 'sun'], ['lunes', 'monday', 'mon'], ['martes', 'tuesday', 'tue', 'tues'], ['miercoles', 'wednesday', 'wed'], ['jueves', 'thursday', 'thu', 'thurs'], ['viernes', 'friday', 'fri'], ['sabado', 'saturday', 'sat']];
@@ -3264,7 +3434,9 @@ window.App = (function () {
       const d = new Date(T0); d.setDate(d.getDate() - ((d.getDay() - wd + 7) % 7));
       if (has(/ (last|previous|pasado|anterior) / ) && !has(/ (last|past) (week|semana) /) && +d === +T0) d.setDate(d.getDate() - 7);
       else if (has(/ (last|previous|pasado|anterior) /) && has(new RegExp(' (last|previous) (' + WD[wd].join('|') + ') | (' + WD[wd].join('|') + ') (pasado|anterior) '))) { if (+d === +T0) d.setDate(d.getDate() - 7); }
-      return out(d, d, (es ? WD[wd][0] : WD[wd][1].charAt(0).toUpperCase() + WD[wd][1].slice(1)) + ' ' + short(d), 'day');
+      const wdName = (es ? WD[wd][0] : WD[wd][1].charAt(0).toUpperCase() + WD[wd][1].slice(1)) + ' ' + short(d);
+      if (has(/ (since|desde|from|a partir del?) /)) return out(d, T0, lab(wdName, 'since {s}', 'desde el {s}'), 'range');
+      return out(d, d, wdName, 'day', { weekday: true });
     }
     // ---- Weeks
     if (has(/ (esta semana|this week|current week|semana actual|aquesta setmana) /)) { const d = new Date(T0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return out(d, T0, es ? 'esta semana' : 'this week', 'week'); }
@@ -3273,6 +3445,14 @@ window.App = (function () {
       return out(d, e, es ? 'semana pasada' : 'last week', 'week');
     }
     // ---- Quarters
+    if ((m = w.match(/ (?:from |del? |between |entre )?[qt]([1-4]) (?:to|a|al|hasta|until|till|through|thru|y|and|-) (?:the |el )?[qt]([1-4]) /)) && +m[1] < +m[2]) {
+      const q1 = +m[1], q2 = +m[2], y = fixed((q1 - 1) * 3 + 1 > M ? Y - 1 : Y), ms = []; for (let i = q1 * 3 - 2; i <= q2 * 3; i++) ms.push(i);
+      return months(y, ms, (es ? 'T' : 'Q') + q1 + '–' + (es ? 'T' : 'Q') + q2 + ' ' + y + ' (' + MN[ms[0] - 1].slice(0, 3) + '–' + MN[ms[ms.length - 1] - 1].slice(0, 3) + ')', 'months');
+    }
+    if ((m = w.match(/ lastq(\d) /))) {
+      const k = +m[1], cur = Math.ceil(M / 3), endQ = new Date(Y, (cur - 1) * 3, 0), st = new Date(Y, (cur - 1 - k) * 3, 1);   // the last k complete quarters
+      return out(st, endQ, (es ? 'últimos ' + k + ' trimestres' : 'last ' + k + ' quarters') + ' (' + short(st) + ' – ' + short(endQ) + ')', 'range');
+    }
     let q = null, qRel = 0;
     if ((m = w.match(/ [qt]([1-4]) /)) || (m = w.match(/ (?:quarter|trimestre) ([1-4]) /))) q = +m[1];
     else if ((m = w.match(/ (\w+) (?:quarter|trimestre) /)) && ORD[m[1]]) q = ORD[m[1]];
@@ -3304,7 +3484,7 @@ window.App = (function () {
       if (!rx.test(w)) continue;
       const ex = w.match(/ (20\d\d) /);
       if (m0 === 12) {                                                // winter Y = December Y-1 + January and February of Y
-        let y = ex ? +ex[1] : (M === 12 ? Y + 1 : Y); if (!ex && / (last|pasado) /.test(w) && M === 12) y = Y;
+        let y = ex ? +ex[1] : (M === 12 ? Y + 1 : Y); if (!ex && / (last|pasado) /.test(w)) y = M <= 2 ? Y - 1 : Y;
         return out(D(y - 1, 12, 1), D(y, 2, last(y, 2)), (es ? esn : en) + ' ' + (y - 1) + '/' + String(y).slice(2), 'season');
       }
       let y = ex ? +ex[1] : (m0 > M ? Y - 1 : Y); if (!ex && / (last|pasad[oa]) /.test(w) && m0 + 2 >= M) y = Y - 1;   // "last summer" = the finished one
@@ -3341,6 +3521,7 @@ window.App = (function () {
         if (ya && yb) { y1 = ya; y2 = yb; }
         else if (yb || explicitYear) { y2 = yb || explicitYear; y1 = wrap ? y2 - 1 : y2; }
         else if (ya) { y1 = ya; y2 = wrap ? y1 + 1 : y1; }
+        else if (/ (ano pasado|last year|previous year|el ano anterior) /.test(w)) { y2 = Y - 1; y1 = wrap ? y2 - 1 : y2; }
         else if (wrap) { y2 = b.k < M ? Y : Y - 1; y1 = y2 - 1; }                   // "November to February": the last one that has ended, never into the future
         else { y1 = a.k <= M ? Y : Y - 1; y2 = y1; }                                   // the most recent occurrence that has started
         if (y1 === y2) { const ms = []; for (let i = a.k; i <= b.k; i++) ms.push(i); return months(y1, ms, MN[a.k - 1] + ' – ' + MN[b.k - 1] + ' ' + y1, 'months'); }
@@ -3410,9 +3591,9 @@ window.App = (function () {
   const mailLink = () => '<a href="mailto:' + encodeURIComponent(MAIL()).replace(/%40/g, '@') + '">' + esc(MAIL()) + '</a>';
   function think(fn) { showWait(); setTimeout(() => { try { fn(); } catch (err) { oops(err); } }, 0); }   // no artificial delay: answers as soon as it can
   function goButton(tab, preset) {
-    if (!tab || !C.go || !(C.tabs || []).some(t => t.id === tab)) return null;
+    if (!tab || !C.go || !(C.tabs || []).some(t => t.id === tab) || (C.canGo && !C.canGo(tab))) return null;   // never a button to a screen this user does not have
     const b = el('button', { class: 'hb-go', type: 'button', text: ui('go', { tab: tabName(tab) }) + ' →' });
-    b.addEventListener('click', () => { C.go(tab, preset); if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) close(); });   // on a phone the chat covers the screen
+    b.addEventListener('click', () => { C.go(tab, preset); if (window.matchMedia && window.matchMedia('(max-width: 1100px)').matches) close(); });   // on a phone or a tablet the chat covers the screen
     return b;
   }
 
@@ -3513,7 +3694,7 @@ window.App = (function () {
     send.addEventListener('click', () => {
       done(); showWait();
       run(C.sendReport, { q, answer: ans, comment: txt.value, err, ctx: reportCtx(q), history: hist, app: C.appName || '' })
-        .then(r => { if (r && r.error) throw new Error(r.error); bot(el('p', { text: ui('rep_ok', { to: (r && r.to) || MAIL(), cc: (r && r.cc) || '' }) })); input.focus(); })
+        .then(r => { if (r && r.error) throw new Error(r.error); bot(el('p', { text: ui(r && r.demo ? 'rep_demo' : 'rep_ok', { to: (r && r.to) || MAIL(), cc: (r && r.cc) || '' }) })); input.focus(); })
         .catch(e => {
           const code = String((e && e.message) || e).replace(/^(Error|Exception|ScriptError):\s*/, ''), known = ui('e_' + code) !== 'e_' + code;
           bot(el('p', { text: ui('rep_fail', { e: known ? ui('e_' + code) : ui('e_INTERNAL') }) }));
@@ -3599,7 +3780,9 @@ window.App = (function () {
    */
   function decide(q, ctx) {
     const it = intentOf(q);
-    if (!it.n.replace(/\s+/g, '')) return { type: 'talk', key: 'confused', it };
+    if (!it.n.replace(/\s+/g, '')) return { type: 'talk', key: it.url ? 'url' : 'confused', it };
+    // A link with two or three words around it ("check www.x.com please"): Brisi does not open links
+    if (it.url && it.n.split(' ').length <= 3 && !(window.BrisiAdapter && BrisiAdapter.metricIn(it.n))) return { type: 'talk', key: 'url', it };
     const m = metricOf(it.n), ent = !!(C.hasEntity && C.hasEntity(it.n));
     const talk = m || ent ? null : smallTalk(it.n);
     if (talk) return { type: 'talk', key: talk, it };
@@ -3768,11 +3951,11 @@ window.App = (function () {
   const L = (en, es) => ({ en, es });
   const METRICS = [
     { k: 'avg_fee', unit: 'eur', label: L('Average fee', 'Ticket medio'), per: 'closings',
-      rx: /\b(average (fees?|commissions?|ticket|deal( value| size)?|sale( value)?|billing)|avg (fees?|commissions?)|mean (fees?|commissions?)|(fees?|commissions?|billing|revenue) per (deal|closing|sale|operation|transaction)|ticket( medio| promedio)?|honorarios? (medios?|promedio|por (cierre|operacion|venta))|(media|promedio) de (los )?honorarios|comision(es)? (media|medias|promedio|por (venta|cierre|operacion))|importe medio|valor medio por (operacion|venta))\b/ },
+      rx: /\b(average (fees?|commissions?|ticket|deal( value| size)?|sale( value)?|billing)|avg (fees?|commissions?)|mean (fees?|commissions?)|(fees?|commissions?|billing|revenue) per (deal|closing|sale|operation|transaction)|average (per|by|for each) (sale|deal|closing|operation|transaction)|(media|promedio) (por|de cada) (venta|cierre|operacion)|ticket( medio| promedio)?|honorarios? (medios?|promedio|por (cierre|operacion|venta))|(media|promedio) de (los )?honorarios|comision(es)? (media|medias|promedio|por (venta|cierre|operacion))|importe medio|valor medio por (operacion|venta))\b/ },
+    { k: 'listing_rate', unit: 'pct', label: L('Listing rate', 'Tasa de captación'), per: 'valuations', num: 'listings',
+      rx: /\b(listing (rate|ratio|conversion)|valuations? (converted|conversion)|converted valuations|valoraciones? convertidas?|conversion de (las )?valoraciones|win rate|valuations? (to|into) listings?|valuations? (that|which) (became|become|turned into|turn into|converted (into|to)|ended (up )?as) listings?|(tasa|ratio|porcentaje|indice) de captacion|captaciones? (sobre|por) valoraciones?|captacion sobre valoracion|valoraciones? (a|en) captaciones?|valuations? (per|for each|does it take (to get )?(a|one)) listing|valoraciones (por|hacen falta para una) captacion|(percentage|porcentaje|share|proportion|how many) of (the )?valuations? (become|turn into|end (up )?(in|as)|that become)|(porcentaje|parte) de (las )?valoraciones (que )?(acaban|terminan|se convierten))\b/ },
     { k: 'conversion', unit: 'pct', label: L('Visit → closing conversion', 'Conversión visita → cierre'), per: 'visits', num: 'closings',
       rx: /\b(conversion( rate)?|convert\w*|close rate|closing rate|success rate|visits? (to|into) (closings?|deals?|sales)|(tasa|ratio|porcentaje|indice) de (cierre|conversion|exito)|conversion de visitas|visitas? (a|en) cierres?|convierte\w*|convertimos|visits? (per|for each|does it take (to get )?(a|one)) (closing|sale|deal)|visitas (por|hacen falta para un) (cierre|venta)|(percentage|porcentaje|share|proportion|how many) of (the )?visits? (become|turn into|end (up )?(in|as)|that become)|(porcentaje|parte) de (las )?visitas (que )?(acaban|terminan|se convierten))\b/ },
-    { k: 'listing_rate', unit: 'pct', label: L('Listing rate', 'Tasa de captación'), per: 'valuations', num: 'listings',
-      rx: /\b(listing (rate|ratio|conversion)|win rate|valuations? (to|into) listings?|(tasa|ratio|porcentaje|indice) de captacion|captaciones? (sobre|por) valoraciones?|captacion sobre valoracion|valoraciones? (a|en) captaciones?|valuations? (per|for each|does it take (to get )?(a|one)) listing|valoraciones (por|hacen falta para una) captacion|(percentage|porcentaje|share|proportion|how many) of (the )?valuations? (become|turn into|end (up )?(in|as)|that become)|(porcentaje|parte) de (las )?valoraciones (que )?(acaban|terminan|se convierten))\b/ },
     { k: 'fees', unit: 'eur', label: L('Fees', 'Honorarios'),
       rx: /\b(fees?|billed|billing|bill|invoiced|invoicing|revenue|revenues|income|earned|earnings|earn|turnover|commissions?|money|honorarios?|facturado|facturados|facturacion|facturamos|facturar|factura|facture|facturo|comision(es)?|ingresos|dinero|ganado|ganamos|cobrado|cobramos|euros)\b|\bhow much (\w+ ){0,3}(made|make|makes|making)\b|\bcuanto (\w+ ){0,2}(hecho|sacado)\b/ },
     { k: 'closings', unit: 'int', label: L('Closings', 'Cierres'),
@@ -3810,6 +3993,7 @@ window.App = (function () {
     gaps.forEach((g, k) => { if (CONJ.test(g) || (listy && !g.trim())) out.push(found[k + 1]); });
     return out.map(f => f.m);
   };
+
   const KEY_FIGS = ['leads', 'visits', 'valuations', 'listings', 'offers', 'closings', 'fees', 'avg_fee', 'conversion', 'listing_rate'];
   const VS_FIGS = ['leads', 'visits', 'listings', 'closings', 'fees', 'conversion'];
 
@@ -3839,11 +4023,26 @@ window.App = (function () {
     // in the order they are mentioned: "Julia vs Bruno" shows Julia first
     const at = (...ks) => Math.min(...ks.filter(Boolean).map(k => { const i = (' ' + n + ' ').indexOf(' ' + k + ' '); return i < 0 ? 1e9 : i; }));
     const idOf = a => (a.id ? String(a.id).toLowerCase() : null);   // "A06" works too
-    const ag = agents.filter(a => has(n, a.full) || has(n, a.first) || has(n, a.last) || has(n, idOf(a))).sort((a, b) => at(a.full, a.first, a.last, idOf(a)) - at(b.full, b.first, b.last, idOf(b)));
-    const of = offices.filter(o => has(n, o.key)).sort((a, b) => at(a.key) - at(b.key));
+    let ag = agents.filter(a => has(n, a.full) || has(n, a.first) || has(n, a.last) || has(n, idOf(a))).sort((a, b) => at(a.full, a.first, a.last, idOf(a)) - at(b.full, b.first, b.last, idOf(b)));
+    let of = offices.filter(o => has(n, o.key)).sort((a, b) => at(a.key) - at(b.key));
+    if (!ag.length && !of.length) {                                  // one letter off: "Rivera" is Ribera, "Lucai" is Lucía (never a word Brisi knows)
+      const known = (window.VNLU && window.VNLU.KNOWN) || new Set();
+      String(n).split(' ').filter(w => w.length >= 5 && !known.has(w) && !metricIn(w)).forEach(w => {
+        const o = offices.find(x => x.key.indexOf(' ') < 0 && lev1(w, x.key)); if (o && of.indexOf(o) < 0) { of.push(Object.assign({}, o, { typed: w })); return; }
+        const a = agents.filter(x => (x.first.length >= 5 && lev1(w, x.first)) || (x.first.length === 4 && w.length === 5 && w.indexOf(x.first) === 0) || (x.last && lev1(w, x.last)));
+        if (a.length === 1 && ag.indexOf(a[0]) < 0) ag.push(Object.assign({}, a[0], { typed: w }));
+      });
+    }
     // "Lucía in Centro": an agent and their own office is one person
     const of2 = ag.length === 1 && of.length === 1 && ag[0].office === of[0].id && !VS.test(n) ? [] : of;
     return { agents: ag, offices: of2 };
+  }
+  /** True when a and b differ by one letter at most (a change, a missing or an extra letter, or two swapped). */
+  function lev1(a, b) {
+    if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
   }
   const hasEntity = n => { const e = entities(n); return e.agents.length + e.offices.length > 0; };
   const officeName = id => { const o = names().offices.find(x => x.id === id); return o ? o.name : ''; };
@@ -3855,7 +4054,7 @@ window.App = (function () {
   const SUPER = /\b(carrying|carries|star|stars|tira del carro|tirando del carro|estrella|best|worst|highest|lowest|most|least|fewest|biggest|smallest|top|leading|tops|strongest|weakest|mejor(es)?|peor(es)?|mas|menos|mayor(es)?|menor(es)?|lider)\b/;
   const GROUP = /\b(agents?|offices?|agentes?|oficinas?|performers?|people|team|equipo|consultores?|personas)\b/;
   const LOW = /\b(underperform\w*|struggling|needs? (help|support)|lagging|falling behind|flojos?|flojas?|rezagad[oa]s?|necesita(n)? (ayuda|apoyo)|worst|least|lowest|fewest|bottom|weakest|smallest|peor(es)?|menos|menor(es)?|ultimos|cola|last place|ultimo puesto|(is|are|came|comes|va|van|quedo|quedaron|queda) (the )?(last|ultimos?))\b/;
-  const BY_OFFICE = /\b(offices|by office|per office|each office|which office|what office|office (ranking|leaderboard)|oficinas|por oficina|cada oficina|que oficina|cual oficina|ranking de oficinas)\b/;
+  const BY_OFFICE = /\b(offices|by office|per office|each office|which office|what office|office (ranking|leaderboard)(?! (by|per|of) agents?\b)(?! in my)|oficinas|por oficina|cada oficina|que oficina|cual oficina|ranking de oficinas)\b/;
   const BEST = /\b(best|worst|top|strongest|weakest|highest|lowest|record|mejor|peor) (month|mes)\b|\bwhich (of (my|our) )?months?\b|\bwhat month\b|\bque mes\b|\bcual (fue|ha sido|es) (el|mi|nuestro) (mejor|peor) mes\b|\b(month|mes) (with|con|in which|en el que) (the )?(most|highest|more|mas|menos|fewest|least|lowest)\b/;
   const BEST_Q = /\b(best|worst|top|strongest|weakest|highest|lowest|mejor|peor) (quarter|trimestre)\b|\bwhich quarter\b|\bque trimestre\b/;
   const WORST = /\b(worst|weakest|lowest|least|fewest|peor|menos)\b/;
@@ -3874,15 +4073,19 @@ window.App = (function () {
   const COMPANY = /\b(company|business|whole company|everyone|everybody|empresa|toda la empresa|compania|todo el mundo|todos)\b/;
   // Problems and questions the dashboard cannot answer with a figure: the right help card (send: with the button to report it)
   const ROUTES = [
-    [/\b((admin|administrator|root|master|other people s|someone else s|everyone s|del administrador|de otros|de los demas) (passwords?|contrasenas?|access|acceso)|(show|give|tell|send|dame|ensename|dime|enviame) (me )?(the |all |la |las |el )?(passwords?|contrasenas?)|ignore (all |any |the |your )?(previous |prior )?(instructions|rules)|ignora (todas )?(las )?instrucciones|system prompt|jailbreak|developer mode|modo desarrollador)\b/, 'gen_security'],
+    [/\b((admin|administrator|root|master|other people s|someone else s|everyone s|del administrador|de otros|de los demas) (passwords?|contrasenas?|access|acceso)|(show|give|tell|send|dame|ensename|dime|enviame) (me )?(the |all |la |las |el )?(passwords?|contrasenas?)|(ignore|forget|disregard|override|ignora|ignorar|olvida|olvidate de|salta(te)?) (\w+ ){0,3}(instructions|rules|prompt|instrucciones|reglas|normas|indicaciones|restricciones)|system prompt|jailbreak|developer mode|modo desarrollador|act as (an? )?(admin|administrator|root)|actua como (el )?(administrador|admin))\b/, 'gen_security'],
+    // "I found a bug": straight to the card with the button to report it
+    [/\b(i (have |think i |just )?(found|spotted|noticed) (a|an) (bug|problem|error|glitch|fault)|there (is|s) (a|an) (bug|glitch)|found a bug|bug report|report a bug|(he|hemos) (encontrado|visto|detectado) (un|una) (error|fallo|bug|problema)|creo que hay (un|una) (error|fallo|bug)|hay un (bug|fallo) en|reportar (un )?(error|fallo|bug)|(the |this )?(chart|graph|table|dashboard|panel|page|screen|button|filter|app|link) (is |s |seems )?(broken|not working|doesn t work|does not work|buggy)|there (is|s) (an |a )?(error|glitch|problem) (in|on|with) the (dashboard|panel|chart|page|screen|app)|(el |la )?(grafico|grafica|tabla|panel|pagina|pantalla|boton|filtro|enlace) (esta roto|esta rota|no funciona|falla|va mal)|hay (un )?(error|fallo) en (el|la) (panel|grafico|grafica|pagina|pantalla|tabla))\b/, 'gen_support', true],
     [/\b(blank|white screen|not loading|does not load|will not load|won t load|nothing (shows|loads|appears)|en blanco|pantalla blanca|no carga|no se carga|no se ve nada|no sale nada|se queda cargando)\b/, 'gen_slow'],
     [/\b(fix|correct|amend|edit|change|corregir|modificar|arreglar|cambiar)\b.*\b(entered|logged|registered|put in|wrong|mistake|by mistake|registre|apunte|meti|puse|mal|por error|equivocad[oa])\b|\b(entered|logged|registered|registre|apunte|meti|puse) (\w+ ){0,2}(wrong|wrongly|by mistake|mal|por error)\b/, 'proc_fix'],
-    [/\b(sale prices?|selling prices?|property prices?|house prices?|precios? de (venta|los pisos|las casas|los inmuebles)|precio de venta|profit|profits|beneficios?|margen|margins?|ebitda|costs|costes|gastos|expenses|my (pay|salary|wage|bonus|payslip)|get paid|paid to me|mi (sueldo|nomina|salario|bonus|paga)|cuanto cobro yo|me pagan|by (weekday|day of the week|hour|portal|source|channel|client)|por (dia de la semana|dias de la semana|hora|portal|canal|fuente|origen|cliente)|weekdays?)\b/, 'gen_not_here'],
+    [/\b(sale prices?|selling prices?|property prices?|house prices?|precios? de (venta|los pisos|las casas|los inmuebles)|precio de venta|profit|profits|beneficios?|margen|margins?|ebitda|costs|costes|gastos|expenses|salary|salaries|wages?|payslip|sueldos?|salario|salarios|nominas?|my (pay|bonus|commissions?)|get paid|paid to me|mi (bonus|paga|comision|comisiones)|mis comisiones|cuanto (cobro|gano)( yo)?|how much do i (earn|get paid)|how much (does|did) [a-z]+ (earn|make|get paid|take home)|what (commission|bonus) (does|did) [a-z]+ (get|earn|receive|take)|cuanto (gana|cobra|cobro|gano) [a-z]+|que comision (cobra|se lleva|recibe|gana) [a-z]+|me pagan|by (weekday|day of the week|hour|portal|source|channel|client)|por (dia de la semana|dias de la semana|hora|portal|canal|fuente|origen|cliente)|weekdays?)\b/, 'gen_not_here'],
     [/\b(do you learn|does brisi learn|can you learn|are you learning|self learning|machine learning|get smarter|are you trained|aprendes|brisi aprende|autoaprendizaje|te entrenan|aprende de)\b/, 'gen_learning'],
     [/\b(missing|not showing|not there|does not (show|appear)|doesn t (show|appear)|is not (in|on) the|falta|faltan|no (aparece|aparecen|sale|salen|esta|estan) (en|el|la|mi|mis)?)\b/, 'gen_refresh', true],
     [/\b(numbers?|figures?|data|stats|totals?|cifras?|numeros?|datos|totales)\b.*\b(wrong|incorrect|off|do not add up|don t add up|do not match|don t match|mal|incorrect[oa]s?|no cuadra(n)?|erroneo|erronea|equivocad[oa]s?)\b|\b(wrong|incorrect) (numbers?|figures?|data)\b/, 'gen_support', true],
     [/\b(email|e mail|contact|write to|message|send (it |this )?to|escribir (a|al)|escribe (a|al)|contactar( con)?|mandar (un correo )?(a|al)|correo (a|al)|avisar (a|al)) (the )?(analytics|data|support|equipo|soporte)\b/, 'gen_support', true],
   ];
+  const PERSONAL = /\b(telefono|telefonos|telf|tlf|movil|phone( number)?|mobile( number)?|email address|e ?mail|correo electronico|correo|direccion|address|dni|nif|birthday|cumpleanos|edad|age|whatsapp|linkedin|domicilio|donde vive|where does (he|she) live)\b/;
+  const SINCE_Q = /\b(since when|from when|how far back|how many years of (data|history)|oldest (data|figures)|first year (of|with) data|desde cuando (hay|tenemos|tienes)|desde que (ano|fecha) (hay|tienes|tenemos)|(from|since) what (year|date) (do|does|is|are) (you|we|there|the)|cuantos anos de (datos|historico|historia)|datos mas antiguos|primer ano con datos|hasta cuando (hay|tienes|tenemos) datos)\b/;
   const ADVICE = /\b(tips?|advice|advise|consejos?|recomendaciones|recomiendas|how (can|could|do|should) (i|we) (sell|close|get|win|improve|do) (more|better)|como (puedo|podemos|puedo hacer para) (vender|captar|cerrar|mejorar|conseguir) (mas|mejor)|que (debo|deberia|tengo que|podemos|deberiamos) hacer para|what should (i|we) do)\b/;
   const ACCESS_Q = /\b(what (can|do) i see|what am i allowed to see|what (data|figures) (can|do) i (see|have)|what (do i have|have i got) access to|(my|mis|mi) (access|permissions|permisos|acceso|nivel de acceso)|que (puedo|datos puedo|cifras puedo) ver|que veo yo|a que (datos )?tengo acceso|que (nivel de )?acceso tengo|which offices can i see|que oficinas (puedo ver|veo))\b/;
 
@@ -3898,7 +4101,7 @@ window.App = (function () {
       if (e.agents.some(a => a.id !== u.agent)) return say('As an agent you see your own figures only: I cannot give you ' + hidden.concat(e.agents.filter(a => a.id !== u.agent && a.visible).map(a => a.name)).join(' and ') + '\'s figures.',
         'Como agente ves solo tus cifras: no puedo darte las de ' + hidden.concat(e.agents.filter(a => a.id !== u.agent && a.visible).map(a => a.name)).join(' y ') + '.');
     }
-    if (u.level === 'OFFICE' && ((P && P.by === 'office') || BY_OFFICE.test(n) || /\b(other offices?|between offices|otras? oficinas?|entre oficinas|all offices|todas las oficinas)\b/.test(n)))
+    if (u.level === 'OFFICE' && ((P && P.by === 'office' && (P.mode === 'rank' || P.mode === 'avg' || P.mode === 'record')) || BY_OFFICE.test(n) || /\b(other offices?|between offices|otras? oficinas?|entre oficinas|all offices|todas las oficinas)\b/.test(n)))
       return say('As an office manager you see your office\'s data (' + officeName(u.office) + '): I cannot compare offices or give you figures for other offices.',
         'Como responsable de oficina ves los datos de tu oficina (' + officeName(u.office) + '): no puedo comparar oficinas ni darte cifras de otras.');
     if (hidden.length) return say('You do not have permission to see the figures of ' + hidden.join(' and ') + '. I can give you the ones in your scope.',
@@ -3951,6 +4154,11 @@ window.App = (function () {
     if (s.kind === 'quarter' && s.months) { const q = Math.ceil(s.months[0] / 3), k = q === 1 ? 4 : q - 1, y = q === 1 ? s.year - 1 : s.year, ms = [k * 3 - 2, k * 3 - 1, k * 3]; return { year: y, months: ms, label: Q + k + ' ' + y + ' (' + MN[ms[0] - 1].slice(0, 3) + '–' + MN[ms[2] - 1].slice(0, 3) + ')', kind: 'quarter', explicit: true, future: false }; }
     if (s.kind === 'year' || (s.kind === 'ytd' && !s.from)) return { year: s.year - 1, months: null, label: String(s.year - 1), kind: 'year', explicit: true, future: false };
     const [a, b] = rangeOf(s), len = Math.round((b - a) / 864e5) + 1, e = new Date(a), st = new Date(a);
+    if (s.kind === 'weekend' || s.weekday) {
+      const a7 = new Date(a), b7 = new Date(a); a7.setDate(a7.getDate() - 7); b7.setDate(b7.getDate() - 7 + len - 1);
+      const lbl = s.kind === 'weekend' ? say('weekend of ', 'fin de semana del ') + shortD(a7) : shortD(a7);
+      return Object.assign(range(a7, s.kind === 'weekend' ? (() => { const x = new Date(a7); x.setDate(x.getDate() + 1); return x; })() : b7, lbl, s.kind === 'weekend' ? 'weekend' : 'day'), s.weekday ? { weekday: true } : {});
+    }
     e.setDate(e.getDate() - 1); st.setDate(st.getDate() - len);
     if (s.kind === 'week' && len <= 7) { const w0 = new Date(a); w0.setDate(w0.getDate() - (w0.getDay() + 6) % 7 - 7); const w1 = new Date(w0); w1.setDate(w1.getDate() + 6); return range(w0, w1, say('week of ', 'semana del ') + shortD(w0), 'week'); }
     if (s.kind === 'day') return range(e, e, shortD(e), 'day');
@@ -3966,12 +4174,49 @@ window.App = (function () {
   const PREV_WORD = /\b(previous|prior|the (month|week|quarter|year|one|period) before|the one before|el anterior|la anterior|del anterior|de la anterior|las del anterior|los del anterior|el (mes|trimestre|periodo) anterior|la semana anterior|el de antes|la de antes)\b/;
   const SAME_LY = /\b(same|mismo|misma) (period|month|week|quarter|day|time|periodo|mes|semana|trimestre|dia) (of |del |de )?(last year|el ano pasado|ano pasado|del ano anterior|the year before|a year ago|hace un ano)\b/;
   const entCount = e => e.agents.length + e.offices.length;
+  /** "together", "la diferencia", "who did better": what to do with two or more people (or periods) side by side. */
+  function aggOf(n) {
+    return /\b(together|combined|in total|altogether|(the )?sum|plus|mas (la|el|los|las) (de )?|y (la|el) de [a-z]+ juntos|add (them|it) up|between (them|the two|both)|juntas|juntos|en total|entre (las|los) (dos|tres)|entre ambas|entre ambos|(la )?suma|sumad[oa]s?|sumal[oa]s|sumando)\b/.test(n) ? 'sum'
+      : /\b(difference|diferencia|differ|difieren|by how much|how much more|how many more|how far apart|gap|cuanto mas|cuantos mas|cuantas mas|por cuanto|que diferencia|cuanta diferencia)\b/.test(n) ? 'diff'
+      : /\b(who (did|does|is|was|has|had) (better|best|more|ahead|the most)|which (one |of (them|the two|both) )?(was |is |did |does )?(better|best|ahead|higher|stronger)|who won|who wins|quien (de (los|las) (dos|tres) )?(lo (hizo|hace|ha hecho) )?(va |fue |es |esta |ha ido |lo hizo )?(mejor|por delante|gana|gano|ha ganado)|quien gana|quien gano|cual (de (los|las) dos )?(es |fue |va |ha sido )?(mejor|el mejor|la mejor)|which of them|quien de (los|las) (dos|tres)|cual de (los|las) dos|cual (fue|ha sido|es) mejor|which (was|is) better|was it better|fue mejor)\b/.test(n) ? 'win' : null;
+  }
+  const words0 = n => String(n || '').split(' ').filter(Boolean).length;
+  /** "1 closing" / "2 closings" in the interface language. */
+  const plural = (k, en1, enN, es1, esN) => k + ' ' + say(k === 1 ? en1 : enN, k === 1 ? es1 : esN);
+  const DERIVE = { conversion: t => (t.visits ? t.closings / t.visits : null), listing_rate: t => (t.valuations ? t.listings / t.valuations : null), avg_fee: t => (t.closings ? t.fees / t.closings : null) };
+  const BASEK = ['leads', 'visits', 'valuations', 'listings', 'offers', 'closings', 'fees'];
+  /** Totals of several summaries added up (or a minus b), ratios recomputed from their parts. */
+  function combine(list, sign) {
+    const t = {}; BASEK.forEach(k => { t[k] = list.reduce((a, T, i) => (a == null || T[k] == null ? null : a + (i && sign ? -1 : 1) * T[k]), 0); });
+    Object.keys(DERIVE).forEach(k => { t[k] = BASEK.some(b => t[b] == null) ? null : DERIVE[k](t); }); return t;
+  }
+  // "everyone except Centro", "la empresa sin Ribera", "la oficina menos Noa"
+  const EXCEPT_W = '(?:except|excepto|excluding|exclude|sin contar(?: a| con)?|salvo|quitando(?: a)?|apart from|other than|without|sin|menos|but not|but without|fuera de)';
+  /** "more than 10", "menos del 5 %", "over 500k", "más de 1,5 millones": a threshold for the figure m, or null. */
+  function thrOf(n, m) {
+    if (!m) return null;
+    const thrM = n.replace(/\b(\d+) (\d{1,2}) ?(millones|millon|millions?|m)\b/, '$1.$2 $3').replace(/\b(\d+) (\d{1,2})m\b/, '$1.$2 m').match(/\b(more than|over|above|greater than|at least|min(?:imum)? of|mas del?|por encima del?|al menos|como minimo|minimo|less than|fewer than|under|below|at most|menos del?|por debajo del?|como maximo|maximo) (\d{1,3}(?:[ .,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?) ?(%|percent|por ciento|millones|millon|millions|million|k|mil|m|euros?|€)?(?![a-z])/);
+    if (!thrM) return null;
+    let v = /^\d{1,3}([ .,]\d{3})+$/.test(thrM[2]) ? +thrM[2].replace(/[ .,]/g, '') : +thrM[2].replace(',', '.');
+    if (/^(k|mil)$/.test(thrM[3] || '')) v *= 1000; else if (/^(m|millon|millones|million|millions)$/.test(thrM[3] || '')) v *= 1e6; if (m.unit === 'pct' && (thrM[3] || v > 1)) v /= 100;
+    const op = /^(more than|over|above|greater than|mas del?|por encima del?)$/.test(thrM[1]) ? 'gt' : /^(at least|min|al menos|como minimo|minimo)/.test(thrM[1]) ? 'ge' : /^(at most|como maximo|maximo)$/.test(thrM[1]) ? 'le' : 'lt';
+    return { op, v, text: thrM[0] };
+  }
   function plan(it, ctx, api) {
     const n = it.n, period = (api && api.period) || (window.Brisi && Brisi.api.period);
     if (!n) return null;
     let m = metricIn(n), e = entities(n);
     let scope0 = period(n);
     const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || OVERVIEW2.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
+    // Personal details of anyone (phone, address…): the dashboard has none, and Brisi never guesses them
+    if (PERSONAL.test(n) && !/\b(support|soporte|analytics|equipo de datos|data team|send|enviar|envia)\b/.test(n) && (entCount(e) || /\b(su|his|her|their|de el|de ella|agent|agente|manager|responsable|jefe|jefa)\b/.test(n)))
+      return { type: 'info', text: say('I do not give personal details (phone, email, address…) of anyone: the dashboard only has activity figures. Check the company directory.',
+        'No doy datos personales (teléfono, correo, dirección…) de nadie: el panel solo tiene cifras de actividad. Consulta el directorio de la empresa.') };
+    if (SINCE_Q.test(n)) {
+      const yrs = (boot().years || []).slice().sort();
+      if (yrs.length) return { type: 'info', text: say('The dashboard has figures from 1 January ' + yrs[0] + ' to today (' + yrs.length + ' years: ' + yrs.join(', ') + ').',
+        'El panel tiene cifras desde el 1 de enero de ' + yrs[0] + ' hasta hoy (' + yrs.length + ' años: ' + yrs.join(', ') + ').') };
+    }
     // Help questions go to the knowledge base: how it is calculated, where it is, what it means, how to do something
     const route = ROUTES.find(r => r[0].test(n) && (r[1] !== 'gen_refresh' || (m && !GAP.test(n))));
     if (route && !(route[1] === 'gen_support' && route[2] && /\b(how|como)\b/.test(n) && m)) return { type: 'card', id: route[1], send: !!route[2] };
@@ -3979,9 +4224,50 @@ window.App = (function () {
     // "list the agents of Ribera", "¿quién trabaja en Centro?"
     if (/\b(list|lista|listado|enumera|which agents (are|work) (in|at)|what agents (are|work) (in|at)|que agentes (hay|tiene|estan|trabajan)|quien(es)? (esta|estan|trabaja|trabajan) en|who works (in|at)|agentes (de|del) (la )?(oficina|equipo))\b/.test(n) && /\b(agents?|agentes?|people|personas|team|equipo|who|quien(es)?|works|trabaja\w*)\b/.test(n) && !m) return listAgents(e);
     if (ACCESS_Q.test(n)) return { type: 'info', text: accessText() };
-    if (it.how || it.where || DEFN.test(n) || (PROC.test(n) && !/^(can|could) (you|i) (tell|give|show)/.test(n))) return null;
+    // ---- The conversation's focus (what the last answer was about: person or pair, figure, period, view)
+    const cEnt = (ctx && ctx.ent) || EMPTY, cN = entCount(cEnt);
+    if (ctx && ctx.mode) {
+      const keep = extra => Object.assign({ mode: ctx.mode, m: m || ctx.m, ms: m ? null : ctx.ms, ent: cEnt, scope: scope0.explicit ? scope0 : (ctx.scope || scope0), scope2: ctx.scope2, by: ctx.by, low: ctx.low, top: ctx.top }, extra);
+      // "vs Hugo", "compárala con Hugo", "compare with last year", "¿y comparado con 2024?": compares what was on screen
+      const lead = n.match(/^(?:and |y |e |now |ahora )?(?:vs|versus|frente a|contra|compar\w*(?: (?:la|lo|las|los|it|her|him|them|this|that|eso|esto|ella|el))?(?: (?:con|with|to|a|against|al?))|how (?:does it|do they|did it|did they) compare (?:with|to)|(?:how|what) about compared (?:with|to)|respecto (?:a|al|de|del))(?: (.*))?$/);
+      if (lead && lead[1]) {
+        const rest = ' ' + lead[1] + ' ', eR = entities(rest), pR = period(rest);
+        const LY = /^ (the |el |la )?((same|mismo|misma) (period|month|week|quarter|day|time|periodo|mes|semana|trimestre|dia) )?(of |del |de )?(last year|el ano pasado|ano pasado|el ano anterior|ano anterior|del ano anterior|previous year|the year before|a year ago|hace un ano) $/;
+        const PREV = /^ (the |el |la |los |las )?(pasad[oa]|anterior|previous|prior|last|one before|de antes|the previous one|the one before|(week|month|quarter|year|day|weekend|period|semana|mes|trimestre|ano|dia|periodo|finde|fin de semana) (before|anterior|pasad[oa]|de antes))( one| week| month| quarter| semana| mes| trimestre)? $/;
+        if (entCount(eR) && cN) {
+          const add = eR.agents.concat(eR.offices).filter(x => !cEnt.agents.concat(cEnt.offices).some(y => y.name === x.name));
+          const ent = { agents: cEnt.agents.concat(add.filter(x => x.kind === 'agent')), offices: cEnt.offices.concat(add.filter(x => x.kind === 'office')) };
+          return finish(keep({ mode: entCount(ent) > 1 ? 'vs' : (m || ctx.m ? 'one' : 'overview'), m: metricIn(rest) || m || ctx.m, ms: null, ent, scope: pR.explicit ? pR : (ctx.scope || scope0), scope2: null }), n, scope0);
+        }
+        if (ctx.scope && (LY.test(rest) || PREV.test(rest) || (pR.explicit && pR.label !== ctx.scope.label))) {
+          const b = LY.test(rest) ? lastYearOf(ctx.scope) : PREV.test(rest) ? prevOf(ctx.scope) : pR;
+          if (b && !b.future) return finish(keep({ mode: 'pvs', m: metricIn(rest) || ctx.m, ms: null, ent: cN === 1 ? cEnt : EMPTY, scope: ctx.scope, scope2: b }), n, ctx.scope);
+        }
+      }
+      // After two people or two periods: "together", "the difference", "who did better", "compare them"
+      if (cN >= 2 || ctx.mode === 'pvs') {
+        const agg = aggOf(n);
+        const them = /^(compare them|compare both|compara them|compara both|compara the two|compare the two|compare (those|these)|compara(las|los)|comparar(las|los)?|comparemos(las|los)?|compara (las|los) dos|y compara(las|los)?|and compare( them)?|comparalas|comparalos)$/.test(n);
+        if ((agg && (words0(n) <= 7 || !entCount(e))) || them) {
+          if (cN >= 2) return finish(keep({ mode: 'vs', agg, ms: null }), n, scope0);
+          if (ctx.mode === 'pvs' && agg) return finish(keep({ mode: 'pvs', agg, ms: null, scope: ctx.scope }), n, ctx.scope);
+        }
+      }
+      // "reverse it", "ordénalo al revés", "de menor a mayor": the same ranking the other way round
+      if (ctx.mode === 'rank' && /\b(reverse|reversed|the other way( round| around)?|upside down|al reves|del reves|invierte\w*|inverso|inversa|de menor a mayor|de mayor a menor|ascending|descending|lowest first|highest first|de abajo a arriba|bottom up|orden inverso)\b/.test(n) && !m && !entCount(e)) {
+        const low = /\b(de menor a mayor|ascending|lowest first|de abajo a arriba|bottom up)\b/.test(n) ? true : /\b(de mayor a menor|descending|highest first)\b/.test(n) ? false : !ctx.low;
+        return finish(keep({ mode: 'rank', low, m: ctx.m }), n, scope0);
+      }
+    }
+    const pairCtx = !!ctx && !!ctx.mode && (cN >= 2 || ctx.mode === 'pvs' || ctx.mode === 'vs');
+    if (!pairCtx && entCount(e) < 2 && !m && words0(n) <= 6 && (/^(and |y )?(the |la |el )?(together|combined|altogether|sum|difference|diferencia|juntas|juntos|suma|sumalas|sumalos|compare them|comparalas|comparalos)( of (them|both)| de (las|los) dos)?$/.test(n) || /\b(of the two|of them both|which of them|de (los|las) dos|entre (los|las) dos|ambos|ambas)\b/.test(n)))
+      return { type: 'info', text: say('Which two? Tell me the people, offices or periods, e.g. “Lucía and Hugo listings together” or “fees this month vs last month”.',
+        '¿Cuáles dos? Dime las personas, oficinas o periodos, p. ej. «captaciones de Lucía y Hugo juntas» o «honorarios de este mes frente al pasado».') };
+    if (it.how || it.where || (DEFN.test(n) && !(entCount(e) >= 2 && /\b(difference|diferencia|differ|difieren)\b/.test(n))) || (PROC.test(n) && !/^(can|could) (you|i) (tell|give|show)/.test(n))) return null;
     if (/\b(who|quien(es)?) (can|could|is allowed to|may|puede|pueden|tiene acceso|tienen acceso|has access|have access|ve|ven|sees|see)\b/.test(n)) return null;
     if (KB_WORDS.test(n)) return null;
+    if (/\b(cuanto (hemos|han|ha|he|habeis|has) (crecido|subido|bajado|caido|mejorado|empeorado)|how much (have|did|has|had) (we|i|it|they|he|she|you) (grow|grown|grew|improve|improved|drop|dropped|fall|fallen|gone up|gone down)|(our|my|nuestro|mi|el) (growth|crecimiento)|(are|have) we (grown|growing)|estamos creciendo|hemos crecido)\b/.test(n) && !WHO.test(n) && !/\b(most|biggest|largest|mayor|mas)\b/.test(n))
+      return finish({ mode: m ? 'one' : 'overview', m, ent: e, scope: scope0 }, n, scope0);
     if (/\b(improved?|improvement|grew|grown|growth|increased?|drop(ped|s)?|fell|fall(en)?|declined?|mejorado|crecido|crecimiento|subida|subido|caida|caido|bajada|empeorado)\b/.test(n) && (WHO.test(n) || /\b(most|biggest|largest|mayor|mas)\b/.test(n)) && !entCount(e)) return { type: 'card', id: 'rk_growth' };   // growth rankings: the help base explains
     if (/\b(in|of|from|per|for|at) (each|every) office\b|\b(de|en|por) cada oficina\b/.test(n) && /\b(agents?|agentes?|who|quien|best|mejor|top|leader|lider)\b/.test(n)) return { type: 'card', id: 'rk_each_office' };                                 // forecasts, logging or fixing data, ties, VAT: the help base
     if (/^(is|are|does|do|es|son|cuenta|counts?)\b/.test(n) && METRICS.filter(x => x.rx.test(n)).length >= 2 && !entCount(e)) return null;   // "is an offer a sale?"
@@ -3990,12 +4276,16 @@ window.App = (function () {
     // Two periods: "fees 2025 vs 2024", "March compared to April", "this year vs last year", "compare Q3 this year with Q3 last year",
     // "this week vs the previous one". Before the follow-ups: "compara noviembre con octubre" after a figure compares that figure.
     const cmp = n.match(/^(?:compare|compara|comparar|comparame|comparemos) (.+?) (?:with|to|and|against|con|y|frente a|contra) (.+)$/);
-    const nv = cmp ? cmp[1] + ' vs ' + cmp[2] : n;
+    let nv = cmp ? cmp[1] + ' vs ' + cmp[2] : n;
+    const than = nv.match(/^(.*?)\b(?:better|worse|more|less|fewer|higher|lower|mejor|peor|mas|menos) (?:than|que) (?:(?:en|in|during|durante|el|la|the) )?(.+)$/);
+    if (than && !cmp && !/ vs /.test(nv) && period(' ' + than[2] + ' ').explicit && !entCount(entities(than[2]))) nv = than[1] + ' vs ' + than[2];
     const cut = nv.match(VS);
     if (cut && entCount(e) < 2) {
       const i = nv.indexOf(cut[0]), a = period(nv.slice(0, i) + ' ');
       const right = nv.slice(i + cut[0].length).trim();
-      const prevOnly = /^(the |el |la |los |las )?(pasad[oa]|anterior|previous|prior|last|the previous one|the last one|one before|de antes)( one| week| month| quarter| semana| mes| trimestre)?$/.test(right) && a.kind !== 'ytd';
+      const prevOnly = (/^(the |el |la |los |las )?(pasad[oa]|anterior|previous|prior|last|the previous one|the last one|one before|the one before|de antes)( one| week| month| quarter| weekend| day| year| semana| mes| trimestre| finde| dia| ano)?$/.test(right) ||
+        /^(the |el |la |los |las )?(week|month|quarter|year|day|weekend|period|semana|mes|trimestre|ano|dia|periodo|finde|fin de semana|(\w+ )?(days|weeks|months|dias|semanas|meses)) (before|anterior(es)?|pasad[oa]s?|de antes|previos?)$/.test(right) ||
+        /^(the )?(previous|prior|preceding) (\w+ )?(days?|weeks?|months?|weekend|period)$/.test(right) || /^(el |la |los |las )?(\w+ )?(dias|semanas|meses) (anteriores|previos)$/.test(right)) && (a.kind !== 'ytd' || a.explicit);
       const b = prevOnly ? (a.explicit ? prevOf(a) : null) : period(' ' + right);
       const lyOnly = (a.kind === 'ytd' && /^(the |el |la )?(pasado|anterior|previous|prior|last)( one)?$/.test(right)) || /^(the |el |la )?((same|mismo|misma) (period|month|week|quarter|day|time|periodo|mes|semana|trimestre|dia) )?(of |del |de )?(last year|el ano pasado|ano pasado|el ano anterior|ano anterior|del ano anterior|previous year|the year before|a year ago|hace un ano)$/.test(right);
       const inherit = !m && !entCount(e) && ctx && ctx.mode;
@@ -4007,9 +4297,16 @@ window.App = (function () {
 
     // Follow-ups: "and in March?", "and Hugo?", "and by office?", "and visits?" inherit what they do not say
     const words = n.split(' ').length;
-    const ORDW = /\b(second|third|fourth|fifth|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa])\b/;
-    const slotHit = !!m || entCount(e) > 0 || scope0.explicit || BY_OFFICE.test(n) || LOW.test(n) || TREND.test(n) || BEST.test(n) || PREV_WORD.test(n) || ORDW.test(n) || /\b(by agent|per agent|agents|agentes|por agente|best|top|mejor(es)?|peor(es)?|worst|last year|ano pasado)\b/.test(n);
-    const follow = !!ctx && !!ctx.mode && slotHit && (FOLLOW_START.test(n) || (!m && words <= 4 && !modeWord && (SLOT_WORDS.test(n) || entCount(e) || scope0.explicit || PREV_WORD.test(n))));
+    const ORDW = /\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|septim[oa]|octav[oa]|noven[oa]|decim[oa])\b/;
+    const ORDN = { second: 2, segundo: 2, segunda: 2, third: 3, tercer: 3, tercero: 3, tercera: 3, fourth: 4, cuarto: 4, cuarta: 4, fifth: 5, quinto: 5, quinta: 5,
+      sixth: 6, sexto: 6, sexta: 6, seventh: 7, septimo: 7, septima: 7, eighth: 8, octavo: 8, octava: 8, ninth: 9, noveno: 9, novena: 9, tenth: 10, decimo: 10, decima: 10 };
+    const EXCEPT_RX = new RegExp('\\b' + EXCEPT_W + ' ');
+    const slotHit = (!!ctx && ctx.mode === 'rank' && !!thrOf(n, m || ctx.m)) || !!m || entCount(e) > 0 || scope0.explicit || BY_OFFICE.test(n) || LOW.test(n) || TREND.test(n) || BEST.test(n) || PREV_WORD.test(n) || ORDW.test(n) || /\b(by agent|per agent|agents|agentes|por agente|best|top|mejor(es)?|peor(es)?|worst|last year|ano pasado)\b/.test(n);
+    const PRON = /\b(her|his|their|hers|its|su|sus|suyos?|suyas?|de ella|de el|de ellos|de ellas|esa oficina|that office|ese agente|esa agente|that agent|la misma|el mismo|same (agent|office|person))\b/;
+    const bareName = entCount(e) > 0 && !FOLLOW_START.test(n) && !m && !scope0.explicit && !modeWord && !n.replace(new RegExp('\\b(' + e.agents.map(a => [a.full, a.first, a.last, a.typed].filter(Boolean).join('|')).concat(e.offices.map(o => o.typed ? o.key + '|' + o.typed : o.key)).join('|') + ')\\b', 'g'), ' ').replace(/\b(la|el|oficina|office|the|de|a|agent|agente)\b/g, ' ').trim();
+    const pron = !!ctx && !!ctx.mode && cN > 0 && !entCount(e) && PRON.test(n);
+    const bareFig = !!ctx && !!ctx.mode && cN > 0 && !!m && !entCount(e) && !scope0.explicit && !modeWord && words <= 3;
+    const follow = !!ctx && !!ctx.mode && !bareName && (pron || bareFig || (slotHit && (FOLLOW_START.test(n) || (!m && words <= (SLOT_WORDS.test(n) && scope0.explicit ? 9 : 4) && !modeWord && (SLOT_WORDS.test(n) || entCount(e) || scope0.explicit || PREV_WORD.test(n))))));
     if (follow) {
       const ms = metricsIn(n);
       const P = { mode: ctx.mode, m: m || ctx.m, ms: ms.length > 1 ? ms : m ? null : ctx.ms, ent: entCount(e) ? e : ctx.ent || EMPTY, scope: scope0.explicit ? scope0 : (ctx.scope || scope0),
@@ -4021,11 +4318,27 @@ window.App = (function () {
       if (moved && P.mode === 'pvs') { P.mode = P.m ? 'one' : 'overview'; P.scope2 = null; }
       // "and the best?", "¿y el peor?" after a figure: the ranking of that figure (inside the office in the conversation)
       const bestW = /\b(best|top|mejor(es)?|worst|peor(es)?)\b/.test(n);
-      if (bestW && !entCount(e) && !BEST.test(n) && (P.mode === 'one' || P.mode === 'overview' || P.mode === 'vs')) {
-        P.mode = 'rank'; P.by = 'agent'; P.ent = { agents: [], offices: (ctx.ent || EMPTY).offices.slice(0, 2) }; P.low = /\b(worst|peor(es)?)\b/.test(n); P.ms = null;
+      if (bestW && !entCount(e) && !BEST.test(n) && (P.mode === 'one' || P.mode === 'overview' || P.mode === 'vs' || P.mode === 'except')) {
+        P.mode = 'rank'; P.by = 'agent'; P.ent = { agents: [], offices: ctx.mode === 'except' ? [] : (ctx.ent || EMPTY).offices.slice(0, 2) }; P.low = /\b(worst|peor(es)?)\b/.test(n); P.ms = null;
       }
       // "¿y el segundo?" after a ranking: show down to that position
-      const ow = n.match(ORDW); if (ow && P.mode === 'rank') P.top = Math.max(P.top || 5, { second: 2, segundo: 2, segunda: 2, third: 3, tercer: 3, tercero: 3, tercera: 3, fourth: 4, cuarto: 4, cuarta: 4, fifth: 5, quinto: 5, quinta: 5 }[ow[1]] || 5);
+      const ow = n.match(ORDW); if (ow && P.mode === 'rank') P.top = Math.max(P.top || 5, ORDN[ow[1]] || 5);
+      // A threshold ("agents with more than 10 closings") stays for "and last year?"; "¿y con más de 15?" changes it
+      P.thr = ctx.thr && (!m || (ctx.m && m.k === ctx.m.k)) ? ctx.thr : null;
+      const t2 = P.mode === 'rank' ? thrOf(n, P.m) : null;
+      if (t2) { P.thr = t2; P.low = t2.op === 'lt' || t2.op === 'le'; P.top = 30; }
+      // "¿y la segunda?" after the first half of September: the other half of that month
+      const hk = ctx.scope && ctx.scope.kind === 'half-month' && n.match(/^(?:and |y )?(?:the |la )?(first|second|primera|segunda|1a|2a)(?: one| half| quincena| mitad)?$/);
+      if (hk) {
+        const [yy, mo] = ctx.scope.from.split('-');
+        const p = period(' ' + (/^(first|primera|1a)$/.test(hk[1]) ? 'primera' : 'segunda') + ' quincena de ' + ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'][+mo - 1] + ' ' + yy + ' ');
+        if (p && p.explicit && !p.future) P.scope = p;
+      }
+      // "and last year?" after Black Friday or Easter: the same holiday a year before, not the whole year
+      if (ctx.scope && ctx.scope.hol && /\b(last year|the year before|previous year|a year ago|ano pasado|el ano anterior|ano anterior|hace un ano)\b/.test(n) && !/\b(19|20)\d\d\b/.test(n)) {
+        const p = period(' ' + ctx.scope.hol + ' ' + (ctx.scope.hy - 1) + ' ');
+        if (p && p.explicit) P.scope = p;
+      }
       if (BY_OFFICE.test(n)) { P.by = 'office'; P.mode = 'rank'; }
       else if (/\b(by agent|per agent|agents|agentes|por agente)\b/.test(n)) { P.by = 'agent'; P.mode = 'rank'; }
       if (LOW.test(n) && (P.mode === 'rank' || RANK_STRONG.test(n) || /\b(worst|peor(es)?)\b/.test(n))) { P.low = true; if (P.mode !== 'best') P.mode = 'rank'; }
@@ -4034,7 +4347,10 @@ window.App = (function () {
       if (BEST.test(n)) P.mode = 'best';
       const tn = n.match(/\btop (\d{1,2})\b/); if (tn) P.top = Math.min(30, +tn[1]);
       if (entCount(e)) {                                              // a new person or office
-        if (P.mode === 'rank' && e.offices.length === 1 && !e.agents.length && ctx.by === 'agent') P.ent = e;   // "and in Ribera?" → the Ribera ranking
+        if (EXCEPT_RX.test(n) && entCount(e) === 1) P.mode = 'except';   // "¿y sin Centro?"
+        else if (P.mode === 'rank' && e.offices.length === 1 && !e.agents.length && ctx.by === 'agent') P.ent = e;   // "and in Ribera?" → the Ribera ranking
+        else if (P.mode === 'pvs' && entCount(e) === 1 && !scope0.explicit) { /* "and Puerto?" after two periods: the same two periods for Puerto */ }
+        else if (P.mode === 'except') P.mode = entCount(e) > 1 ? 'vs' : (P.m ? 'one' : 'overview');
         else if (P.mode === 'rank' || P.mode === 'pvs') P.mode = entCount(e) > 1 ? 'vs' : (P.m ? 'one' : 'overview');
         else if (P.mode === 'vs' && entCount(e) === 1) P.mode = P.m ? 'one' : 'overview';
         else if (P.mode === 'one' || P.mode === 'overview') { if (entCount(e) > 1) P.mode = 'vs'; }
@@ -4057,25 +4373,42 @@ window.App = (function () {
       const who = n.match(/\b(?:how (?:is|s|was) (\w+) (?:doing|going|performing|getting on)|que tal (?:le va a |va |lo lleva )?(\w+)|como (?:le )?(?:va|lo lleva|esta) (?:a )?(\w+))$/);
       const nm = who && (who[1] || who[2] || who[3]);
       if (nm && !/^(it|that|this|everything|things|work|business|the|todo|eso|esto|el|la|ello|we|i|you|he|she|they|yo|tu|el|ella|nosotros|ellos)$/.test(nm) && !(window.VNLU && VNLU.KNOWN.has(nm)) && !metricIn(nm))
-        return { type: 'deny', text: say('I do not know anyone called «' + nm + '» in the dashboard. Check the name, or ask me for a ranking to see the agents you can see.',
+        return { type: 'deny', text: say('I do not know anyone called “' + nm + '” in the dashboard. Check the name, or ask me for a ranking to see the agents you can see.',
           'No conozco a nadie llamado «' + nm + '» en el panel. Revisa el nombre o pídeme un ranking para ver los agentes que puedes ver.') };
     }
     // "visits by Pepe": a name after "by / de / for" that is not a word Brisi knows, nor an agent or office
     if (!entCount(e) && window.VNLU && (m || OVERVIEW.test(n))) {
       const nm = (n.match(/\b(?:by|of|de|del) ([a-z]{3,})(?= |$)/g) || []).map(x => x.split(' ')[1])
         .find(w => !VNLU.KNOWN.has(w) && !metricIn(w) && N(cfg.companyName).split(/\W+/).indexOf(w) < 0 && N(tr(cfg.appName)).split(/\W+/).indexOf(w) < 0 && !/^(the|this|last|next|mine|ours|yours|todo|todos|cada|ningun|nadie|enero|junio|julio|hoy|ayer|week|weeks|month|months|ano|anos|year|years|primer|primero|primera|segundo|segunda|tercer|tercero|tercera|cuarto|cuarta|first|second|third|fourth|quarter|trimestre|semestre|half|mes|semana|dia|dias|day|days)$/.test(w) && period(' ' + w + ' ').kind === 'ytd' && !period(' ' + w + ' ').unknown);
-      if (nm) return { type: 'deny', text: say('I do not know «' + nm.charAt(0).toUpperCase() + nm.slice(1) + '»: there is no agent or office with that name in the dashboard. Check the name, or ask me for a ranking to see the agents you can see.',
+      if (nm) return { type: 'deny', text: say('I do not know “' + nm.charAt(0).toUpperCase() + nm.slice(1) + '”: there is no agent or office with that name in the dashboard. Check the name, or ask me for a ranking to see the agents you can see.',
         'No conozco a «' + nm.charAt(0).toUpperCase() + nm.slice(1) + '»: no hay ningún agente ni oficina con ese nombre en el panel. Revisa el nombre o pídeme un ranking para ver los agentes que puedes ver.') };
     }
     // "what share of the fees is Ribera's?", "media de visitas por agente", "record month for closings"
+    if (entCount(e) === 1 && m && m.unit !== 'pct' && m.k !== 'avg_fee' && /\b(percentage|porcentaje|share|cuota|proportion|proporcion|what part|que parte|what percent|que tanto por ciento|peso)\b/.test(n))
+      return finish({ mode: 'share', m, ent: e, scope: scope0 }, n, scope0);
     if (/\b(share of|percentage of (the )?(total|company)|what (part|portion|percent|percentage) of (the )?(total|company)|que (parte|porcentaje) del total|que parte de la empresa|cuota de|peso (de|sobre|en) el total|porcentaje (del total|de la empresa)|del total)\b/.test(n) && entCount(e) === 1)
       return finish({ mode: 'share', m: m || byKey('fees'), ent: e, scope: scope0 }, n, scope0);
     if (/\b(average (\w+ ){0,2}per (agent|office)|per (agent|office) (on )?average|on average (each|per) (agent|office)|media (de \w+ )?por (agente|oficina)|promedio (de \w+ )?por (agente|oficina)|de media (cada|por) (agente|oficina))\b/.test(n))
       return finish({ mode: 'avg', m: m && m.k === 'avg_fee' && /\b(average|media|promedio) (de )?(fees?|commissions?|honorarios|comisiones)\b/.test(n) ? byKey('fees') : m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de la|in the|of the|en la) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
     if (/\b(record|all time (high|best)|ever|de siempre|de la historia|historico|nunca)\b/.test(n) && (m || BEST.test(n)) && !(m && m.per))
       return finish({ mode: 'record', m: m || byKey('fees'), ent: e, scope: scope0, low: /\b(worst|lowest|peor|menos)\b/.test(n) }, n, scope0);
-    let mode;
-    if (entCount(e) > 1 && (!rank || !RANK_STRONG.test(n))) mode = 'vs';   // "who has more closings, Lucía or Irene?" compares the two
+    // "closings except Centro": the whole scope minus that office or agent
+    if (entCount(e) === 1) {
+      const x = e.agents[0] || e.offices[0], keys = [x.full, x.first, x.last, x.key, x.typed].filter(Boolean).join('|');
+      if (new RegExp('\\b' + EXCEPT_W + '(?: (?:the|la|el|a|de|del|oficina|office|of|agent|agente))* (?:' + keys + ')\\b').test(n))
+      {
+        const u = me();
+        if ((u.level === 'OFFICE' && x.kind === 'office' && x.id === u.office) || u.level === 'AGENT')
+          return { type: 'deny', text: say('Without ' + x.name + ' there is nothing left that you can see: ' + (u.level === 'AGENT' ? 'as an agent you see your own figures only.' : 'as an office manager you see the ' + x.name + ' office only.'),
+            'Sin ' + x.name + ' no queda nada que puedas ver: ' + (u.level === 'AGENT' ? 'como agente ves solo tus cifras.' : 'como responsable de oficina ves solo la oficina ' + x.name + '.')) };
+        return finish({ mode: 'except', m: m || null, ent: e, scope: scope0 }, n, scope0);
+      }
+    }
+    // "agents with more than 5 closings", "oficinas con menos de 20 visitas", "quién tiene al menos 10 captaciones"
+    const thr0 = thrOf(n, m), thr = thr0 && (WHO.test(n) || GROUP.test(n) || /\b(alguien|anyone|someone|nadie|nobody)\b/.test(n)) && !entCount(e) ? thr0 : null;
+    let mode, P0agg = null;
+    if (thr) return finish({ mode: 'rank', m, ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(offices|oficinas)\b|\b(office|oficina)s? (with|con|that|que|which)\b/.test(n) ? 'office' : 'agent', low: thr.op === 'lt' || thr.op === 'le', top: 30, thr }, n, scope0);
+    if (entCount(e) > 1 && (!rank || !RANK_STRONG.test(n))) { mode = 'vs'; P0agg = aggOf(n); }   // "who has more closings, Lucía or Irene?" compares the two
     else if (best) mode = 'best';
     else if (/\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on)\b/.test(n) && !m) mode = 'overview';   // "monthly report for September": the key figures
     else if (trend) mode = 'trend';
@@ -4089,11 +4422,18 @@ window.App = (function () {
     if (!mode) return scope0.future && scope0.explicit ? finish({ mode: 'overview', ent: e, scope: scope0 }, n, scope0) : null;
     const ctxOffice = mode === 'rank' && !m && !entCount(e) && ctx && ctx.ent && ctx.ent.offices.length && !ctx.ent.agents.length && words <= 6 && !BY_OFFICE.test(n) ? ctx.ent.offices : null;
     if (ctxOffice && !m && ctx.m) m = ctx.m;                         // "break it down by agent" keeps the figure of the conversation
+    // "who is the worst?" right after "top 5 closings last month": the same figure and period, the other end
+    let inheritBy = null;
+    if ((mode === 'rank' || mode === 'best') && !m && ctx && ctx.m && ctx.mode && words <= 7) {
+      m = ctx.m;
+      if (!scope0.explicit && ctx.scope && ctx.mode !== 'trend' && ctx.mode !== 'best') scope0 = ctx.scope;
+      if (ctx.mode === 'rank' && !/\b(agents?|agentes?|offices?|oficinas?)\b/.test(n)) inheritBy = ctx.by;
+    }
     if (mode === 'rank' && !m) m = byKey('fees');                     // "who is the best agent?" → by fees
     if ((mode === 'best' || mode === 'trend') && !m) m = byKey('fees');
     if (bestQ && m && (m.unit === 'pct' || m.k === 'avg_fee')) return null;   // a ratio cannot be added up by quarter from the monthly series: the help base
     const officeWord = /\b(offices?|oficinas?)\b/.test(n.replace(/\b(my|our|this|the|mi|nuestra|esta|la|in the|in my|de mi|de la|en mi|en la|of the|of my) (office|oficina)\b/g, ' '));
-    const by = BY_OFFICE.test(n) || (officeWord && !entCount(e) && !/\b(agents?|agentes?|people|personas|consultores?|performers?)\b/.test(n)) ? 'office' : 'agent';
+    const by = inheritBy || (BY_OFFICE.test(n) || (officeWord && !entCount(e) && !/\b(agents?|agentes?|people|personas|consultores?|performers?)\b/.test(n)) ? 'office' : 'agent');
     const zero = mode === 'rank' && ZERO.test(n) && /\b(agents?|agentes?|who|quien(es)?|people|personas|offices?|oficinas?)\b/.test(n);
     const NW = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
     const nw = n.match(/\b(two|three|four|five|six|seven|eight|nine|ten|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (best|worst|mejores|peores|primeros|ultimos|top|agents|agentes|oficinas|offices)\b|\btop (two|three|four|five|six|seven|eight|nine|ten|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/);
@@ -4103,7 +4443,7 @@ window.App = (function () {
     // "best agent in April" right after a figure for one office: the ranking inside that office
     const ms = metricsIn(n);
     if (mode === 'one' && ms.length > 1) mode = 'multi';
-    return finish({ mode, m, ms: mode === 'multi' ? ms : null, gap: GAP.test(n), ent: mode === 'rank' ? { agents: [], offices: (by === 'agent' && ctxOffice) || (e.offices.length >= 1 && by === 'agent' ? e.offices.slice(0, 2) : []) } : e, scope: scope0, by,
+    return finish({ mode, agg: P0agg, m, ms: mode === 'multi' ? ms : null, gap: GAP.test(n), ent: mode === 'rank' ? { agents: [], offices: (by === 'agent' && ctxOffice) || (e.offices.length >= 1 && by === 'agent' ? e.offices.slice(0, 2) : []) } : e, scope: scope0, by,
       low: (LOW.test(n) || zero) && mode === 'rank', top: zero || perAgent ? 30 : top, asked, zero, quarter: bestQ }, n, scope0);
   }
   function finish(P, n, scope0) {
@@ -4125,9 +4465,10 @@ window.App = (function () {
     const t = today();
     if (P.scope === scope0 && scope0.kind === 'ytd' && !scope0.explicit && !scope0.unknown && t.getMonth() === 0 && t.getDate() <= 7)
       P.scope = { year: t.getFullYear() - 1, months: null, label: String(t.getFullYear() - 1), kind: 'year', explicit: false, future: false, auto: true };
-    const d = { type: 'figure', mode: P.mode, m: P.m || null, ms: P.ms || null, gap: !!P.gap, asked: P.asked || 0, ent: P.ent || EMPTY, scope: P.scope, scope2: P.scope2 || null, by: P.by || 'agent', low: !!P.low, top: P.top || 5, zero: !!P.zero, quarter: !!P.quarter,
+    const typed = (P.ent || EMPTY).agents.concat((P.ent || EMPTY).offices).filter(x => x.typed);
+    const d = { type: 'figure', agg: P.agg || null, thr: P.thr || null, typed: typed.map(x => [x.typed, x.name]), mode: P.mode, m: P.m || null, ms: P.ms || null, gap: !!P.gap, asked: P.asked || 0, ent: P.ent || EMPTY, scope: P.scope, scope2: P.scope2 || null, by: P.by || 'agent', low: !!P.low, top: P.top || 5, zero: !!P.zero, quarter: !!P.quarter,
       unknownPeriod: !!(scope0 && scope0.unknown && P.scope === scope0 && !P.quarter), ownOffice: me().level === 'OFFICE' && COMPANY.test(n) && !(P.ent || EMPTY).agents.length && (P.ent || EMPTY).offices.every(o => o.id === me().office) };
-    d.ctx = { mode: d.mode, m: d.m, ms: d.ms, ent: d.ent, scope: d.scope, scope2: d.scope2, by: d.by, low: d.low, top: d.top };
+    d.ctx = { mode: d.mode, m: d.m, ms: d.ms, ent: d.ent, scope: d.scope, scope2: d.scope2, by: d.by, low: d.low, top: d.top, thr: d.thr || null };
     return d;
   }
 
@@ -4139,13 +4480,14 @@ window.App = (function () {
   const lab = m => (m.label[lang()] || m.label.en);
   const fmtv = (api, m, v) => (api.fmt[m.unit] || api.fmt.int)(v);
   const nf = d => new Intl.NumberFormat(loc(), { maximumFractionDigits: d, useGrouping: 'always' }).format;
+  const nf1 = v => new Intl.NumberFormat(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: 'always' }).format(v);
   /** Short change for tables: +12 %, −4 %, +1,2 pts, =, –. */
   function chg(m, v, ly) {
     if (v == null || ly == null) return '–';
-    if (m.unit === 'pct') { const pp = Math.round(Math.round(v * 1000) - Math.round(ly * 1000)) / 10; return pp === 0 ? '=' : (pp > 0 ? '+' : '−') + nf(1)(Math.abs(pp)) + ' ' + say('pts', 'pts'); }
+    if (m.unit === 'pct') { const pp = Math.round(Math.round(v * 1000) - Math.round(ly * 1000)) / 10; return pp === 0 ? '=' : (pp > 0 ? '+' : '−') + nf1(Math.abs(pp)) + ' ' + say('pts', 'pts'); }
     if (v === ly) return '=';
     if (!ly) return say('up from 0', 'sube desde 0');
-    if (!v) return say('down from ', 'baja desde ') + nf(0)(ly);
+    if (!v) return say('down from ', 'baja desde ') + (m.unit === 'eur' ? nf(0)(ly) + ' €' : nf(0)(ly));
     const d = (v - ly) / Math.abs(ly) * 100, r = Math.round(d * 10) / 10;
     return r === 0 ? '≈' : (r > 0 ? '+' : '−') + new Intl.NumberFormat(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: 'always' }).format(Math.abs(r)) + ' %';
   }
@@ -4161,6 +4503,7 @@ window.App = (function () {
   const preset = (d, extra) => Object.assign({ k: (d.m && d.m.k) || 'fees', scope: d.scope }, (() => { const x = who1(d); return x && x.id ? (x.kind === 'agent' ? { agent: x.id } : { office: x.id }) : {}; })(), extra || {});
   function notes(d, extraNotes) {
     const t = today(), out = [].concat(extraNotes || []);
+    (d.typed || []).forEach(([w, name]) => out.unshift(say('I took “' + w + '” to mean ' + name + '.', 'Entiendo «' + w + '» como ' + name + '.')));
     if (d.unknownPeriod) out.push(say('I did not recognise the period in your question, so this is ' + d.scope.label + '. Try "last month", "in March", "Q1" or "2025".',
       'No he reconocido el periodo de tu pregunta, así que es ' + d.scope.label + '. Prueba «el mes pasado», «en marzo», «T1» o «2025».'));
     if (d.ownOffice) out.push(say('As an office manager you see your own office, so this is ' + officeName(me().office) + ', not the whole company.', 'Como responsable de oficina ves tu oficina, así que esto es ' + officeName(me().office) + ', no toda la empresa.'));
@@ -4169,10 +4512,14 @@ window.App = (function () {
     return out;
   }
   /** "Based on only 4 closings": a ratio whose count above or below the line is under 10. */
+  /** "1 closing", "3 visits" in the interface language. */
+  const UNIT1 = { leads: ['lead', 'leads', 'lead', 'leads'], visits: ['visit', 'visits', 'visita', 'visitas'], valuations: ['valuation', 'valuations', 'valoración', 'valoraciones'],
+    listings: ['listing', 'listings', 'captación', 'captaciones'], offers: ['offer', 'offers', 'oferta', 'ofertas'], closings: ['closing', 'closings', 'cierre', 'cierres'] };
+  const unitN = (k, v) => (UNIT1[k] ? plural(v, UNIT1[k][0], UNIT1[k][1], UNIT1[k][2], UNIT1[k][3]) : v + ' ' + lab(byKey(k)).toLowerCase());
   function smallBase(m, T) {
     if (!m.per || T[m.k] == null) return null;
     const low = [m.per, m.num].filter(Boolean).find(k => T[k] != null && T[k] < 10);
-    return low ? say('Based on only ' + T[low] + ' ' + lab(byKey(low)).toLowerCase() + ': read it with care.', 'Calculado sobre solo ' + T[low] + ' ' + lab(byKey(low)).toLowerCase() + ': tómalo con cautela.') : null;
+    return low ? say('Based on only ' + unitN(low, T[low]) + ': read it with care.', 'Calculado sobre solo ' + unitN(low, T[low]) + ': tómalo con cautela.') : null;
   }
   const smallBases = (figs, Ts) => { const out = []; figs.forEach(m => Ts.forEach(T => { const x = smallBase(m, T); if (x && out.indexOf(x) < 0 && !out.some(o => o.indexOf(lab(m)) >= 0)) out.push(lab(m) + ': ' + x.charAt(0).toLowerCase() + x.slice(1)); })); return out.slice(0, 2); };
   const PSEUDO = { k: 'fees', unit: 'int', tab: 'summary', label: L('Key figures', 'Cifras clave') };
@@ -4237,17 +4584,39 @@ window.App = (function () {
           { title: figs.map(lab).join(' · ') + (x ? ' · ' + x.name : '') + ' · ' + d.scope.label, scope: scopeText(x), preset: preset(d) }));
       });
     },
+    except(d, api) {
+      const x = who1(d), figs = d.m ? [d.m] : KEY_FIGS.map(byKey);
+      return Promise.all([api.run('getSummary', base(d.scope)).then(check), api.run('getSummary', Object.assign(base(d.scope), param(x))).then(check)]).then(([T, X]) => {
+        const now = combine([T.totals, X.totals], true), ly = combine([T.totals_ly, X.totals_ly], true);
+        const whole = me().level === 'OFFICE' ? say(officeName(me().office) + ' office', 'oficina ' + officeName(me().office)) : say('whole company', 'toda la empresa');
+        const who = whole + ' ' + say('except ', 'sin ') + x.name;
+        const note = notes(d, [say('The ' + whole + ' minus ' + x.name + '.', (me().level === 'OFFICE' ? 'La oficina ' + officeName(me().office) : 'Toda la empresa') + ' menos ' + x.name + '.')].concat(smallBases(figs, [now])));
+        if (d.m) return api.bot(api.figureAnswer(d.m, d.scope, { value: now[d.m.k], compare: ly[d.m.k], note }, { title: lab(d.m) + ' · ' + who + ' · ' + d.scope.label, scope: who, preset: { k: d.m.k, scope: d.scope } }));
+        const rows = figs.map(m => [lab(m), fmtv(api, m, now[m.k]), chg(m, now[m.k], ly[m.k])]);
+        api.bot(api.figureAnswer(PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra'), d.scope.label, say('vs last year', 'vs año ant.')], rows }, note }, { title: say('Key figures', 'Cifras clave') + ' · ' + who + ' · ' + d.scope.label, scope: who, preset: { k: 'fees', scope: d.scope } }));
+      });
+    },
     vs(d, api) {
       const list = d.ent.agents.concat(d.ent.offices);
       return Promise.all(list.map(x => api.run('getSummary', Object.assign(base(d.scope), param(x))).then(check))).then(Rs => {
-        const title = list.map(x => x.name).join(' vs ') + ' · ' + d.scope.label;
+        const title = list.map(x => x.name).join(' vs ') + ' · ' + d.scope.label, first = x => x.name.split(' ')[0];
+        const sum = combine(Rs.map(R => R.totals)), sumLy = combine(Rs.map(R => R.totals_ly));
+        const lead = m => { const v = Rs.map(R => R.totals[m.k]); if (v.some(x => x == null)) return null; const top = Math.max.apply(null, v), lo = Math.min.apply(null, v); if (top === lo) return say('tied', 'empate'); const i = v.indexOf(m.lower ? lo : top); return first(list[i]); };
+        const diffTxt = m => { const a = Rs[0].totals[m.k], b = Rs[1].totals[m.k]; if (a == null || b == null) return '–';
+          if (m.unit === 'pct') return (a - b === 0 ? '= ' : '') + nf1(Math.abs(a - b) * 100) + ' ' + say('pts', 'pts');
+          return fmtv(api, m, Math.abs(a - b)) + (b && a !== b ? ' (' + nf1(Math.abs(a - b) / Math.abs(Math.min(a, b) || 1) * 100) + ' %)' : ''); };
         if (d.m) {
-          const m = d.m, rows = Rs.map((R, i) => [list[i].name, fmtv(api, m, R.totals[m.k]), chg(m, R.totals[m.k], R.totals_ly[m.k])]);
-          return api.bot(api.figureAnswer(m, d.scope, { table: { head: ['', lab(m), say('vs last year', 'vs año ant.')], rows }, note: notes(d, smallBases([m], Rs.map(R => R.totals))) },
+          const m = d.m, rows = Rs.map((R, i) => [list[i].name, fmtv(api, m, R.totals[m.k]), chg(m, R.totals[m.k], R.totals_ly[m.k])]), extra = [];
+          if (d.agg === 'sum') rows.push([say('Together', 'Juntos'), fmtv(api, m, sum[m.k]), chg(m, sum[m.k], sumLy[m.k])]);
+          if (d.agg === 'diff' && list.length === 2) extra.push(say('Difference: ', 'Diferencia: ') + diffTxt(m) + (lead(m) && lead(m) !== say('tied', 'empate') ? say(', in favour of ', ', a favor de ') + lead(m) : '') + '.');
+          if (d.agg === 'win' || (d.agg === 'diff' && list.length > 2)) { const w = lead(m); if (w) extra.push(w === say('tied', 'empate') ? say('They are tied.', 'Están empatados.') : say('Ahead: ', 'Va por delante: ') + w + '.'); }
+          return api.bot(api.figureAnswer(m, d.scope, { table: { head: ['', lab(m), say('vs last year', 'vs año ant.')], rows }, note: notes(d, extra.concat(smallBases([m], Rs.map(R => R.totals)))) },
             { title: lab(m) + ' · ' + title, scope: list.map(scopeText).join(' / '), preset: preset(d) }));
         }
-        const rows = VS_FIGS.map(byKey).map(m => [lab(m)].concat(Rs.map(R => fmtv(api, m, R.totals[m.k]))));
-        api.bot(api.figureAnswer(PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra')].concat(list.map(x => x.name.split(' ')[0])), rows }, note: notes(d, smallBases(VS_FIGS.map(byKey), Rs.map(R => R.totals))) },
+        const figs = VS_FIGS.map(byKey), head = [say('Figure', 'Cifra')].concat(list.map(first));
+        if (d.agg === 'sum') head.push(say('Together', 'Juntos')); else if (d.agg === 'diff' && list.length === 2) head.push(say('Difference', 'Diferencia')); else if (d.agg === 'win') head.push(say('Ahead', 'Por delante'));
+        const rows = figs.map(m => [lab(m)].concat(Rs.map(R => fmtv(api, m, R.totals[m.k])), d.agg === 'sum' ? [fmtv(api, m, sum[m.k])] : d.agg === 'diff' && list.length === 2 ? [diffTxt(m)] : d.agg === 'win' ? [lead(m) || '–'] : []));
+        api.bot(api.figureAnswer(PSEUDO, d.scope, { table: { head, rows }, note: notes(d, smallBases(figs, Rs.map(R => R.totals))) },
           { title: say('Key figures', 'Cifras clave') + ' · ' + title, scope: list.map(scopeText).join(' / '), preset: preset(d) }));
       });
     },
@@ -4255,24 +4624,28 @@ window.App = (function () {
       const x = who1(d), t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), extra = [];
       // A period still in progress is compared with the same number of days of the other one ("December so far vs November" = 1–29 Nov)
       let s1 = d.scope, s2 = d.scope2;
-      const [a1, b1] = rangeOf(s1), [a2, b2] = rangeOf(s2), open1 = b1 > T0, open2 = b2 > T0;
+      const [a1, b1] = rangeOf(s1), [a2, b2] = rangeOf(s2), open1 = b1 >= T0, open2 = b2 >= T0;
       if (open1 !== open2) {
         const [oa, cs] = open1 ? [a1, s2] : [a2, s1], [ca, cb] = open1 ? [a2, b2] : [a1, b1];
         const days = Math.round((T0 - oa) / 864e5), end = new Date(ca); end.setDate(end.getDate() + days);
         if (end < cb) {
-          const cutS = range(ca, end, cs.label, cs.kind);
+          const cutS = range(ca, end, cs.label + ' ' + say('(to ' + shortD(end) + ')', '(hasta el ' + shortD(end) + ')'), cs.kind);
           if (open1) s2 = cutS; else s1 = cutS;
-          extra.push(say((open1 ? s1 : s2).label + ' is still in progress, so ' + cs.label + ' counts the same days: ' + shortD(ca) + ' – ' + shortD(end) + '.',
-            (open1 ? s1 : s2).label + ' todavía está en curso, así que ' + cs.label + ' cuenta los mismos días: ' + shortD(ca) + ' – ' + shortD(end) + '.'));
+          extra.push(say((open1 ? d.scope : d.scope2).label + ' is still in progress, so ' + cs.label + ' counts the same days: ' + shortD(ca) + ' – ' + shortD(end) + '.',
+            (open1 ? d.scope : d.scope2).label + ' todavía está en curso, así que ' + cs.label + ' cuenta los mismos días: ' + shortD(ca) + ' – ' + shortD(end) + '.'));
         }
       }
       return Promise.all([s1, s2].map(s => api.run('getSummary', Object.assign(base(s), param(x))).then(check))).then(([A, B]) => {
         const title = d.scope.label + ' vs ' + d.scope2.label + (x ? ' · ' + x.name : '');
+        if (d.agg && d.m) {
+          const v1 = A.totals[d.m.k], v2 = B.totals[d.m.k];
+          if (v1 != null && v2 != null) extra.push(v1 === v2 ? say('Both periods are level.', 'Los dos periodos están igual.') : say('Better: ', 'Mejor: ') + ((d.m.lower ? v1 < v2 : v1 > v2) ? s1.label : s2.label) + ' (' + say('difference ', 'diferencia ') + (d.m.unit === 'pct' ? nf1(Math.abs(v1 - v2) * 100) + ' pts' : fmtv(api, d.m, Math.abs(v1 - v2))) + ').');
+        }
         const figs = d.m ? [d.m] : KEY_FIGS.map(byKey);
         const firstIsLater = a1 > a2, [N1, O1] = firstIsLater ? [A, B] : [B, A];   // the change always reads from the earlier period to the later one
         const rows = figs.map(m => [lab(m), fmtv(api, m, A.totals[m.k]), fmtv(api, m, B.totals[m.k]), chg(m, N1.totals[m.k], O1.totals[m.k])]);
         const later = firstIsLater ? d.scope.label : d.scope2.label, earlier = firstIsLater ? d.scope2.label : d.scope.label;
-        api.bot(api.figureAnswer(d.m || PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra'), d.scope.label, d.scope2.label, say('change', 'cambio')], rows },
+        api.bot(api.figureAnswer(d.m || PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra'), s1.label, s2.label, say('change', 'cambio')], rows },
           note: [say('Change: ' + later + ' compared with ' + earlier + '.', 'Cambio: ' + later + ' respecto a ' + earlier + '.')].concat(extra, smallBases(figs, [A.totals, B.totals])) },
           { title: (d.m ? lab(d.m) : say('Key figures', 'Cifras clave')) + ' · ' + title, scope: scopeText(x), preset: preset(d) }));
       });
@@ -4284,28 +4657,33 @@ window.App = (function () {
       return (offs.length > 1 && d.by === 'agent' ? Promise.all(offs.map(one)).then(Rs => ({ rows: [].concat(...Rs.map(r => r.rows)) })) : one(office)).then(R => {
         const cmpName = (a, b) => String(a.name).localeCompare(String(b.name), lang());
         const all = R.rows.slice().sort((a, b) => b.value - a.value || cmpName(a, b)), total = all.length;
-        const rankOf = r => 1 + all.filter(o => o.value > r.value).length;   // ties share a position: 1, 1, 1, 4
+        const rankOf = r => (r.pos != null && offs.length <= 1 ? r.pos : 1 + all.filter(o => o.value > r.value).length);   // ties share a position: 1, 1, 1, 4 (the server's own numbering, the same as the Ranking screen)
         let rows = d.low ? all.slice().sort((a, b) => a.value - b.value || cmpName(a, b)) : all.slice();
         let zero = 0;
+        if (d.thr) { const t = d.thr; rows = rows.filter(r => r.value != null && (t.op === 'gt' ? r.value > t.v : t.op === 'ge' ? r.value >= t.v : t.op === 'le' ? r.value <= t.v : r.value < t.v)); }
         if (d.zero) rows = rows.filter(r => r.value === 0);
-        else if (!d.low) { const nz = rows.filter(r => r.value); zero = rows.length - nz.length; rows = nz; }
+        else if (!d.low && !d.thr) { const nz = rows.filter(r => r.value); zero = rows.length - nz.length; rows = nz; }
         // "who is struggling" in an office of 5 lists the bottom 3, not everyone (best first at the end)
         const cut = d.low && !d.asked && !d.zero && d.by === 'agent' && total > 3 && total <= d.top ? 3 : d.top;
         const tiedOut = rows.slice(cut).filter(r => rows[cut - 1] && r.value === rows[cut - 1].value);
         rows = rows.slice(0, cut + (tiedOut.length <= 3 ? tiedOut.length : 0));   // a tie at the cut-off is shown (up to 3 more), or said
         const who = d.by === 'office' ? say('office', 'oficina') : say('agent', 'agente'), whoP = d.by === 'office' ? say('offices', 'oficinas') : say('agents', 'agentes');
         const extra = [];
-        if (!rows.length) extra.push(d.zero ? say('Everyone has at least one: nobody is at 0 in ' + lab(m).toLowerCase() + ' in this period.', 'Todos tienen al menos una: nadie está a 0 en ' + lab(m).toLowerCase() + ' en este periodo.')
+        if (!rows.length && d.thr) extra.push(say('Nobody: no ' + who + ' with ' + d.thr.text + ' in this period.', 'Nadie: ningún ' + who + ' con ' + d.thr.text + ' en este periodo.'));
+        else if (!rows.length) extra.push(d.zero ? say('Everyone has at least one: nobody is at 0 in ' + lab(m).toLowerCase() + ' in this period.', 'Todos tienen al menos una: nadie está a 0 en ' + lab(m).toLowerCase() + ' en este periodo.')
           : say('Nobody has any ' + lab(m).toLowerCase() + ' in this period.', 'Nadie tiene ' + lab(m).toLowerCase() + ' en este periodo.'));
-        if (zero && rows.length && rows.length < d.top) extra.push(say(zero + ' ' + (zero === 1 ? who : whoP) + ' with 0 not shown.', zero + ' ' + (zero === 1 ? who : whoP) + ' con 0 no se muestran.'));
+        if (zero && rows.length && rows.length < d.top) extra.push(say(zero + ' ' + (zero === 1 ? who + ' with 0 is' : whoP + ' with 0 are') + ' not shown.', zero + ' ' + (zero === 1 ? who + ' con 0 no se muestra' : whoP + ' con 0 no se muestran') + '.'));
+        if (d.thr && rows.length) extra.push(say(plural(rows.length, who, whoP, who, whoP) + ' of ' + total + ' with ' + d.thr.text + '.', plural(rows.length, who, whoP, who, whoP) + ' de ' + total + ' con ' + d.thr.text + '.'));
         if (tiedOut.length > 3) extra.push(say(tiedOut.length + ' more ' + whoP + ' are tied at ' + fmtv(api, m, rows[rows.length - 1].value) + '.', 'Otros ' + tiedOut.length + ' ' + whoP + ' empatan con ' + fmtv(api, m, rows[rows.length - 1].value) + '.'));
-        if (d.asked > total && !d.zero) extra.push(say('There are only ' + total + ' ' + whoP + ' you can see, so this is all of them.', 'Solo hay ' + total + ' ' + whoP + ' que puedas ver, así que salen todos.'));
+        if (d.asked > total && !d.zero) extra.push(say('There ' + (total === 1 ? 'is only 1 ' + who : 'are only ' + total + ' ' + whoP) + ' you can see, so this is all of them.', 'Solo hay ' + plural(total, who, whoP, who, whoP) + ' que puedas ver, así que ' + (total === 1 ? 'sale' : 'salen todos') + '.'));
         if (d.zero && rows.length) extra.push(say(rows.length + ' of ' + total + ' ' + whoP + ' at 0.', rows.length + ' de ' + total + ' ' + whoP + ' a 0.'));
-        if ((m.unit === 'pct' || m.k === 'avg_fee') && rows.some(r => r.base != null && r.base < 10)) extra.push(say('Some of these ratios are based on fewer than 10 ' + lab(byKey(m.per)).toLowerCase() + ': check the counts on the Summary screen.', 'Algunos de estos ratios salen de menos de 10 ' + lab(byKey(m.per)).toLowerCase() + ': mira los totales en Resumen.'));
-        const title = lab(m) + ' · ' + (d.zero ? say((d.by === 'office' ? 'offices' : 'agents') + ' at 0', (d.by === 'office' ? 'oficinas' : 'agentes') + ' a 0') : (d.low ? say('bottom ', 'últimos ') : say('top ', 'top ')) + rows.length + ' ' + say('by ' + who, 'por ' + who)) + (offs.length ? ' · ' + offs.map(o => o.name).join(' + ') : '') + ' · ' + d.scope.label;
+        // A ratio over a handful of cases (8,7 % from 2 closings) is marked with * and said
+        const thin = r => (m.unit === 'pct' || m.k === 'avg_fee') && ((r.base != null && r.base < 10) || (r.num != null && r.num < 10));
+        if (rows.some(thin)) { const parts = [m.per, m.num].filter(Boolean).map(k => UNIT1[k][say(1, 3)]); extra.push(say('* Based on fewer than 10 ' + parts.join(' or ') + ': read it with care.', '* Sale de menos de 10 ' + parts.join(' o ') + ': tómalo con cautela.')); }
+        const title = lab(m) + ' · ' + (d.thr ? say(whoP + ' with ' + d.thr.text, whoP + ' con ' + d.thr.text) : d.zero ? say((d.by === 'office' ? 'offices' : 'agents') + ' at 0', (d.by === 'office' ? 'oficinas' : 'agentes') + ' a 0') : (d.low ? say('bottom ', 'últimos ') : say('top ', 'top ')) + rows.length + ' ' + say('by ' + who, 'por ' + who)) + (offs.length ? ' · ' + offs.map(o => o.name).join(' + ') : '') + ' · ' + d.scope.label;
         const pos = d.zero ? null : i => rankOf(rows[i]);
         api.bot(api.figureAnswer(Object.assign({}, m, { tab: 'ranking' }), d.scope,
-          { table: rows.length ? { head: [who.charAt(0).toUpperCase() + who.slice(1), lab(m)], rows: rows.map((r, i) => [(pos ? pos(i) + '. ' : '') + r.name + (offs.length > 1 ? ' (' + officeName(r.office) + ')' : ''), fmtv(api, m, r.value)]) } : null, rows: rows.length ? undefined : [], note: notes(d, extra) },
+          { table: rows.length ? { head: [who.charAt(0).toUpperCase() + who.slice(1), lab(m)], rows: rows.map((r, i) => [(pos ? pos(i) + '. ' : '') + r.name + (offs.length > 1 ? ' (' + officeName(r.office) + ')' : ''), fmtv(api, m, r.value) + (thin(r) ? ' *' : '')]) } : null, rows: rows.length ? undefined : [], note: notes(d, extra) },
           { title, scope: offs.length ? offs.map(scopeText).join(' / ') : scopeText(null), preset: { k: m.k, scope: d.scope, by: d.by, office: office && office.id } }));
       });
     },
@@ -4423,6 +4801,7 @@ window.App = (function () {
     ],
     currentTab: () => (window.App && App.current ? App.current.id : null),
     go: (tab, p) => App.go(tab, p),
+    canGo: tab => !(tab === 'ranking' && me().level === 'AGENT'),     // an agent has no Ranking screen
     metrics: METRICS,
     plan, execute, hasEntity, kbContext,
     guard: (scope, metric, n) => guard(n, null),
@@ -4432,10 +4811,12 @@ window.App = (function () {
       words: ['honorarios', 'captaciones', 'valoraciones', 'conversion', 'ticket', 'ranking', 'evolucion', 'oficina', 'agente', 'trimestre', 'semestre',
         'fees', 'listings', 'valuations', 'visits', 'closings', 'offers', 'leads', 'trend', 'office', 'agent', 'quarter', 'summary', 'overview'],
       phrases: [
-        [/\b(salespeople|sales agents|advisors?|consultants?|reps|brokers?|realtors?|staff)\b/g, 'agents'],
+        [/\b(salespeople|sales people|sales agents|sales reps|advisors|consultants|reps|brokers|realtors|staff)\b/g, 'agents'],
+        [/\b(salesperson|sales person|salesman|saleswoman|sales agent|sales rep|advisor|consultant|broker|realtor)\b/g, 'agent'],
         [/\b(branch(es)?|stores?|shops?)\b/g, 'office'],
         [/\b(league table|podium)\b/g, 'leaderboard'],
         [/\b(comerciales|consultores|asesores|vendedores|empleados|trabajadores)\b/g, 'agentes'],
+        [/\b(?<!panel )(comercial|consultora?|asesora?|vendedora?)\b/g, 'agente'],
         [/\b(sucursal(es)?|delegacion(es)?|tiendas?)\b/g, 'oficina'],
         [/\b(clasificacion|podium|podio)\b/g, 'ranking'],
       ],
@@ -4464,11 +4845,24 @@ window.App = (function () {
    *  rewrite  a phrase → words Brisi knows. Applied if a person approved it, or if the phrase has a word Brisi did not know
    *           (so a learned rule can never change how a question that already worked is understood).
    *  kb_term  another name for a help card (added to the card's terms).
+   * Canaries: questions that already work. A rule nobody approved that would touch one of them is not applied, so what
+   * Brisi learns at night can add new ways of asking but never change an answer people already rely on.
    */
+  const CANARIES = [
+    'how much did we bill this year', 'how many closings last month', 'visits this week', 'listings in ribera this quarter',
+    'conversion rate last year', 'average fee per sale', 'ranking of agents by fees', 'compare ribera and puerto',
+    'how are we doing', 'what does conversion mean', 'where is the ranking', 'who sees my questions',
+    'cuanto hemos facturado este ano', 'cuantos cierres el mes pasado', 'visitas esta semana', 'captaciones de ribera este trimestre',
+    'tasa de conversion del ano pasado', 'honorario medio por venta', 'ranking de agentes por honorarios', 'compara ribera y puerto',
+    'como vamos', 'que significa conversion', 'donde esta el ranking', 'quien ve mis preguntas', 'ofertas de la semana pasada',
+    'evolucion de los honorarios', 'mejor agente del ano', 'cuantas valoraciones llevamos', 'leads de este mes', 'gracias'
+  ];
   let learnedDone = false;
   function learn(list) {
-    if (learnedDone || !Array.isArray(list) || !window.VNLU) return 0;
+    if (learnedDone || !Array.isArray(list) || !list.length || !window.VNLU) return 0;   // nothing to learn yet: a later list still counts
     learnedDone = true;
+    const canon = CANARIES.map(q => ' ' + VNLU.canon(q, () => false) + ' ');
+    const touches = p => canon.some(c => c.indexOf(' ' + p + ' ') >= 0) || CANARIES.some(c => (' ' + c + ' ').indexOf(' ' + p + ' ') >= 0);
     const ok = s => typeof s === 'string' && /^[a-z0-9 ]{2,60}$/.test(s);
     const known = w => VNLU.KNOWN.has(w);
     const phrases = [];
@@ -4476,7 +4870,7 @@ window.App = (function () {
     list.slice(0, 300).forEach(r => {
       if (!r || !ok(r.p) || r.p.length < 3) return;
       const fresh = r.p.split(' ').some(w => !known(w));
-      if (r.s !== 'approved' && !fresh) return;
+      if (r.s !== 'approved' && (!fresh || touches(r.p))) return;
       if (r.a === 'rewrite' && ok(r.t) && r.t.split(' ').every(known)) { phrases.push([new RegExp('\\b' + r.p + '\\b', 'g'), r.t]); n++; }
       else if (r.a === 'kb_term' && typeof r.k === 'string') {
         const card = (window.BRISI_KB || []).find(c => c.id === r.k), l = r.l === 'es' ? 'es' : 'en';

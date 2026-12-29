@@ -6,7 +6,7 @@
 <style>
   /* Sample host app (the "Sales Dashboard"). Brisi takes these colours from the CSS variables (--brand, --ink...). */
   :root { --brand: #0e7c86; --brand-dark: #0a5f67; --accent: #f2994a; --ink: #24323a; --ink-muted: #56656d; --on-ink: #fff;
-    --surface: #fff; --surface-alt: #f1f5f6; --hairline: #e3e8eb; --border-strong: #9fb0b8;
+    --surface: #fff; --surface-alt: #f1f5f6; --hairline: #e3e8eb; --border-strong: #768790;
     --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-head: var(--font-text); }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/20px var(--font-text); color: var(--ink); background: var(--surface-alt); }
@@ -24,7 +24,7 @@
   h1 { margin: 0 0 14px; font-size: 22px; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
   .filters label { font-size: 12px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 2px; }
-  .filters select { font: inherit; padding: 5px 8px; border: 1px solid var(--border-strong); background: var(--surface); }
+  .filters select { font: inherit; padding: 5px 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); min-height: 32px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
   .card { background: var(--surface); border: 1px solid var(--hairline); padding: 12px 14px; }
   .card .k { font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -33,10 +33,13 @@
   table.grid { border-collapse: collapse; width: 100%; max-width: 640px; background: var(--surface); }
   table.grid th, table.grid td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); text-align: left; }
   table.grid td.n, table.grid th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .bars { display: flex; align-items: flex-end; gap: 8px; height: 220px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); }
-  .bars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--ink-muted); }
-  .bars .b i { display: block; width: 70%; background: var(--brand); min-height: 1px; }
-  .bars .b em { display: block; width: 70%; background: #b9c5cb; min-height: 1px; margin-top: 2px; }
+  /* Trend: each month is a pair of bars (this year in colour, last year in grey) on the same scale, with the month underneath */
+  .bars { display: flex; gap: 6px; height: 220px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bars .b { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; height: 100%; font-size: 11px; color: var(--ink-muted); }
+  .bars .plot { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--border-strong); }
+  .bars .b i, .bars .b em { display: block; width: 42%; max-width: 18px; min-height: 1px; }
+  .bars .b i { background: var(--brand); } .bars .b em { background: #768790; }
+  .bars .lbl { text-align: center; padding-top: 3px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
   .card .d.same { color: var(--ink-muted); }
   .chip { display: inline-flex; align-items: center; gap: 6px; align-self: flex-end; padding: 5px 8px; border: 1px solid var(--brand); background: var(--surface); color: var(--brand-dark); font: inherit; font-size: 13px; cursor: pointer; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -48,13 +51,17 @@
     nav.side { width: auto; display: flex; padding: 0; border-right: 0; border-bottom: 1px solid var(--hairline); overflow-x: auto; }
     nav.side button { width: auto; flex: 1; text-align: center; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 8px; white-space: nowrap; }
     nav.side button[aria-current="page"] { border-bottom-color: var(--brand); }
-    main { padding: 16px 14px 120px; }
+    main { padding: 16px 14px 110px; }
+    .filters select, .chip { font-size: 16px; }                     /* 16 px: iOS does not zoom into the control */
+    .bars { gap: 2px; padding: 8px 4px; } .bars .b { font-size: 10px; } .bars .plot { gap: 1px; }
+    table.grid { font-size: 13px; } table.grid th, table.grid td { padding: 6px 6px; }
     .top { flex-wrap: wrap; padding: 10px 14px; }
   }
   /* Printing a screen: the figures only, in black on white */
   @media print {
     body { background: #fff; } nav.side, .top .lang, .filters .chip, .demo-bar { display: none !important; }
     .layout { display: block; min-height: 0; } main { padding: 0; } .card, table.grid, .bars { border-color: #999; break-inside: avoid; }
+    .bars .b i { background: #0e7c86 !important; } .bars .b em { background: #8a9aa2 !important; }
   }
 </style>
 </head>
