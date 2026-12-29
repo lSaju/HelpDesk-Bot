@@ -56,7 +56,7 @@ function readSpreadsheet_(cfg) {
  */
 var SAMPLE_FIXED_YEAR_ = 2026;
 function sampleData_(cfg) {
-  var y = cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR ? new Date().getFullYear() : SAMPLE_FIXED_YEAR_, key = 'brisi_sample_v2_' + y;
+  var y = cfg.SHIFT_SAMPLE_TO_CURRENT_YEAR ? new Date().getFullYear() : SAMPLE_FIXED_YEAR_, key = 'brisi_sample_v3_' + y;
   var data = cacheGetJson_(key);                                  // generating takes a moment: keep a copy for 6 hours
   if (!data) { data = sampleSet_(y - SAMPLE_PAST_YEARS_, y); cachePutJson_(key, data, 21600); }
   return data;

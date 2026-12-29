@@ -63,7 +63,7 @@ function getTrend(p) {
   return api_(function (user, data) { p = cleanParams_(p); return trend_(data, p, effectiveScope_(user, p, data), new Date()); });
 }
 
-var API_ERRORS_ = ['NO_ACCESS', 'FORBIDDEN', 'UNKNOWN_AGENT', 'UNKNOWN_METRIC', 'RATE_LIMIT'];
+var API_ERRORS_ = ['NO_ACCESS', 'FORBIDDEN', 'UNKNOWN_AGENT', 'AGENT_NOT_IN_OFFICE', 'UNKNOWN_METRIC', 'RATE_LIMIT'];
 /**
  * Common wrapper: user, data and readable errors. Expected errors return their code; unexpected ones go to the
  * execution log and the browser only gets INTERNAL (never sheet names, IDs or stack traces).

@@ -7,7 +7,6 @@
  * on 1 January or 25 December, 29 February only in leap years). With SHIFT_SAMPLE_TO_CURRENT_YEAR the demo always has
  * SAMPLE_PAST_YEARS full years behind the current one, so it never "runs out" of data on 1 January.
  * tools/generate-sample-data.mjs writes the same tables to data/sample/*.csv (a template to import into a Google Sheet).
- * Every year is generated whole, from 1 January, so the closings pipeline (see below) gives the same days whatever range is asked for.
  * Activity rows: [ISO date, agent, leads, visits, valuations, listings, offers, closings, fees €]
  */
 var SAMPLE_OFFICES_ = [['CEN', 'Centro'], ['RIB', 'Ribera'], ['ALA', 'Alameda'], ['PUE', 'Puerto'], ['ENS', 'Ensanche'], ['CAS', 'Castillo']];
@@ -30,16 +29,24 @@ function sampleRng_(seed) {
 }
 function sampleHash_(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h | 0; }
 
-/** Each agent's own small swing for a year (±4 %, seeded): people keep their level from one year to the next. */
-function agentYear_(id, y) { return 1 + 0.08 * (sampleRng_(sampleHash_(y + ':' + id))() - 0.5); }
+/**
+ * Each agent's own course over the years: a seeded trend (some improve, some slow down, between −6 % and +8 % a year; the
+ * best agents of each office are on the way up) plus a seeded swing of ±6 % each year. People keep their level, but no two
+ * agents have the same year twice.
+ */
+var SAMPLE_RISING_ = { A01: 0.07, A06: 0.04, A11: 0.03, A19: 0.04, A21: 0.02, A27: 0.03 };
+function agentTrend_(id) { return Object.prototype.hasOwnProperty.call(SAMPLE_RISING_, id) ? SAMPLE_RISING_[id] : -0.06 + 0.14 * sampleRng_(sampleHash_('trend:' + id))(); }
+function agentYear_(id, y) { return (1 + agentTrend_(id) * (y - 2024.5)) * (1 + 0.12 * (sampleRng_(sampleHash_(y + ':' + id))() - 0.5)); }
+/** Each office's own year (±5 %, seeded): offices do not all rise or fall together. */
+function officeYear_(id, y) { return 1 + 0.1 * (sampleRng_(sampleHash_('office' + y + id))() - 0.5); }
+/** A run of luck with deals for an agent in a year (±10 %, seeded): closings are few, so they swing more than visits. */
+function dealYear_(id, y) { return 1 + 0.2 * (sampleRng_(sampleHash_('deals' + y + id))() - 0.5); }
 
 /** Activity from 1 January of fromYear to 31 December of toYear (real calendar). */
 function sampleActivity_(fromYear, toYear) {
   var rows = [], pad = function (n) { return (n < 10 ? '0' : '') + n; };
   for (var y = fromYear; y <= toYear; y++) {
-    var growth = 1 + 0.03 * (((y % 5) + 5) % 5) - 0.04;               // a made-up, bounded year-to-year swing (the company moves less than 15 % a year)
-    // Closings come out of a pipeline that fills up a little every day (seeded per agent and year): steady counts, as in a real office
-    var pipe = SAMPLE_AGENTS_.map(function (ag) { return sampleRng_(sampleHash_('pipe' + y + ag[0]))(); });
+    var growth = 1 + 0.025 * (y - 2024);                               // the company grows gently (2,5 % a year); each office and agent adds its own swing
     for (var m = 1; m <= 12; m++) {
       var days = new Date(y, m, 0).getDate();
       for (var d = 1; d <= days; d++) {
@@ -47,15 +54,15 @@ function sampleActivity_(fromYear, toYear) {
         if (dow === 0 || md === '01-01' || md === '12-25') continue;    // Sundays and bank holidays: no activity
         var date = y + '-' + md, s = SAMPLE_SEASON_[m - 1] * (dow === 6 ? 0.35 : 1) * growth;
         for (var a = 0; a < SAMPLE_AGENTS_.length; a++) {
-          var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s * agentYear_(ag[0], y);
+          var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s * agentYear_(ag[0], y) * officeYear_(ag[2], y);
           var poisson = function (l) { var L = Math.exp(-l), n = 0, p = 1; do { n++; p *= rnd(); } while (p > L); return n - 1; };
           var leads = poisson(2.2 * k), visits = poisson(1.1 * k), valuations = poisson(0.3 * k);
           // A listing comes from a valuation: each one is won with a probability around 40 % (better agents win more)
           var win = Math.max(0.25, Math.min(0.55, 0.4 + 0.12 * (ag[3] - 1))), listings = 0;
           for (var v = 0; v < valuations; v++) if (rnd() < win) listings++;
           var offers = poisson(0.12 * k);
-          pipe[a] += 0.045 * k * (0.5 + rnd());
-          var closings = pipe[a] >= 1 ? 1 : 0; if (closings) pipe[a] -= 1;
+          var closings = rnd() < 0.045 * k * dealYear_(ag[0], y) ? 1 : 0;   // a closing is a chance on each working day, as in a real office: some months two, some none
+          if (offers < closings) offers = closings;                       // a closing always comes with its accepted offer
           var fees = closings ? Math.round((5200 + rnd() * 9800 * ag[3]) / 50) * 50 : 0;
           if (leads + visits + valuations + listings + offers + closings === 0) continue;
           rows.push([date, ag[0], leads, visits, valuations, listings, offers, closings, fees]);
