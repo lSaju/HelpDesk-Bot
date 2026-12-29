@@ -774,6 +774,12 @@
     if (d.ownOffice) out.push(say('As an office manager you see your own office, so this is ' + officeName(me().office) + ', not the whole company.', 'Como responsable de oficina ves tu oficina, así que esto es ' + officeName(me().office) + ', no toda la empresa.'));
     if (!d.unknownPeriod && d.scope.auto) out.push(say('The year has only just started, so this is ' + d.scope.label + '. Ask “this year” for ' + t.getFullYear() + ' so far.',
       'El año acaba de empezar, así que es ' + d.scope.label + '. Pregunta «este año» para lo que llevamos de ' + t.getFullYear() + '.'));
+    // "This year" asked on purpose in the first two weeks of January: a few days (with New Year's Day in them) swing the comparison a lot
+    else if (!d.unknownPeriod && d.scope && d.scope.ytd && d.scope.year === t.getFullYear() && t.getMonth() === 0 && t.getDate() <= 14) {
+      const n = t.getDate(), Y1 = t.getFullYear() - 1;
+      out.push(say('The year has only just started (' + n + (n === 1 ? ' day' : ' days') + '), so the comparison with last year can swing a lot. Ask “last year” for the whole of ' + Y1 + '.',
+        'El año acaba de empezar (' + n + (n === 1 ? ' día' : ' días') + '), así que la comparación con el año anterior puede variar mucho. Pregunta «el año pasado» para ver ' + Y1 + ' completo.'));
+    }
     return out;
   }
   /** "Based on only 4 closings": a ratio whose count above or below the line is under 10. */

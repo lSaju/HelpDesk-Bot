@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-9eisQjjJKkFBevlNCe/Ry3F4oKYvyeWTgh6kRbMwNMk=' 'sha256-FMFKkZHM4ujEKvAUOYtrBeHNhAXc+0jHHklelAblhb4=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-fiUTuwpzb69v9EIwLU6FeIF1dwsNuTKijAx+vJjXorI=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-pZSQrmG1SDKU5fH0kQJsXa5EH9DH7anbeRqYTIzAS4w=' 'sha256-UJtNu2HA7zPf/X18i+w43e45gS65crksj0eyIBYGPpg=' 'sha256-IVWReLu9wvovuhliqochIJH6JyBCDeM/mTLEqUC9z3k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-9eisQjjJKkFBevlNCe/Ry3F4oKYvyeWTgh6kRbMwNMk=' 'sha256-FMFKkZHM4ujEKvAUOYtrBeHNhAXc+0jHHklelAblhb4=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-fiUTuwpzb69v9EIwLU6FeIF1dwsNuTKijAx+vJjXorI=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-pZSQrmG1SDKU5fH0kQJsXa5EH9DH7anbeRqYTIzAS4w=' 'sha256-UJtNu2HA7zPf/X18i+w43e45gS65crksj0eyIBYGPpg=' 'sha256-FMbdk8uOUoRIUbg6/8cUG/oV/eV3LTSSHIh4z1jeipY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -4897,6 +4897,12 @@ window.App = (function () {
     if (d.ownOffice) out.push(say('As an office manager you see your own office, so this is ' + officeName(me().office) + ', not the whole company.', 'Como responsable de oficina ves tu oficina, así que esto es ' + officeName(me().office) + ', no toda la empresa.'));
     if (!d.unknownPeriod && d.scope.auto) out.push(say('The year has only just started, so this is ' + d.scope.label + '. Ask “this year” for ' + t.getFullYear() + ' so far.',
       'El año acaba de empezar, así que es ' + d.scope.label + '. Pregunta «este año» para lo que llevamos de ' + t.getFullYear() + '.'));
+    // "This year" asked on purpose in the first two weeks of January: a few days (with New Year's Day in them) swing the comparison a lot
+    else if (!d.unknownPeriod && d.scope && d.scope.ytd && d.scope.year === t.getFullYear() && t.getMonth() === 0 && t.getDate() <= 14) {
+      const n = t.getDate(), Y1 = t.getFullYear() - 1;
+      out.push(say('The year has only just started (' + n + (n === 1 ? ' day' : ' days') + '), so the comparison with last year can swing a lot. Ask “last year” for the whole of ' + Y1 + '.',
+        'El año acaba de empezar (' + n + (n === 1 ? ' día' : ' días') + '), así que la comparación con el año anterior puede variar mucho. Pregunta «el año pasado» para ver ' + Y1 + ' completo.'));
+    }
     return out;
   }
   /** "Based on only 4 closings": a ratio whose count above or below the line is under 10. */
