@@ -21,6 +21,7 @@ const DIR = 'management@brisahomes.example', OFI = 'ribera.manager@brisahomes.ex
 // file, user, screen, questions in order, size, open the chat without asking, interface language,
 // go: press the answer's "Go to" button so the screen behind shows the same figure and period
 const SHOTS = [
+  { f: '00-og', u: DIR, tab: 'summary', q: ['how much did we bill last month'], w: 1200, h: 630 },   // link preview (og:image)
   { f: '01-dashboard', u: DIR, tab: 'summary', q: [] },
   { f: '02-welcome', u: DIR, tab: 'summary', q: [], open: true },
   { f: '03-figure', u: DIR, tab: 'summary', q: ['how much did we bill last month'] },

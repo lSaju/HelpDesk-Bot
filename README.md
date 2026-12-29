@@ -57,7 +57,7 @@ It is less flexible than a language model, but it is **predictable, auditable an
 **Optional, not enabled: it could learn every night.** With `LEARN_ENABLED`, the questions Brisi could not answer are stored anonymised and,
 at night, one request to Claude proposes new words for things Brisi already knows ("pisos colocados" → closings). The AI gets
 no tools and no data; every proposal is validated in code and only applies on its own when it cannot change what already worked.
-Cost: one request a night with at most a few hundred short, anonymised questions; with a small model that is usually cents a month (check the current price list before enabling it). See [docs/LEARNING.md](docs/LEARNING.md).
+Cost: one request a night with at most 40 short, anonymised questions (`LEARN_MAX_QUESTIONS`); with a small model that is usually cents a month, and under about 10 USD even in the worst case (check the current price list before enabling it). See [docs/LEARNING.md](docs/LEARNING.md).
 **Not enabled in this repository or in the demo: no API key or account is connected. It is included as a ready, documented option.**
 
 ---
@@ -120,7 +120,7 @@ sequenceDiagram
 | `src/BrisiCore.html` | Portable core (copied unchanged): animated mascot, accessible chat dialog, intent detector, small talk, knowledge-base search, periods ("last quarter", "since March", "from November to February", dates…), a pure `decide()` with follow-up context, "Is this what you were looking for?", email escalation, 10-minute memory of server calls, EN/ES UI texts |
 | `src/BrisiNlu.html` | Understanding of misspelled sentences in English and Spanish: repeated letters, abbreviations (`pls`, `thx`, `howmany`, `q`, `xq`, `nº`), colloquialisms, phonetic key + Levenshtein distance, glued words and synonyms. Extensible with `extend()` |
 | `src/BrisiAdapter.html` | What is specific to each app: metrics and their synonyms, people and offices (also by surname), permissions (`guard`) and the answers: figure, key-figure overview, ranking, comparison of people or periods, trend and best month (`plan()` + `execute()`) |
-| `src/BrisiKb.html` | Help knowledge base (63 articles, EN/ES): every screen, figure, filter and permission, data freshness, privacy, periods, how Brisi works and troubleshooting |
+| `src/BrisiKb.html` | Help knowledge base (65 articles, EN/ES): every screen, figure, filter and permission, data freshness, privacy, periods, how Brisi works and troubleshooting |
 | `src/Code.gs` | `doGet`, `include_` (private) and the public API used by screens and assistant |
 | `src/Metrics.gs` | Single definition of each figure. Pure functions, used by Apps Script, the demo and the tests |
 | `src/Access.gs` | Access levels (fail-closed: a typo in the configuration means no access, never more access), and trimming each request down to what the user is allowed to see |
@@ -130,16 +130,16 @@ sequenceDiagram
 | `src/Index.html`, `src/App.html` | Sample host app ("Sales Dashboard": Summary, Ranking, Trend) with an EN/ES language switch |
 | `config.example.js` | All configuration (infrastructure, access, support, colours, default language), documented and with sample values |
 | `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (34,023 rows), on the real calendar. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
-| `tests/run.mjs`, `tests/cases.mjs` | 954 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 838 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
+| `tests/run.mjs`, `tests/cases.mjs` | 1327 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 1265 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
 | `demo/index.html` | All of the above in a single HTML file, with the real server code running in the browser |
 
 More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Features
 
-- **Figures by period**: today, yesterday, this/last week, last N days/weeks/months, this/last month, months by name (the most recent one: in January, "December" is last December), ranges ("from November to February"), quarters (Q1–Q4, T1–T4, "last quarter"), halves, seasons, "since March", dates (15/03, 2025-03-15, "15 March", "between 1/3 and 15/3"), years. A period that has not started yet says so; a period it does not understand is reported, never silently replaced. Always compared with the same period of the previous year (ratios in percentage points).
-- **Advanced answers**: key-figure overview ("how am I doing?", "how is Ribera doing?"), rankings and bottoms ("top 3 in listings", "worst office in conversion"), comparisons of people or offices ("Lucía vs Hugo") and of periods ("2025 vs 2024"), month-by-month trend, best and worst month, figures for an agent (by first name, surname or full name) or office.
-- **Follow-ups**: "Noa's listings in March" → "and in October?" → "and Hugo?" → "and fees?"; "office ranking" → "and by agent?" → "and the worst?". Each follow-up keeps what it does not change.
+- **Figures by period**: today, yesterday, this/last week, last N days/weeks/months, this/last month, months by name (the most recent one: in January, "December" is last December), ranges ("from November to February"), quarters (Q1–Q4, T1–T4, "last quarter"), halves, seasons, "since March", quarter ranges ("Q1 to Q3", "the last 2 quarters"), half-months ("the first half of September"), weekends, weekdays ("since Monday"), holidays (Easter, Holy Week, Black Friday, Boxing Day, the May bank holiday), dates (15/03, 2025-03-15, 11/2025, "Nov '25", "15 March", "between 1/3 and 15/3"), years. A period that has not started yet says so; a period it does not understand is reported, never silently replaced. Always compared with the same period of the previous year (ratios in percentage points).
+- **Advanced answers**: key-figure overview ("how am I doing?", "how is Ribera doing?"), rankings and bottoms ("top 3 in listings", "worst office in conversion"), comparisons of people or offices ("Lucía vs Hugo") and of periods ("2025 vs 2024"), month-by-month trend, best and worst month, figures for an agent (by first name, surname or full name, even one letter off: "Rivera" is Ribera) or office, "everyone except Centro", thresholds ("agents with more than 10 closings", "offices under 20 % conversion"), sums and differences ("Lucía and Hugo together", "the difference"), shares ("what percentage of fees is Ribera") and growth ("how much have we grown?").
+- **Follow-ups**: "Noa's listings in March" → "and in October?" → "and Hugo?" → "and fees?"; "office ranking" → "and by agent?" → "and the worst?"; "Lucía's visits" → "and her listings?" → "compare with Hugo" → "together" → "who did better?"; "reverse it"; "and last year?" after Black Friday is last year's Black Friday. Each follow-up keeps what it does not change.
 - **Honest about its limits**: it says when it did not recognise a period instead of guessing silently, answers a year before the data starts with "the dashboard has data from …", shows "down from 11" instead of −100 %, warns when a ratio rests on fewer than 10 cases, and explains what it cannot do (forecasts, "who grew the most", "why did fees drop?") instead of showing a figure that looks like an answer.
 - **Small talk**: greetings, thanks, "how are you", "are you a robot?", jokes, "ok", "no", "jaja", "I don't understand"… get a short, friendly answer, not an escalation offer.
 - **Help**: what each figure is, how it's calculated and where it is, with the order of the sections adapted to the question and a "Go to screen" button.
@@ -210,7 +210,7 @@ clasp open                                 # opens the Apps Script editor
 - On Google Workspace: "Execute as: Me" and "Who has access: anyone in the domain" (the values in `appsscript.json`). Users don't need access to the sheet.
 - With a personal account, Google doesn't provide the visitor's email: for a public demo use `DATA_SOURCE: 'sample'`, access "Anyone" and `DEMO_USER_EMAIL`.
 
-**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 954 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
+**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 1327 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
 
 ## Integrating it into another Apps Script tool
 
