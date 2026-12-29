@@ -61,6 +61,7 @@ const officeOf = Object.fromEntries(agentsCsv.map(a => [a[0], a[2]]));
 const COL = { leads: 2, visits: 3, valuations: 4, listings: 5, offers: 6, closings: 7, fees: 8 };
 const sumCsv = (k, from, to, f = () => true) => csv.filter(r => r[0] >= from && r[0] <= to && f(r)).reduce((a, r) => a + Number(r[COL[k]]), 0);
 run('var D = sampleSet_(2023, 2026);');
+run('D.activity = D.activity.filter(function (r) { return r[0] <= ' + JSON.stringify(csv[csv.length - 1][0]) + '; });');   // the CSV is a snapshot up to the day before it was generated
 S.T = new Date(2026, 9, 15);                                           // fixed "today" for the server tests: 15/10/2026
 
 test('the CSV files are exactly what the generator produces', () => {
@@ -237,6 +238,33 @@ test('management: unknown agent or office → error, not the whole company', () 
   assert.equal(run('getSummary({ year: 2025, office: "XXX" })').error, 'FORBIDDEN');
   assert.equal(run('getSummary("not an object")').totals.visits > 0, true, 'a bad request is cleaned, not a crash');
 });
+test('an agent asked for inside an office that is not theirs → AGENT_NOT_IN_OFFICE (not an empty answer)', () => {
+  as('management@brisahomes.example');
+  assert.equal(run('getSummary({ year: 2025, office: "CEN", agent: "A06" })').error, 'AGENT_NOT_IN_OFFICE');
+  assert.equal(run('getSummary({ year: 2025, office: "RIB", agent: "A06" })').totals.visits, sumCsv('visits', '2025-01-01', '2025-12-31', r => r[1] === 'A06'));
+  const { App } = hostApp(); assert.notEqual(App.errorText('AGENT_NOT_IN_OFFICE'), App.errorText('INTERNAL'), 'the panel explains it');
+});
+test('ranking positions: ties share a place (1, 1, 3) and ratios carry their numerator for the small-base warning', () => {
+  for (const metric of ['closings', 'listings', 'conversion']) {
+    const R = run('ranking_(D, { year: 2025, metric: ' + JSON.stringify(metric) + ' }, {}, T)').rows;
+    R.forEach((r, i) => assert.equal(r.pos, i && R[i - 1].value === r.value ? R[i - 1].pos : i + 1, metric + ' row ' + i));
+  }
+  const C = run('ranking_(D, { year: 2025, metric: "conversion" }, {}, T)').rows;
+  C.forEach(r => assert.equal(r.num, sumCsv('closings', '2025-01-01', '2025-12-31', x => x[1] === r.id), r.id));
+});
+test('sample data reads like a real business: no future days, offers ≥ closings, years go up and down', () => {
+  const lastDay = csv[csv.length - 1][0], today = new Date().toISOString().slice(0, 10);
+  assert.ok(lastDay < today, 'the CSV stops before the day it was made: ' + lastDay);
+  const q = {}; for (const r of csv) { const k = r[1] + r[0].slice(0, 4) + Math.floor((+r[0].slice(5, 7) - 1) / 3); const t = q[k] = q[k] || { o: 0, c: 0 }; t.o += +r[6]; t.c += +r[7]; }
+  assert.equal(Object.values(q).filter(t => t.c > t.o).length, 0, 'no quarter with more closings than offers');
+  const offY = (o, y) => sumCsv('fees', y + '-01-01', y + '-10-15', r => officeOf[r[1]] === o);
+  const down = officesCsv.filter(o => offY(o[0], 2025) < offY(o[0], 2024)).length;
+  assert.ok(down < officesCsv.length, 'not every office falls in the same year (' + down + ')');
+  const lucia = agentsCsv.find(a => a[1] === 'Lucía Navarro')[0], cl = [2023, 2024, 2025].map(y => sumCsv('closings', y + '-01-01', y + '-12-31', r => r[1] === lucia));
+  assert.ok(!(cl[0] > cl[1] && cl[1] > cl[2]), 'the top agent does not decline every year: ' + cl);
+  const flat = agentsCsv.filter(a => { const c = [2023, 2024, 2025].map(y => sumCsv('closings', y + '-01-01', y + '-12-31', r => r[1] === a[0])); return c[0] === c[1] && c[1] === c[2]; }).length;
+  assert.ok(flat <= 2, flat + ' agents with exactly the same closings three years running');
+});
 test('email: truncates, escapes HTML, is written in DEFAULT_LANG and respects the hourly limit', () => {
   as('management@brisahomes.example');
   const rep = { q: '<script>alert(1)</script>' + 'x'.repeat(400), answer: '<b>hello</b>', history: [{ t: '10:00', who: 'user', text: '<img src=x onerror=alert(1)>' }] };
@@ -258,7 +286,7 @@ test('email: subject on one line (no header injection), control characters remov
   assert.equal(run('sendBrisiReport(REP)').ok, true);
   const m = S.__SHIM.sent.at(-1);
   assert.ok(!/[\r\n\u2028\u0000]/.test(m.subject), JSON.stringify(m.subject));
-  assert.match(m.subject, /«hello Bcc: victim@x\.example there»/);
+  assert.match(m.subject, /«hello Bcc: victim@x\[\.\]example there»/);
 });
 test('email: a failed send does not use up the quota; errors are codes', () => {
   as('noa.ferrer@brisahomes.example');
@@ -283,6 +311,11 @@ test('email: links from the browser are defanged; what the server checked is apa
   const m = S.__SHIM.sent.at(-1);
   assert.ok(!/https?:\/\//.test(m.body) && !/www\.phish\.com|bad\.ru/.test(m.body), m.body);
   assert.match(m.body, /hxxps:\/\//); assert.match(m.body, /phish\[\.\]com/);
+  S.REP3 = { q: 'mira www.bad-site.guru/a, ftp://files.host.de y login.banco.cat', answer: 'ok', ctx: [], history: [] };
+  assert.equal(run('sendBrisiReport(REP3)').ok, true);
+  const m3 = S.__SHIM.sent.at(-1);
+  assert.ok(!/www\.bad|ftp:\/\/|files\.host\.de|banco\.cat/.test(m3.body), m3.body);
+  assert.match(m3.body, /www\[\.\]bad-site\[\.\]guru/); assert.match(m3.body, /fxp:\/\/files\[\.\]host\[\.\]de/);
   assert.match(m.htmlBody, /Checked by the server/); assert.match(m.htmlBody, /Reported by the browser \(not verified\)/);
 });
 test('email in Spanish when DEFAULT_LANG is es', () => {
@@ -410,8 +443,28 @@ const PERIODS = [
   ['2026-12-28', 'desde marzo hasta hoy', { from: '2026-03-01', to: '2026-12-28' }], ['2026-12-28', 'week of 14 december', { from: '2026-12-14', to: '2026-12-20' }],
   ['2026-12-28', 'christmas day', { from: '2026-12-25', to: '2026-12-25' }], ['2026-12-28', 'puente de diciembre', { from: '2026-12-06', to: '2026-12-08' }],
   ['2026-12-28', 'this time last year', { from: '2025-01-01', to: '2025-12-28' }], ['2026-12-28', 'last financial year', '2025'], ['2026-12-28', 'month to date', 'December 2026'],
-  ['2026-12-28', 'lo que llevamos de mes', 'December 2026'], ['2026-12-28', 'qtd', 'Q4 2026 (Oct–Dec)'], ['2026-12-28', 'excluding december', 'UNKNOWN'], ['2026-12-28', 'semana santa', 'UNKNOWN'],
+  ['2026-12-28', 'lo que llevamos de mes', 'December 2026'], ['2026-12-28', 'qtd', 'Q4 2026 (Oct–Dec)'], ['2026-12-28', 'excluding december', 'UNKNOWN'], ['2026-12-28', 'semana santa', { from: '2026-03-29', to: '2026-04-05' }],
   ['2026-12-28', 'el año entero', '2026 to date'], ['2026-12-28', 'the month before', 'November 2026'],
+  // round 2 of the beta: ranges to today, numeric months, quarter ranges, half-months, holidays, "last winter" in January
+  ['2026-10-15', 'desde el lunes', { from: '2026-10-12', to: '2026-10-15', kind: 'range' }], ['2026-10-15', 'since tuesday', { from: '2026-10-13', to: '2026-10-15' }],
+  ['2026-10-15', 'since the start of october', { from: '2026-10-01', to: '2026-10-15' }], ['2026-10-15', 'desde principios de marzo', { from: '2026-03-01', to: '2026-10-15' }],
+  ['2026-10-15', 'de enero a hoy', { from: '2026-01-01', to: '2026-10-15' }], ['2026-10-15', 'from march until today', { from: '2026-03-01', to: '2026-10-15' }],
+  ['2026-10-15', '12/2025', 'December 2025'], ['2026-10-15', '2025-11', 'November 2025'], ['2026-10-15', "nov '25", 'November 2025'], ['2026-10-15', 'marzo del 24', 'March 2024'],
+  ['2026-10-15', '3/2026', 'March 2026'], ['2026-10-15', '15/03/2025', { from: '2025-03-15', to: '2025-03-15' }],
+  ['2026-10-15', 'q1 to q3', 'Q1–Q3 2026 (Jan–Sep)'], ['2026-10-15', 'del t2 al t3', 'Q2–Q3 2026 (Apr–Sep)'], ['2026-10-15', 'last 2 quarters', { from: '2026-04-01', to: '2026-09-30' }],
+  ['2026-10-15', 'los ultimos tres trimestres', { from: '2026-01-01', to: '2026-09-30' }], ['2026-10-15', 'de oct a dic del año pasado', 'October – December 2025'],
+  ['2026-10-15', 'anteayer', { from: '2026-10-13', to: '2026-10-13' }], ['2026-10-15', 'antes de ayer', { from: '2026-10-13', to: '2026-10-13' }],
+  ['2026-10-15', 'esta quincena', { from: '2026-10-01', to: '2026-10-15' }], ['2026-10-20', 'esta quincena', { from: '2026-10-16', to: '2026-10-20' }],
+  ['2026-10-15', 'la quincena pasada', { from: '2026-09-16', to: '2026-09-30' }], ['2026-10-20', 'la quincena pasada', { from: '2026-10-01', to: '2026-10-15' }],
+  ['2026-10-15', 'primera quincena de marzo', { from: '2026-03-01', to: '2026-03-15' }], ['2026-10-15', 'segunda quincena de septiembre', { from: '2026-09-16', to: '2026-09-30' }],
+  ['2026-10-15', 'black friday', { from: '2025-11-28', to: '2025-11-28' }], ['2026-12-28', 'black friday', { from: '2026-11-27', to: '2026-11-27' }],
+  ['2026-10-15', 'puente de mayo', { from: '2026-05-01', to: '2026-05-03' }], ['2026-10-15', 'boxing day', { from: '2025-12-26', to: '2025-12-26' }],
+  ['2026-10-15', 'easter 2025', { from: '2025-04-18', to: '2025-04-21' }], ['2026-10-15', 'semana santa 2024', { from: '2024-03-24', to: '2024-03-31' }],
+  ['2026-10-15', 'the week before last', { from: '2026-09-28', to: '2026-10-04' }], ['2026-10-15', 'la semana antepasada', { from: '2026-09-28', to: '2026-10-04' }],
+  ['2027-01-20', 'last winter', { from: '2025-12-01', to: '2026-02-28' }], ['2027-02-10', 'el invierno pasado', { from: '2025-12-01', to: '2026-02-28' }],
+  ['2026-10-15', 'last winter', { from: '2025-12-01', to: '2026-02-28' }], ['2026-10-15', 'the weekend', { from: '2026-10-10', to: '2026-10-11', kind: 'weekend' }],
+  ['2026-10-15', 'los cierres del trimestre pasado que mañana tengo reunion', 'Q3 2026 (Jul–Sep)'], ['2026-10-15', 'mañana', 'FUTURE'],
+  ['2026-10-15', 'until the end of march', 'January – March 2026'], ['2026-10-15', 'monday', { from: '2026-10-12', to: '2026-10-12', weekday: true }],
 ];
 const periodClients = {};
 const periodOf = (d, q) => {
@@ -445,7 +498,7 @@ function matches(d, exp) {
     const [k, v0] = t[i].split('='), v = (v0 || '').replace(/_/g, ' ');
     const got = k === 'by' ? d.by : k === 'low' ? String(d.low) : k === 'top' ? String(d.top) : k === 'label' ? d.scope.label : k === 'year' ? String(d.scope.year)
       : k === 'months' ? String(d.scope.months) : k === 'vs2' ? d.scope2 && d.scope2.label : k === 'unknown' ? String(d.unknownPeriod) : k === 'kind' ? d.scope.kind
-      : k === 'ent' ? d.ent.agents.concat(d.ent.offices).map(x => x.name).join('+') : k === 'from' ? d.scope.from : k === 'to' ? d.scope.to : k === 'ms' ? (d.ms || []).map(x => x.k).join('+') : '?';
+      : k === 'ent' ? d.ent.agents.concat(d.ent.offices).map(x => x.name).join('+') : k === 'from' ? d.scope.from : k === 'to' ? d.scope.to : k === 'ms' ? (d.ms || []).map(x => x.k).join('+') : k === 'agg' ? String(d.agg) : k === 'thr' ? (d.thr ? d.thr.op + d.thr.v : 'none') : '?';
     const want = k === 'low' || k === 'unknown' ? 'true' : v;
     if (got !== want) why.push(k + '=' + got);
   }
@@ -568,6 +621,28 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     for (const bad of ['lucia', 'navarro', 'ribera', '600', '123', 'gmail', '1234567']) assert.ok(!out.includes(bad), bad + ' in ' + out);
     assert.match(out, /\{agent\}/); assert.match(out, /\{office\}/); assert.match(out, /cuanto facturo/);
   });
+  test('anonymiser: passwords, amounts, short codes, links without http and lowercase names after "cliente/de/sr"', () => {
+    const K = '({ cuanto: true, cuantos: true, de: true, el: true, piso: true, visitas: true, la: true, clave: true, es: true, cliente: true, ayer: true, en: true, mi: true, password: true, is: true, y: true, ventas: true, octubre: true })';
+    const a = r(`anonymiseQuestion_('mi clave es Hunter22! y password is s3cr3t', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/hunter|s3cr3t/.test(a), a); assert.match(a, /clave \{secret\}/);
+    const b = r(`anonymiseQuestion_('el piso de 350.000 € y otro de 1,2 millones o 350k', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/350|1 2|millones/.test(b), b); assert.match(b, /\{amount\}/);
+    const c = r(`anonymiseQuestion_('visitas en octubre de 2025 con el codigo 4821', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/4821/.test(c) && /2025/.test(c), c);
+    const d = r(`anonymiseQuestion_('mira inmobiliaria-x.es/oferta y www.algo.net', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/inmobiliaria|algo/.test(d), d); assert.match(d, /\{link\}/);
+    const e = r(`anonymiseQuestion_('visitas del cliente juan garcia ayer y el piso de marta', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/juan|garcia|marta/.test(e), e); assert.match(e, /cliente \{name\} ayer/);
+    assert.match(r(`anonymiseQuestion_('cuantos de ventas', loadData_({ level: 'ALL' }), ${K})`), /de ventas/, 'known words after "de" stay');
+  });
+  test('the nightly run cannot be started from the browser with a made-up trigger id', () => {
+    L.__SHIM.user = '';
+    assert.throws(() => r('nightlyLearn({ triggerUid: "forged" })'), /NO_ADMIN/);
+    L.__SHIM.triggers.push({ getUniqueId: () => 'other', getHandlerFunction: () => 'somethingElse' });
+    assert.throws(() => r('nightlyLearn({ triggerUid: "other" })'), /NO_ADMIN/, 'a trigger of another function does not count');
+    L.__SHIM.triggers.pop();
+    assert.equal(r('isLearnTrigger_({ triggerUid: "t1" })'), true);
+  });
   test('misses: stored anonymised with level and language, never the email; rate-limited per user', () => {
     enable('BRISI_CONFIG.LEARN_MISS_PER_USER_PER_HOUR = 3;');
     L.__SHIM.user = NOA;
@@ -600,12 +675,20 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     tab('Brisi misses').slice(n).forEach(row => { row[5] = 'test'; });   // out of the way of the night tests below
     enable('BRISI_CONFIG.LEARN_MISS_PER_USER_PER_HOUR = 99; BRISI_CONFIG.LEARN_MISS_PER_USER_PER_DAY = 99;');
   });
-  test('a night\'s batch: at most 5 questions per person; sightings count different days or people', () => {
+  test('a night\'s batch: at most 5 questions per person; sightings count different people only; failed nights are retried twice', () => {
     const rows = Array.from({ length: 9 }, (_, i) => ({ lang: 'es', kind: 'unsure', question: 'q' + i, processed: '', who: i < 8 ? 'same' : 'other', created: '2026-06-1' + (i % 3), _row: i + 2 }));
     L.__ROWS = rows;
     const b = r('pendingMisses_(__ROWS, 40)');
     assert.equal(b.filter(x => x.question !== 'q8').length, 5); assert.ok(b.some(x => x.question === 'q8'));
     assert.equal(r('sightings_([{ question: "pisos colocados ya", created: "a", who: "x" }, { question: "mis pisos colocados", created: "a", who: "y" }, { question: "otra", created: "b", who: "z" }], "pisos colocados")'), 2);
+    assert.equal(r('sightings_([{ question: "pisos colocados", created: "a", who: "x" }, { question: "pisos colocados?", created: "b", who: "x" }, { question: "¿pisos, colocados", created: "c", who: "x" }], "pisos colocados")'), 1, 'one person on three days is one person');
+    assert.equal(r('sightings_([{ question: "pisos colocados", created: "a", who: "x" }, { question: "¿Pisos  colocados?", created: "a", who: "y" }], "pisos colocados")'), 2, 'punctuation and spaces do not hide a sighting');
+    L.__ROWS2 = [['retry:1 2026-06-14', 'a'], ['retry:2 2026-06-14', 'b'], ['failed 2026-06-14', 'c'], ['2026-06-14', 'd'], ['', 'e']]
+      .map(([p, q], i) => ({ lang: 'es', kind: 'unsure', question: q, processed: p, who: 'w' + i, created: '2026-06-14', _row: i + 2 }));
+    assert.equal(J(r('pendingMisses_(__ROWS2, 40)').map(x => x.question).sort()), J(['a', 'b', 'e']), 'failed nights are tried again twice, then left');
+    const cells = {}; L.__SH = { getRange: (row, col) => ({ setValue: v => { cells[row] = v; } }) };
+    r('markProcessed_(__SH, __ROWS2, [{ lang: "es", question: "a" }, { lang: "es", question: "b" }, { lang: "es", question: "e" }], null, "2026-06-15")');
+    assert.equal(J(cells), J({ 2: 'retry:2 2026-06-15', 3: 'failed 2026-06-15', 6: 'retry:1 2026-06-15' }));
   });
   test('the server and the browser share one vocabulary (the catalog is read from the same files)', () => {
     const c = r('learnCatalog_()'), W = client(server(day('2026-06-15')), MGMT, 'en', day('2026-06-15'));
@@ -689,6 +772,27 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     assert.equal(r('nightlyLearn({ triggerUid: "t1" }).skipped'), 'already_ran_today');
     assert.equal(L.__SHIM.fetched.length, 1, 'cost cannot be multiplied');
   });
+  test('nightly run: a busy API is tried three times at most, then the questions wait for the next night', () => {
+    delete L.__SHIM.props.LEARN_LAST_RUN;
+    const q = 'how many deals did we crush ' + Math.random();
+    L.__SHIM.user = MGMT; r(`logBrisiMiss({ q: ${J(q)}, kind: "unsure", lang: "en" })`);
+    L.__SHIM.user = '';
+    let calls = 0; L.__SHIM.fetch = () => (++calls, { code: 503, body: '' });
+    const res = r('nightlyLearn({ triggerUid: "t1" })');
+    assert.equal(calls, 3); assert.ok(res.error, J(res));
+    const row = tab('Brisi misses').find(x => x[3] === 'how many deals did we crush');
+    assert.ok(row, 'the miss is stored'); assert.match(String(row[5]), /^retry:1 /);
+  });
+  test('nightly run: an answer cut for length is asked again with half the questions', () => {
+    delete L.__SHIM.props.LEARN_LAST_RUN;
+    ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima']
+      .forEach((w, i) => tab('Brisi misses').push(['2026-06-15', 'en', 'unsure', 'deals we hammered ' + w, 'ALL', '', 'person' + (i % 4)]));   // four different people
+    L.__SHIM.user = '';
+    const sizes = []; const ok = reply();
+    L.__SHIM.fetch = (u, o) => { const n = (JSON.parse(o.payload).messages[0].content.match(/"id"/g) || []).length; sizes.push(n); return sizes.length === 1 ? reply({ stop_reason: 'max_tokens', content: [] })(u, o) : ok(u, o); };
+    r('nightlyLearn({ triggerUid: "t1" })');
+    assert.equal(sizes.length, 2, J(sizes)); assert.ok(sizes[0] > 5 && sizes[1] === Math.ceil(sizes[0] / 2), J(sizes));
+  });
   test('nightly run: a busy API (529) is retried once after a short wait', () => {
     delete L.__SHIM.props.LEARN_LAST_RUN;
     L.__SHIM.user = MGMT; r('logBrisiMiss({ q: "how many deals did we smash " + Math.random(), kind: "unsure", lang: "en" })');
@@ -730,8 +834,18 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const k = W.Brisi.decide('que es el papeleo de alta', null);
     assert.equal(k.type, 'kb'); assert.equal(k.e.id, 'gen_app');
     const X = client(server(day('2026-06-15')), MGMT, 'en', day('2026-06-15'));
+    assert.equal(X.BrisiAdapter.learn([]), 0, 'an empty list learns nothing…');
     assert.equal(X.BrisiAdapter.learn([{ a: 'rewrite', l: 'en', p: 'how many fees', t: 'visits', s: 'auto' }]), 0, 'auto rule made only of known words is ignored');
     assert.equal(X.BrisiAdapter.learn([{ a: 'rewrite', l: 'en', p: 'deals we nailed', t: 'closings', s: 'auto' }]), 0, 'applied once per page');
+  });
+  test('in the browser: an empty list does not use up the page\'s one learning; a rule touching a canary question is not applied', () => {
+    const X = client(server(day('2026-06-15')), MGMT, 'en', day('2026-06-15'));
+    assert.equal(X.BrisiAdapter.learn([]), 0);
+    assert.equal(X.BrisiAdapter.learn([{ a: 'rewrite', l: 'en', p: 'deals we nailed', t: 'closings', s: 'auto' }]), 1, '…so the real list still counts');
+    const Y = client(server(day('2026-06-15')), MGMT, 'es', day('2026-06-15'));
+    const before = Y.Brisi.decide('quien ve mis preguntas', null);
+    assert.equal(Y.BrisiAdapter.learn([{ a: 'rewrite', l: 'es', p: 've mis preguntas', t: 'cierres', s: 'auto' }]), 0, 'canary: "quién ve mis preguntas" already works');
+    assert.equal(J(Y.Brisi.decide('quien ve mis preguntas', null).e && Y.Brisi.decide('quien ve mis preguntas', null).e.id), J(before.e && before.e.id));
   });
   test('privacy card tells the truth when learning is on', () => {
     const W = client(L, NOA, 'en', day('2026-06-15'));
