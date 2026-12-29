@@ -84,6 +84,12 @@
 .hb-tip.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i, .hb-tip, .hb-fab .hb-dot, .hb-fab.ping .hb-dot, .v-ring, .hb-av.think svg { animation: none !important; transition: none !important; } .hb-log { scroll-behavior: auto; } }
 @media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-fab { width: 64px; height: 80px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+/* Phones on their side (little height) get the phone layout too; touch screens get 44 px targets */
+@media (pointer: coarse) and (max-height: 500px) { .hb-form input { font-size: 16px !important; } .hb-panel { right: 0; bottom: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; } .hb-tip { display: none; } .hb-fab { width: 56px; height: 70px; right: 4px; bottom: 4px; } }
+@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x { min-width: 44px; } }
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { html.hb-open, html.hb-open body { overflow: hidden; } }
+/* Up to 1280 px the tip goes above the mascot, not over the values on its left */
+@media (min-width: 601px) and (max-width: 1280px) { .hb-tip { right: 12px; bottom: 128px; } .hb-tip::after { right: 36px; bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink, #303030); } }
 @media print { .hb-fab, .hb-tip, .hb-panel { display: none; } }
 </style>
 <script>
@@ -140,7 +146,7 @@
 
   /* ---------- Texts (the project can override any of them with C.texts = { es: {...}, en: {...} }) ---------- */
   const UI = {
-    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', send: 'Send',
+    en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', ph_short: 'Ask me…', send: 'Send',
       hello: 'Hi{who}! I’m {bot}, your {app} assistant. Ask me what something means, how it’s calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
       what: 'What it’s', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
@@ -172,7 +178,7 @@
       talk_oos: 'That’s outside what I know: I only answer about the {app} (its figures, what they mean and where to find them). Ask me, for example, “visits last month”.',
       talk_url: 'I don’t open links: I only answer with the figures of the {app}. Tell me in words what you need, for example “visits last month”.',
       talk_advice: 'I don’t give business advice, but I can show you the figures that help you decide: your conversion, your listing rate, your best month or how you compare with last year. For example: “how am I doing?”.' },
-    es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
+    es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', ph_short: 'Pregúntame…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
       what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
@@ -205,7 +211,7 @@
       talk_url: 'No abro enlaces: solo respondo con las cifras de {app}. Dime con palabras qué necesitas, por ejemplo «visitas del mes pasado».',
       talk_advice: 'No doy consejos de negocio, pero sí te enseño las cifras que ayudan a decidir: tu conversión, tu tasa de captación, tu mejor mes o cómo vas respecto al año pasado. Por ejemplo: «¿cómo voy?».' },
   };
-  UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
+  UI.ca = Object.assign({}, UI.es, { sub: 'El teu assistent de {app}', ph: 'Pregunta-me el que vulguis de {app}…', ph_short: 'Pregunta-me…', send: 'Envia', thanks: 'De res! Alguna cosa més?' });
   UI.pt = Object.assign({}, UI.en, { sub: 'O seu assistente de {app}', send: 'Enviar' });
   /** The user's first name (C.user().name: "Lucía Navarro" or "Navarro, Lucía"; otherwise the email). Empty if missing or generic. */
   function firstName() {
@@ -360,10 +366,14 @@
     es: { aria: 'Abrir {bot}, el asistente de {app}', intro: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Haz clic en mí y pregúntame cualquier cifra o duda.', hover: '¡Pregúntame!', back: 'Aquí sigo si me necesitas', hi: '¡Hola{who}! ¿Te busco alguna cifra?',
       search: ['Parece que buscas una cifra. ¿Te ayudo?'], think: ['¡Idea! Pregúntame cómo se calcula una cifra.'], point: ['Si una cifra no te cuadra, pregúntame.'], tap: ['Toc, toc… ¿Sigues ahí?'], stretch: ['Uf, cuántos datos hoy…'], wave: ['¡Hola{who}! ¿Te busco alguna cifra?'] },
   };
+  const COARSE = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const NARROW = () => !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
   function fx(k) {
     const T = (C.fabTexts && (C.fabTexts[lang()] || C.fabTexts.en)) || {}, B = FAB_TX[lang()] || FAB_TX.en;
     const v = T[k] || B[k] || FAB_TX.en[k];
-    const sub = s => String(s).split('{app}').join(C.appName || 'la app').split('{bot}').join(BOT()).split('{who}').join(who());
+    // On a touch screen nobody clicks: "Tap me", "Tócame"
+    const touch = s => (COARSE() ? s.replace(/\bClick me\b/g, 'Tap me').replace(/\bclick\b/g, 'tap').replace(/Haz clic en mí/g, 'Tócame').replace(/haz clic/g, 'toca').replace(/Fes clic en mi/g, 'Toca’m') : s);
+    const sub = s => touch(String(s).split('{app}').join(C.appName || 'la app').split('{bot}').join(BOT()).split('{who}').join(who()));
     return Array.isArray(v) ? v.map(sub) : v && sub(v);
   }
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
@@ -1240,7 +1250,7 @@
     panel.querySelector('.hb-sub').textContent = ui('sub');
     panel.setAttribute('aria-label', ui('dialog', { bot: BOT() }));
     const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
-    input.placeholder = ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
+    input.placeholder = NARROW() ? ui('ph_short') : ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
     if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
     if (log) log.querySelectorAll('[data-ui]').forEach(x => { x.textContent = ui(x.getAttribute('data-ui')); });   // "Was this helpful?" follows a language switch
@@ -1278,12 +1288,14 @@
   function open(silent) {
     opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     panel.hidden = false; if (dock) dock.hidden = true; hideFab();
+    document.documentElement.classList.add('hb-open');                // the host can make room; on a phone the page behind does not scroll
     if (!greeted) { greeted = true; whenUser(() => { bot(el('p', { text: ui('hello') })); suggestions(); }); }
     if (C.onOpen) try { C.onOpen(API); } catch (e) { /* nothing */ }   // e.g. preload options while the user types
     if (silent !== true) setTimeout(() => input.focus(), 50);
   }
   function close() {
     panel.hidden = true; if (dock) dock.hidden = false; showFab(true);
+    document.documentElement.classList.remove('hb-open');
     const back = opener && document.contains(opener) && opener.offsetParent !== null ? opener : (fab && !fab.hidden ? fab : (dock && dock.querySelector('button')));
     if (back) setTimeout(() => back.focus(), 0);                        // focus goes back to where it was (or to the mascot)
   }

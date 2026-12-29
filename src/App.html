@@ -18,7 +18,7 @@ window.App = (function () {
       year: 'Year', month: 'Month', office: 'Office', figure: 'Figure', by: 'By', agent: 'Agent', all_year: 'Whole year', all_offices: 'All',
       loading: 'Loading…', vs_ly: 'vs last year', same_ly: 'same as last year', new_ly: 'up from 0 last year', none_ly: 'down from {n} last year', pts: 'pts', range: 'From {from} to {to}.', ly: 'last year', ties: 'Ties share a position (1, 1, 3…).',
       trend_note: '{m} by month in {y} (colour) and last year (grey).', in_progress: '{m} is still in progress.', all_agents: 'All', period: 'Period', clear: 'Remove the period filter',
-      no_rows: 'No data for these filters.', month_h: 'Month', nav: 'Screens', lang: 'Language',
+      no_rows: 'No data for these filters.', jan: 'The year has only just started, so this shows {y}. Choose {y1} in Year to see this year so far.', range_m: 'Only {m} {y} count ({from} to {to}, the months in between are left out).', month_h: 'Month', nav: 'Screens', lang: 'Language',
       errors: { NO_ACCESS: 'You don’t have access to this app.', FORBIDDEN: 'You don’t have permission to see that data.', UNKNOWN_AGENT: 'I don’t know that agent.', AGENT_NOT_IN_OFFICE: 'That agent doesn’t work in that office: pick All in Office, or the agent’s own office.',
         UNKNOWN_METRIC: 'I don’t know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
         INTERNAL: 'I couldn’t calculate the figure. If it happens again, tell the Analytics Team.' } },
@@ -29,7 +29,7 @@ window.App = (function () {
       year: 'Año', month: 'Mes', office: 'Oficina', figure: 'Cifra', by: 'Por', agent: 'Agente', all_year: 'Todo el año', all_offices: 'Todas',
       loading: 'Cargando…', vs_ly: 'vs año anterior', same_ly: 'igual que el año anterior', new_ly: 'sube desde 0 el año anterior', none_ly: 'baja desde {n} el año anterior', pts: 'pts', range: 'Del {from} al {to}.', ly: 'año anterior', ties: 'Los empates comparten posición (1, 1, 3…).',
       trend_note: '{m} por mes en {y} (color) y año anterior (gris).', in_progress: '{m} todavía está en curso.', all_agents: 'Todos', period: 'Periodo', clear: 'Quitar el filtro de periodo',
-      no_rows: 'Sin datos para estos filtros.', month_h: 'Mes', nav: 'Pantallas', lang: 'Idioma',
+      no_rows: 'Sin datos para estos filtros.', jan: 'El año acaba de empezar, así que se muestra {y}. Elige {y1} en Año para ver lo que llevamos de este año.', range_m: 'Solo cuentan {m} de {y} (del {from} al {to}, sin los meses de en medio).', month_h: 'Mes', nav: 'Pantallas', lang: 'Idioma',
       errors: { NO_ACCESS: 'No tienes acceso a esta aplicación.', FORBIDDEN: 'No tienes permiso para ver esos datos.', UNKNOWN_AGENT: 'No conozco a ese agente.', AGENT_NOT_IN_OFFICE: 'Ese agente no trabaja en esa oficina: elige Todas en Oficina, o su propia oficina.',
         UNKNOWN_METRIC: 'No conozco esa cifra.', RATE_LIMIT: 'Demasiadas consultas seguidas. Espera unos minutos y vuelve a probar.',
         INTERNAL: 'No he podido calcular la cifra. Si se repite, avisa al Equipo de Datos.' } },
@@ -55,6 +55,8 @@ window.App = (function () {
   const pctS = () => (lang === 'es' ? ' %' : '%');
   const eur = v => (lang === 'es' ? num(Math.round(v), 0) + ' €' : num(Math.round(v), 0).replace(/^(−?)/, '$1€'));
   const fmt = (v, u) => v == null ? '–' : u === 'eur' ? eur(v) : u === 'pct' ? num(v * 100, 1, 1) + pctS() : num(Math.round(v), 0);   // ratios always with one decimal: 4,0 % next to 4,2 %
+  /** Short value over a trend bar: 380k €, 1,877, 4.0 %. */
+  const short = (v, u) => (u === 'eur' && Math.abs(v) >= 10000 ? (lang === 'es' ? num(Math.round(v / 1000), 0) + 'k €' : '€' + num(Math.round(v / 1000), 0) + 'k') : fmt(v, u));
   const metricLabel = k => t().metrics[k] || k;
   /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
   function change(m, v, ly) {
@@ -152,7 +154,7 @@ window.App = (function () {
     $('filters').innerHTML = h;
     [['f-year', 'year', Number], ['f-month', 'month', String], ['f-office', 'office', String], ['f-agent', 'agent', String], ['f-metric', 'metric', String], ['f-by', 'by', String]].forEach(([id, k, cast]) => {
       const el = $(id); if (el) el.addEventListener('change', () => {
-        state[k] = cast(el.value);
+        state[k] = cast(el.value); if (k === 'year') state.yearAuto = false;
         if (k === 'office' && state.agent && !agentsFor().some(a => a.id === state.agent)) state.agent = '';   // the agent is not in that office
         render();
       });
@@ -161,6 +163,13 @@ window.App = (function () {
     if (had && $(had)) $(had).focus();
   }
 
+  // In the first two weeks of January this year is nearly empty: the screens open on last year, and say so
+  const janNote = () => { const y0 = new Date().getFullYear(); return state.yearAuto && state.year === y0 - 1 ? '<p class="note" role="status">' + esc(fill(t().jan, { y: y0 - 1, y1: y0 })) + '</p>' : ''; };
+  /** "From 1 Mar to 31 Oct." — or, for separate months (March and October), which ones count. */
+  function rangeText(R) {
+    const T = t(), ms = state.range && state.range.months, gaps = ms && ms.some((m, i) => i && m !== ms[i - 1] + 1);
+    return gaps ? fill(T.range_m, { m: ms.map(k => T.months[k - 1]).join(', '), y: state.year, from: dateText(R.from), to: dateText(R.to) }) : fill(T.range, { from: dateText(R.from), to: dateText(R.to) });
+  }
   let renderN = 0;
   function render() {
     const T = t(), my = ++renderN, live = () => my === renderN;
@@ -176,19 +185,19 @@ window.App = (function () {
     const failOr = e => { if (!(e && e.stale)) fail(e); };
     if (state.tab === 'summary') {
       run('getSummary', scopeOf()).then(check).then(R => {
-        view.innerHTML = '<div class="cards">' + METRICS.map(m => {
+        view.innerHTML = janNote() + '<div class="cards">' + METRICS.map(m => {
           const c = change(m, R.totals[m.k], R.totals_ly[m.k]);
           return '<div class="card"><div class="k">' + esc(metricLabel(m.k)) + '</div><div class="v">' + fmt(R.totals[m.k], m.unit) + '</div>' +
             '<div class="d ' + c.cls + '">' + c.html + '</div></div>';
-        }).join('') + '</div><p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + '</p>';
+        }).join('') + '</div><p class="muted">' + esc(rangeText(R)) + '</p>';
       }).catch(failOr);
     } else if (state.tab === 'ranking') {
       const m = METRICS.find(x => x.k === state.metric);
       run('getRanking', Object.assign(scopeOf(), { metric: state.metric, by: state.by })).then(check).then(R => {
-        view.innerHTML = !R.rows.length ? '<p class="muted">' + esc(T.no_rows) + '</p>' :
+        view.innerHTML = janNote() + (!R.rows.length ? '<p class="muted">' + esc(T.no_rows) + '</p>' :
           '<table class="grid"><caption class="sr-only">' + esc(metricLabel(m.k) + ' · ' + (R.by === 'office' ? T.office : T.agent)) + '</caption><thead><tr><th scope="col">#</th><th scope="col">' + (R.by === 'office' ? T.office : T.agent) + '</th><th scope="col" class="n">' + esc(metricLabel(m.k)) + '</th></tr></thead><tbody>' +
           R.rows.map((r, i) => '<tr><td>' + (r.pos || i + 1) + '</td><td>' + esc(r.name) + '</td><td class="n">' + fmt(r.value, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
-          '<p class="muted">' + esc(fill(T.range, { from: dateText(R.from), to: dateText(R.to) })) + (R.rows.some((r, i) => r.pos !== i + 1) ? ' ' + esc(T.ties) : '') + '</p>';
+          '<p class="muted">' + esc(rangeText(R)) + (R.rows.some((r, i) => r.pos !== i + 1) ? ' ' + esc(T.ties) : '') + '</p>');
       }).catch(failOr);
     } else {
       const m = METRICS.find(x => x.k === state.metric);
@@ -197,9 +206,9 @@ window.App = (function () {
         const now = new Date(), cur = R.year === now.getFullYear() ? now.getMonth() + 1 : 0;
         // The bars are decoration for sighted users; screen readers get the same numbers as a table
         const h = v => Math.max(0.5, Math.round((v || 0) / max * 1000) / 10);
-        view.innerHTML = '<div class="bars" aria-hidden="true">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
-          '<span class="plot"><i style="height:' + h(x.value) + '%"></i><em style="height:' + h(x.value_ly) + '%"></em></span><span class="lbl">' + esc(T.months[x.month - 1].slice(0, 3)) + '</span></div>').join('') + '</div>' +
-          '<table class="sr-only"><caption>' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</caption><thead><tr><th scope="col">' + esc(T.month_h) + '</th><th scope="col">' + R.year + '</th><th scope="col">' + (R.year - 1) + '</th></tr></thead><tbody>' +
+        view.innerHTML = janNote() + '<div class="bars" aria-hidden="true">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
+          '<span class="val">' + (x.value == null ? '' : esc(short(x.value, m.unit))) + '</span><span class="plot"><i style="height:' + h(x.value) + '%"></i><em style="height:' + h(x.value_ly) + '%"></em></span><span class="lbl">' + esc(T.months[x.month - 1].slice(0, 3)) + '</span></div>').join('') + '</div>' +
+          '<table class="sr-only grid print-table"><caption>' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</caption><thead><tr><th scope="col">' + esc(T.month_h) + '</th><th scope="col">' + R.year + '</th><th scope="col">' + (R.year - 1) + '</th></tr></thead><tbody>' +
           R.months.map(x => '<tr><th scope="row">' + esc(T.months[x.month - 1]) + '</th><td>' + fmt(x.value, m.unit) + '</td><td>' + fmt(x.value_ly, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
           '<p class="muted" aria-hidden="true">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>' +
           (cur ? '<p class="muted">' + esc(fill(T.in_progress, { m: T.months[cur - 1] })) + '</p>' : '');
@@ -218,7 +227,7 @@ window.App = (function () {
     state.tab = tab;
     if (preset && preset.scope) {
       const s = preset.scope, y = Number(s.year);
-      state.year = years().indexOf(y) >= 0 ? y : state.year;
+      state.year = years().indexOf(y) >= 0 ? y : state.year; state.yearAuto = false;
       state.month = ''; state.range = null;
       if (s.from && s.to) state.range = { from: s.from, to: s.to, months: null, label: s.label || s.from + ' – ' + s.to };
       else if (s.months && s.months.length === 1) state.month = String(s.months[0]);
@@ -241,7 +250,9 @@ window.App = (function () {
     $('view').innerHTML = '<p class="muted">' + t().loading + '</p>';
     run('getBootstrap').then(R => {
       if (R && R.error) { $('view').innerHTML = '<p class="err">' + esc(errorText(R.error)) + '</p>'; return; }
-      api.boot = R; if (years().indexOf(state.year) < 0) state.year = years()[0]; renderShell(); render();
+      api.boot = R; if (years().indexOf(state.year) < 0) state.year = years()[0];
+      const t0 = new Date(); if (t0.getMonth() === 0 && t0.getDate() <= 14 && state.year === t0.getFullYear() && years().indexOf(t0.getFullYear() - 1) >= 0) { state.year = t0.getFullYear() - 1; state.yearAuto = true; }
+      renderShell(); render();
       if (window.BrisiAdapter && BrisiAdapter.learn) BrisiAdapter.learn(R.learned || []);   // what Brisi learned last night
     }).catch(e => { try { console.error(e); } catch (x) { /* nothing */ } $('view').innerHTML = '<p class="err" role="alert">' + esc(errorText('INTERNAL')) + '</p>'; });
   }

@@ -65,6 +65,8 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
     bar.setAttribute('style', 'position:relative;z-index:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:#24323a;color:#fff;font:13px/18px system-ui,sans-serif');
     const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span'), lab = document.createElement('label'), fold = document.createElement('button');
     sel.id = 'demo-user'; lab.htmlFor = 'demo-user'; sel.style.minHeight = '28px'; sel.style.font = 'inherit';
+    const small = window.matchMedia && matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+    if (small) { sel.style.fontSize = '16px'; sel.style.minHeight = '44px'; }   // 16 px: iOS does not zoom in; 44 px to tap
     tip.style.color = '#d5dde1';
     fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:28px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
     const b = document.createElement('b'); b.textContent = 'Demo';
@@ -81,7 +83,15 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
     sel.addEventListener('blur', () => { if (pending) apply(); });
     const paint = () => {
       const T = TX[(window.App && App.lang) || 'en'] || TX.en, me = USERS.find(u => u.email === __SHIM.user) || USERS[0];
-      intro.textContent = T.intro + ' ·'; lab.textContent = T.view + ':'; tip.textContent = (T.tips[me.level] || T.tips.ALL).replace('{a}', (me.pair || [])[0] || 'noa').replace('{b}', (me.pair || [])[1] || 'julia');
+      intro.textContent = T.intro; lab.textContent = T.view + ':';
+      // The examples are buttons that ask Brisi (on a phone, the first three and the rest of the line in short)
+      const txt = (T.tips[me.level] || T.tips.ALL).replace('{a}', (me.pair || [])[0] || 'noa').replace('{b}', (me.pair || [])[1] || 'julia');
+      const qs = [...txt.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => m[1] || m[2]), head = txt.split(/["«]/)[0], tail = txt.slice(Math.max(txt.lastIndexOf('"'), txt.lastIndexOf('»')) + 1);
+      tip.innerHTML = ''; tip.append(head);
+      qs.slice(0, small ? 3 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
+        x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '10px 10px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
+        x.addEventListener('click', () => { if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
+      if (!small) tip.append(tail.replace(/^s*(([^)]*))/, ' ()'));
       b.hidden = folded;                                               // folded: only the button, never "Demo | Demo"
       fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
@@ -102,9 +112,12 @@ html = html.replace(/<\?!= include_\('(\w+)'\); \?>/g, (m, f) => read('src/' + f
 // Link preview (articles, chats): description and Open Graph, with a 1200 × 630 screenshot published next to the demo
 const SITE = 'https://lsaju.github.io/HelpDesk-Bot/';
 const DESC = 'Brisi, a rule-based help-desk assistant (no AI, no running cost) inside a sales dashboard: figures, rankings, comparisons and help in English and Spanish, with the same permissions as the screens. Fictitious data.';
+const ALT = 'The Sales Dashboard of a fictitious estate agency with Brisi open on the right, answering how much was billed last month with the figure and the change against last year.';
 const META = '\n<meta name="description" content="' + DESC + '">\n<meta property="og:type" content="website">\n<meta property="og:title" content="Brisi · help-desk assistant demo">' +
   '\n<meta property="og:description" content="' + DESC + '">\n<meta property="og:url" content="' + SITE + 'demo/">\n<meta property="og:image" content="' + SITE + 'assets/screenshots/00-og.png">' +
-  '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">';
+  '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' +
+  '\n<meta property="og:image:alt" content="' + ALT + '">\n<meta property="og:locale" content="en_GB">\n<meta property="og:locale:alternate" content="es_ES">' +
+  '\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image:alt" content="' + ALT + '">';
 const CSP = "default-src 'none'; script-src __SCRIPT_HASHES__; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
 const ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0e7c86"/><circle cx="11.5" cy="14" r="3" fill="#fff"/><circle cx="20.5" cy="14" r="3" fill="#fff"/><path d="M10 21q6 5 12 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>');
 html = html.replace('<meta charset="utf-8">', '');

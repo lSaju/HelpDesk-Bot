@@ -722,9 +722,9 @@
     if (/^(trend|best|record|share)$/.test(P.mode) && P.ent && entCount(P.ent) > 1) { const all = P.ent.agents.concat(P.ent.offices); dropped = all.slice(1).map(x => x.name); P.ent = { agents: all[0].kind === 'agent' ? [all[0]] : [], offices: all[0].kind === 'office' ? [all[0]] : [] }; }
     if (P.mode === 'multi' && P.ms && P.ms.length) P.m = P.ms[0];   // the first figure mentioned leads the conversation
     if ((P.mode === 'rank' || P.mode === 'best' || P.mode === 'trend' || P.mode === 'one') && !P.m) P.m = byKey('fees');   // never a figure without a metric
-    // In the first week of January "so far this year" is almost empty: a question with no period gets last year (and says so)
+    // In the first two weeks of January "so far this year" is almost empty: a question with no period gets last year (and says so)
     const t = today();
-    if (P.scope === scope0 && scope0.kind === 'ytd' && !scope0.explicit && !scope0.unknown && t.getMonth() === 0 && t.getDate() <= 7)
+    if (P.scope === scope0 && scope0.kind === 'ytd' && !scope0.explicit && !scope0.unknown && t.getMonth() === 0 && t.getDate() <= 14)
       P.scope = { year: t.getFullYear() - 1, months: null, label: String(t.getFullYear() - 1), kind: 'year', explicit: false, future: false, auto: true };
     const typed = (P.ent || EMPTY).agents.concat((P.ent || EMPTY).offices).filter(x => x.typed);
     const d = { type: 'figure', agg: P.agg || null, thr: P.thr || null, typed: typed.map(x => [x.typed, x.name]), mode: P.mode, m: P.m || null, ms: P.ms || null, gap: !!P.gap, asked: P.asked || 0, ent: P.ent || EMPTY, scope: P.scope, scope2: P.scope2 || null, by: P.by || 'agent', low: !!P.low, top: P.top || 5, zero: !!P.zero, quarter: !!P.quarter, dropped,
