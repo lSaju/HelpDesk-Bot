@@ -383,7 +383,7 @@ test('host app: English by default, Spanish on demand, error codes translated', 
   const PUB = run('publicConfig_()');
   assert.equal(App.lang, 'en');
   assert.equal(App.tr(PUB.appName), 'Sales Dashboard');
-  assert.equal(App.errorText('FORBIDDEN'), 'You do not have permission to see that data.');
+  assert.equal(App.errorText('FORBIDDEN'), 'You don’t have permission to see that data.');
   assert.equal(App.errorText('SOMETHING_ELSE'), App.errorText('INTERNAL'));
   assert.equal(App.TABS.map(t => t.title).join(), 'Summary,Ranking,Trend');
   App.onLang(l => seen.push(l));
@@ -570,7 +570,7 @@ test('changes read honestly: no −100 % for a zero, "=" only when the shown fig
   const z = A.delta({ unit: 'int' }, 0, 11); assert.doesNotMatch(z.text, /100/); assert.match(z.text, /down from 11/);
   assert.match(A.delta({ unit: 'int' }, 5, 0).text, /up from 0/);
   assert.match(A.delta({ unit: 'int' }, 7, 7).text, /^= unchanged/);
-  assert.match(A.delta({ unit: 'int' }, 90, 100).text, /^↘ −10\.0 %/, 'one decimal and a real minus sign');
+  assert.match(A.delta({ unit: 'int' }, 90, 100).text, /^↘ −10\.0%/, 'one decimal, a real minus sign, 10.0% in English');
   assert.match(A.fmt.int(-1234), /^−1,234$/); assert.equal(A.delta({ unit: 'int' }, 5, null), null, 'no comparison: nothing said');
   const p = A.delta({ unit: 'pct' }, 0.0416, 0.0414); assert.match(p.text, /\+0\.1 pts/, 'shown 4.2 % vs 4.1 % is not "the same"');
   assert.match(A.delta({ unit: 'pct' }, 0.04123, 0.04118).text, /^= /);

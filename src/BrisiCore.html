@@ -13,6 +13,7 @@
 .hb-head .hb-x { margin-left: auto; width: 36px; height: 36px; border: 0; background: none; cursor: pointer; font-size: 22px; line-height: 1; color: var(--ink, #303030); }
 .hb-head .hb-x:hover, .hb-head .hb-x:focus-visible { background: var(--surface-alt, #f4f4f4); }
 .hb-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+.hb-slot { display: contents; }
 .hb-msg { max-width: 88%; font-size: 14px; line-height: 20px; animation: hb-msg .22s ease-out both; overflow-wrap: anywhere; min-width: 0; }
 .hb-bub { min-width: 0; overflow-wrap: anywhere; }
 @keyframes hb-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -128,48 +129,49 @@
   const NA = v => v == null || (typeof v === 'number' && !isFinite(v));
   // Thousands always grouped (Spanish does not group 4-digit numbers by default: "1234" next to "12.345"), and a real minus sign
   const nf = (v, max, min) => new Intl.NumberFormat(loc(), { maximumFractionDigits: max, minimumFractionDigits: min || 0, useGrouping: 'always' }).format(v).replace(/^-/, '−');
+  const pctS = () => (kbLang() === 'es' ? ' %' : '%');             // 5.4% in English, 5,4 % in Spanish
   const fmt = {
     int: v => (NA(v) ? '–' : nf(v, 0)),
     dec: (v, d) => (NA(v) ? '–' : nf(v, d == null ? 1 : d)),
-    eur: v => (NA(v) ? '–' : nf(v, 0) + ' €'),
-    pct: v => (NA(v) ? '–' : nf(v * 100, 1, 1) + ' %'),
+    eur: v => (NA(v) ? '–' : kbLang() === 'es' ? nf(v, 0) + ' €' : nf(v, 0).replace(/^(−?)/, '$1€')),   // €284,250 in English, 284.250 € in Spanish
+    pct: v => (NA(v) ? '–' : nf(v * 100, 1, 1) + pctS()),
     days: v => (NA(v) ? '–' : nf(v, 0) + (kbLang() === 'es' ? ' días' : ' days')),
   };
 
   /* ---------- Texts (the project can override any of them with C.texts = { es: {...}, en: {...} }) ---------- */
   const UI = {
     en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', send: 'Send',
-      hello: 'Hi{who}! I am {bot}, your {app} assistant. Ask me what something means, how it is calculated, where to find it, or ask me for a figure.',
+      hello: 'Hi{who}! I’m {bot}, your {app} assistant. Ask me what something means, how it’s calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
-      what: 'What it is', how: 'How it is calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
+      what: 'What it’s', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
       thanks: 'You are welcome! Anything else?', bye: 'See you! I will be waiting at the bottom right.', general: 'General',
       fb_q: 'Is this what you were looking for?', fb_yes: 'Yes', fb_no: 'Not this', fb_thanks: 'Great, thanks!', fb_sorry: 'Sorry. What would you like to do?',
-      unsure: 'I am not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
+      unsure: 'I’m not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
       send_data: 'Send the question to the {support}', sent_data: 'I have opened an email to the {support} with your question. Check it and send it.',
       rep_intro: 'I will send the {support} your question, my answer, the context and our conversation ({n} messages). You will get a copy. Do you want to add a comment?', rep_ph: 'Comment (optional): what you expected, the figure you see on screen…', rep_send: 'Send to the {support}', rep_cancel: 'Cancel',
-      rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they will reply to you.', rep_fail: 'I could not send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I will not send it.', rep_demo: 'This is the demo, so nothing was sent. In the real app it goes to the {support} ({to}) with a copy to you ({cc}).', rep_hello: 'Hello, {support},',
+      rep_ok: 'Sent to the {support} ({to}). You have a copy in your inbox ({cc}); they’ll reply to you.', rep_fail: 'I couldn’t send it from the app ({e}). I can open it as an email draft in Gmail instead.', rep_gmail: 'Open in Gmail', rep_cancelled: 'OK, I won’t send it.', rep_demo: 'This is the demo, so nothing was sent. In the real app it goes to the {support} ({to}) with a copy to you ({cc}).', rep_hello: 'Hello, {support},',
       loading: 'Looking it up…', still: 'Still looking it up… the first query of the day can take up to a minute.', slow: 'I got no answer from the server. Try again in a moment; if it happens again, send it to the {support}.',
-      err: 'I could not get the figure right now. Try again in a moment.', err_user: 'I could not get that figure: {e}.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters',
-      e_RATE_LIMIT: 'you have sent several questions in a short time; try again later', e_NOT_CONFIGURED: 'sending to the {support} is not set up', e_EMPTY: 'the question is empty',
-      c_app: 'App', c_tab: 'Open screen', c_lang: 'Language', c_how: 'How {bot} understood it', c_figure: 'figure: {m} · period: {p}', c_help: 'help question → "{n}"',
+      err: 'I couldn’t get the figure right now. Try again in a moment.', err_user: 'I couldn’t get that figure: {e}.', caps_t: 'This is what I can do:', vs_ly: 'vs same period last year', filters: 'Filters',
+      e_RATE_LIMIT: 'you have sent several questions in a short time; try again later', e_NOT_CONFIGURED: 'sending to the {support} isn’t set up', e_EMPTY: 'the question is empty',
+      c_app: 'App', c_tab: 'Open screen', c_lang: 'Language', c_how: 'How {bot} understood it', c_figure: 'figure: {m} · period: {p}', c_help: 'help question → “{n}”',
       c_browser: 'Browser', c_user: 'User', c_access: 'access', c_when: 'Date and time', c_err: 'Technical error',
-      g_noans: '({bot} did not find an answer)', g_intro: 'I am writing because {bot}, the {app} assistant, could not answer the question below correctly. The context and the conversation history are attached so you can review it and improve its answers.',
+      g_noans: '({bot} didn’t find an answer)', g_intro: 'I’m writing because {bot}, the {app} assistant, couldn’t answer the question below correctly. The context and the conversation history are attached so you can review it and improve its answers.',
       g_q: 'QUESTION', g_c: 'COMMENT', g_a: 'ANSWER FROM {bot}', g_ctx: 'CONTEXT', g_h: 'CONVERSATION HISTORY', g_thanks: 'Many thanks. I look forward to your reply.', g_regards: 'Kind regards,',
       g_none: '(no messages)', g_cut: '(… {n} earlier messages left out for length)', g_subj: 'Unresolved question',
       same_ly: 'unchanged vs the same period last year', pp: 'pts', from_zero: 'up from 0 in the same period last year', to_zero: 'down from {n} in the same period last year', dialog: '{bot}, the assistant', input_label: 'Your question for {bot}',
-      e_NO_ACCESS: 'you do not have access to this app', e_INTERNAL: 'the server could not send it',
+      e_NO_ACCESS: 'you don’t have access to this app', e_INTERNAL: 'the server couldn’t send it',
       talk_how: 'All good, thanks{who}! Ready to look up any figure for you. What do you need?', talk_thanks: 'You are welcome! Anything else?', talk_bye: 'See you! I will be waiting at the bottom right.',
       talk_ack: 'Great! Anything else? Ask me for a figure, a ranking or what something means.', talk_no: 'OK. Whenever you need a figure or an explanation, just ask.',
-      talk_compliment: 'Thank you, that is kind! Shall I look up another figure?', talk_laugh: 'Glad to hear it! Shall I look up a figure for you?', talk_joke: 'I am better with figures than with jokes… although a closing with no fees would make me cry. Shall I look up a figure instead?',
+      talk_compliment: 'Thank you, that’s kind! Shall I look up another figure?', talk_laugh: 'Glad to hear it! Shall I look up a figure for you?', talk_joke: 'I’m better with figures than with jokes… although a closing with no fees would make me cry. Shall I look up a figure instead?',
       talk_weather: 'I only know the dashboard figures, not the weather. Ask me about leads, visits, listings, closings or fees.',
-      talk_bot: 'I am not a person: I am {bot}, a rule-based assistant (no AI) that runs in your browser and answers with the same data as the screens. For anything I cannot solve, I can pass your question to the {support}.',
-      talk_name: 'I am {bot}, the {app} assistant.', talk_rude: 'Sorry I did not help. Tell me in other words what you were looking for, or send it to the {support} and a person will answer you.',
-      talk_whose: 'Whose? Tell me the name, for example: "and Lucía?" or "and the Ribera office?".',
+      talk_bot: 'I’m not a person: I’m {bot}, a rule-based assistant (no AI) that runs in your browser and answers with the same data as the screens. For anything I can’t solve, I can pass your question to the {support}.',
+      talk_name: 'I’m {bot}, the {app} assistant.', talk_rude: 'Sorry I didn’t help. Tell me in other words what you were looking for, or send it to the {support} and a person will answer you.',
+      talk_whose: 'Whose? Tell me the name, for example: “and Lucía?” or “and the Ribera office?”.',
       talk_human: 'Of course. I can send your question to the {support} with our conversation, and a person will answer you by email:',
-      talk_confused: 'No problem. Ask me in your own words, for example:', talk_nonsense: 'I did not catch that. You can ask me, for example:',
-      talk_oos: 'That is outside what I know: I only answer about the {app} (its figures, what they mean and where to find them). Ask me, for example, “visits last month”.',
-      talk_url: 'I do not open links: I only answer with the figures of the {app}. Tell me in words what you need, for example “visits last month”.',
-      talk_advice: 'I do not give business advice, but I can show you the figures that help you decide: your conversion, your listing rate, your best month or how you compare with last year. For example: “how am I doing?”.' },
+      talk_confused: 'No problem. Ask me in your own words, for example:', talk_nonsense: 'I didn’t catch that. You can ask me, for example:',
+      talk_oos: 'That’s outside what I know: I only answer about the {app} (its figures, what they mean and where to find them). Ask me, for example, “visits last month”.',
+      talk_url: 'I don’t open links: I only answer with the figures of the {app}. Tell me in words what you need, for example “visits last month”.',
+      talk_advice: 'I don’t give business advice, but I can show you the figures that help you decide: your conversion, your listing rate, your best month or how you compare with last year. For example: “how am I doing?”.' },
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
@@ -353,8 +355,8 @@
   /* ---------- Floating Brisi ---------- */
   let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0;
   const FAB_TX = {
-    en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I am {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I am here if you need me', hi: 'Hi{who}! Need a figure?',
-      search: ['Looks like you are looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure does not add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
+    en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I’m {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I’m here if you need me', hi: 'Hi{who}! Need a figure?',
+      search: ['Looks like you’re looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure doesn’t add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
     es: { aria: 'Abrir {bot}, el asistente de {app}', intro: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Haz clic en mí y pregúntame cualquier cifra o duda.', hover: '¡Pregúntame!', back: 'Aquí sigo si me necesitas', hi: '¡Hola{who}! ¿Te busco alguna cifra?',
       search: ['Parece que buscas una cifra. ¿Te ayudo?'], think: ['¡Idea! Pregúntame cómo se calcula una cifra.'], point: ['Si una cifra no te cuadra, pregúntame.'], tap: ['Toc, toc… ¿Sigues ahí?'], stretch: ['Uf, cuántos datos hoy…'], wave: ['¡Hola{who}! ¿Te busco alguna cifra?'] },
   };
@@ -928,20 +930,31 @@
   const remember = (who, text) => { text = String(text || '').replace(/\s+/g, ' ').trim(); if (text) { HISTORY.push({ t: hhmm(), who, text }); if (HISTORY.length > 80) HISTORY.shift(); } };
   const scroll = () => { log.scrollTop = log.scrollHeight; };
   let waitTimer = 0, waitTimer2 = 0;
+  // Questions typed while an answer is still coming wait their turn: each answer goes right under its own question
+  let SLOT = null, BUSY = false; const QUEUE = [];
+  const host = () => (SLOT && SLOT.isConnected ? SLOT : log);
+  function settle() { if (!BUSY) return; BUSY = false; SLOT = null; pump(); }
+  function pump() {
+    if (BUSY) return;
+    const job = QUEUE.shift();
+    if (!job) { log.removeAttribute('aria-busy'); return; }
+    BUSY = true; SLOT = job.slot; log.setAttribute('aria-busy', 'true');
+    answerNow(job.q);
+  }
   function showWait() {
-    if (log.querySelector('.hb-wait')) return;
+    if (host().querySelector('.hb-wait')) return;
     const t = el('small', { class: 'hb-wait-t', style: 'margin-left:8px;color:var(--ink-muted,#5e6b72)', text: ui('loading') });
     const bub = el('div', { class: 'hb-bub' }, [el('span', { class: 'hb-typing', 'aria-hidden': 'true' }, [el('i'), el('i'), el('i')]), t]);
-    log.appendChild(el('div', { class: 'hb-msg hb-bot hb-wait' }, [avatar('think'), bub])); scroll();
+    host().appendChild(el('div', { class: 'hb-msg hb-bot hb-wait' }, [avatar('think'), bub])); scroll();
     clearTimeout(waitTimer); clearTimeout(waitTimer2);
     waitTimer = setTimeout(() => { t.textContent = ui('still'); }, 25000);
-    waitTimer2 = setTimeout(() => { if (log.querySelector('.hb-wait')) { hideWait(); LAST_ERR = 'No answer from the server in 4 min'; bot(el('p', { text: ui('slow') })); } }, 240000);
+    waitTimer2 = setTimeout(() => { if (log.querySelector('.hb-wait')) { hideWait(); LAST_ERR = 'No answer from the server in 4 min'; bot(el('p', { text: ui('slow') })); settle(); } }, 240000);
   }
   function hideWait() { clearTimeout(waitTimer); clearTimeout(waitTimer2); log.querySelectorAll('.hb-wait').forEach(e => e.remove()); }
   function bot(content) {
     hideWait();
     const bub = el('div', { class: 'hb-bub' }); [].concat(content).forEach(c => c && bub.appendChild(typeof c === 'string' ? el('p', { text: c }) : c));
-    log.appendChild(el('div', { class: 'hb-msg hb-bot' }, [avatar(), bub])); scroll();
+    host().appendChild(el('div', { class: 'hb-msg hb-bot' }, [avatar(), bub])); scroll();
     remember('bot', bub.innerText || bub.textContent);
   }
   function user(text) { log.appendChild(el('div', { class: 'hb-msg hb-user', text })); scroll(); remember('user', text); }
@@ -949,7 +962,7 @@
     hideWait(); if (!list || !list.length) return;
     const box = el('div', { class: 'hb-chips' });
     list.forEach(c => { const b = el('button', { class: 'hb-chip', type: 'button', text: c.label }); b.addEventListener('click', () => { box.remove(); c.run(); if (input) input.focus(); }); box.appendChild(b); });
-    log.appendChild(box); scroll();
+    host().appendChild(box); scroll();
   }
   function oops(err) {
     const msg = String((err && (err.message || err)) || 'error').slice(0, 300);
@@ -959,10 +972,11 @@
     const q = (HISTORY.filter(h => h.who === 'user').slice(-1)[0] || {}).text || '';
     LAST = { q, a: '' };
     chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]);
+    settle();
   }
   window.addEventListener('unhandledrejection', evt => { if (log && log.querySelector('.hb-wait')) oops(evt.reason); });
   const mailLink = () => '<a href="mailto:' + encodeURIComponent(MAIL()).replace(/%40/g, '@') + '">' + esc(MAIL()) + '</a>';
-  function think(fn) { showWait(); setTimeout(() => { try { fn(); } catch (err) { oops(err); } }, 0); }   // no artificial delay: answers as soon as it can
+  function think(fn) { showWait(); setTimeout(() => { try { fn(); } catch (err) { oops(err); } if (!host().querySelector('.hb-wait')) settle(); }, 0); }   // no artificial delay: answers as soon as it can
   function goButton(tab, preset) {
     if (!tab || !C.go || !(C.tabs || []).some(t => t.id === tab) || (C.canGo && !C.canGo(tab))) return null;   // never a button to a screen this user does not have
     const b = el('button', { class: 'hb-go', type: 'button', text: ui('go', { tab: tabName(tab) }) + ' →' });
@@ -989,7 +1003,8 @@
     if (!compare) return { cls: (m.lower ? value < 0 : value > 0) ? 'hb-up' : 'hb-down', text: '↗ ' + ui('from_zero') };
     if (!value) return { cls: m.lower ? 'hb-up' : 'hb-down', text: '↘ ' + ui('to_zero').replace('{n}', f(compare)) };
     const d = (value - compare) / Math.abs(compare);
-    return { cls: (m.lower ? d < 0 : d > 0) ? 'hb-up' : 'hb-down', text: (d > 0 ? '↗ +' : '↘ ') + nf(d * 100, 1, 1) + ' %' + ly };
+    if (Math.round(d * 1000) === 0) return { cls: 'hb-same', text: '≈ ' + ui('same_ly') + ' (' + f(compare) + ')' };   // +0.0 % is not a rise
+    return { cls: (m.lower ? d < 0 : d > 0) ? 'hb-up' : 'hb-down', text: (d > 0 ? '↗ +' : '↘ ') + nf(d * 100, 1, 1) + pctS() + ly };
   }
   function figureAnswer(m, scope, v, x) {
     x = x || {};
@@ -1022,22 +1037,24 @@
   function feedback(q) {
     log.querySelectorAll('.hb-fb').forEach(e => e.remove());
     LAST = { q, a: lastBotText() };
-    const row = el('div', { class: 'hb-fb hb-chips', style: 'font-size:12px;color:var(--ink-muted,#5e6b72);display:flex;gap:6px;align-items:center;flex-wrap:wrap' });
-    const yes = el('button', { class: 'hb-chip', type: 'button', text: ui('fb_yes') }), no = el('button', { class: 'hb-chip', type: 'button', text: ui('fb_no') });
-    yes.addEventListener('click', () => { row.innerHTML = ''; row.appendChild(el('span', { text: ui('fb_thanks') })); input.focus(); });
+    const row = el('div', { class: 'hb-fb hb-chips', 'aria-live': 'off', style: 'font-size:12px;color:var(--ink-muted,#5e6b72);display:flex;gap:6px;align-items:center;flex-wrap:wrap' });
+    const yes = el('button', { class: 'hb-chip', type: 'button', text: ui('fb_yes'), 'data-ui': 'fb_yes' }), no = el('button', { class: 'hb-chip', type: 'button', text: ui('fb_no'), 'data-ui': 'fb_no' });
+    yes.addEventListener('click', () => { row.innerHTML = ''; row.appendChild(el('span', { text: ui('fb_thanks'), 'data-ui': 'fb_thanks' })); input.focus(); });
     no.addEventListener('click', () => { row.remove(); user(ui('fb_no')); notThis(q); });
-    row.append(el('span', { text: ui('fb_q') }), yes, no); log.appendChild(row); scroll();
+    row.append(el('span', { text: ui('fb_q'), 'data-ui': 'fb_q' }), yes, no); host().appendChild(row); scroll();
+    settle();
   }
   function notThis(q, best) {
     const it = intentOf(q), shown = LAST && LAST.a;
     if (C.onMiss) { try { C.onMiss(q, best ? 'unsure' : 'not_this'); } catch (e) { /* learning is optional: never break the chat */ } }
     bot(el('p', { text: best ? ui('unsure') : ui('fb_sorry') }));
-    const alts = search(it.n, it).filter(r => r.s >= 2.5 && (!shown || shown.indexOf(pick(r.x.e.title, kbLang())) < 0)).slice(0, best ? 1 : 2);
+    const seen = new Set(), alts = search(it.n, it).filter(r => { const t = pick(r.x.e.title, kbLang()); if (r.s < 2.5 || (shown && shown.indexOf(t) >= 0) || seen.has(t)) return false; seen.add(t); return true; }).slice(0, best ? 1 : 2);
     const acts = alts.map(r => ({ label: ui('maybe', { t: pick(r.x.e.title, kbLang()) }), run: () => { user(pick(r.x.e.title, kbLang())); answer(r.x.e, it); feedback(q); } }));
     acts.push({ label: ui('fb_rephrase'), run: () => { bot(el('p', { text: ui('fb_rephrase_t') })); input.focus(); } });
     acts.push({ label: ui('send_data') + ' →', run: () => sendToData(q) });
     chips(acts);
-    const first = log && log.lastChild && log.lastChild.querySelector && log.lastChild.querySelector('.hb-chip'); if (first && !best) first.focus();
+    const h = host(), first = h && h.lastChild && h.lastChild.querySelector && h.lastChild.querySelector('.hb-chip'); if (first && !best) first.focus();
+    settle();
   }
   /** How Brisi understood the question, for the support team: the figure and period, or the help search it ran. */
   function understood(it, m) {
@@ -1186,6 +1203,10 @@
   function ask(q) {
     log.querySelectorAll('.hb-fb').forEach(e => e.remove());
     user(q);
+    const slot = el('div', { class: 'hb-slot' }); log.appendChild(slot);
+    QUEUE.push({ q, slot }); pump();
+  }
+  function answerNow(q) {
     let d; try { d = decide(q); } catch (err) { return oops(err); }
     if (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx)) CTX = d.ctx;   // a general help card keeps the conversation's figure context
     think(() => {
@@ -1198,7 +1219,7 @@
         answer(d.e, it);
         if (d.send) { LAST = { q, a: lastBotText() }; chips([{ label: ui('send_data') + ' →', run: () => sendToData(q) }]); return; }   // a problem to report: straight to the send button
         if (d.rel.length) {
-          log.appendChild(el('div', { class: 'hb-chips', style: 'font-size:12px;color:var(--ink-muted,#5e6b72)', text: ui('also') }));
+          host().appendChild(el('div', { class: 'hb-chips', style: 'font-size:12px;color:var(--ink-muted,#5e6b72)', text: ui('also'), 'data-ui': 'also' }));
           chips(d.rel.map(e => ({ label: pick(e.title, kbLang()) + (e.tab !== 'general' ? ' · ' + tabName(e.tab) : ''), run: () => { user(pick(e.title, kbLang())); answer(e, it); } })));
         }
         return feedback(q);
@@ -1222,6 +1243,7 @@
     input.placeholder = ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
     if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
+    if (log) log.querySelectorAll('[data-ui]').forEach(x => { x.textContent = ui(x.getAttribute('data-ui')); });   // "Was this helpful?" follows a language switch
   }
   const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select, a[href], [tabindex]:not([tabindex="-1"])';
   function build() {

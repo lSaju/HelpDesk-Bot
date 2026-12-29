@@ -19,9 +19,9 @@ window.App = (function () {
       loading: 'Loading…', vs_ly: 'vs last year', same_ly: 'same as last year', new_ly: 'up from 0 last year', none_ly: 'down from {n} last year', pts: 'pts', range: 'From {from} to {to}.', ly: 'last year', ties: 'Ties share a position (1, 1, 3…).',
       trend_note: '{m} by month in {y} (colour) and last year (grey).', in_progress: '{m} is still in progress.', all_agents: 'All', period: 'Period', clear: 'Remove the period filter',
       no_rows: 'No data for these filters.', month_h: 'Month', nav: 'Screens', lang: 'Language',
-      errors: { NO_ACCESS: 'You do not have access to this app.', FORBIDDEN: 'You do not have permission to see that data.', UNKNOWN_AGENT: 'I do not know that agent.', AGENT_NOT_IN_OFFICE: 'That agent does not work in that office: pick All in Office, or the agent’s own office.',
-        UNKNOWN_METRIC: 'I do not know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
-        INTERNAL: 'I could not calculate the figure. If it happens again, tell the Analytics Team.' } },
+      errors: { NO_ACCESS: 'You don’t have access to this app.', FORBIDDEN: 'You don’t have permission to see that data.', UNKNOWN_AGENT: 'I don’t know that agent.', AGENT_NOT_IN_OFFICE: 'That agent doesn’t work in that office: pick All in Office, or the agent’s own office.',
+        UNKNOWN_METRIC: 'I don’t know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
+        INTERNAL: 'I couldn’t calculate the figure. If it happens again, tell the Analytics Team.' } },
     es: { tabs: { summary: 'Resumen', ranking: 'Ranking', trend: 'Evolución' }, levels: { ALL: 'Dirección (todo)', OFFICE: 'Responsable de oficina', AGENT: 'Agente' },
       metrics: { leads: 'Leads', visits: 'Visitas', valuations: 'Valoraciones', listings: 'Captaciones', offers: 'Ofertas', closings: 'Cierres', fees: 'Honorarios',
         avg_fee: 'Ticket medio', conversion: 'Conversión visita → cierre', listing_rate: 'Tasa de captación' },
@@ -51,7 +51,10 @@ window.App = (function () {
   const loc = () => (lang === 'es' ? 'es-ES' : 'en-GB');
   // Thousands always grouped (Spanish does not group 4-digit numbers by default) and a real minus sign
   const num = (v, max, min) => new Intl.NumberFormat(loc(), { maximumFractionDigits: max, minimumFractionDigits: min || 0, useGrouping: 'always' }).format(v).replace(/^-/, '−');
-  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? num(Math.round(v), 0) + ' €' : u === 'pct' ? num(v * 100, 1, 1) + ' %' : num(Math.round(v), 0);   // ratios always with one decimal: 4,0 % next to 4,2 %
+  // English writes €284,250 and 5.4%; Spanish 284.250 € and 5,4 %
+  const pctS = () => (lang === 'es' ? ' %' : '%');
+  const eur = v => (lang === 'es' ? num(Math.round(v), 0) + ' €' : num(Math.round(v), 0).replace(/^(−?)/, '$1€'));
+  const fmt = (v, u) => v == null ? '–' : u === 'eur' ? eur(v) : u === 'pct' ? num(v * 100, 1, 1) + pctS() : num(Math.round(v), 0);   // ratios always with one decimal: 4,0 % next to 4,2 %
   const metricLabel = k => t().metrics[k] || k;
   /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
   function change(m, v, ly) {
@@ -66,7 +69,8 @@ window.App = (function () {
     if (!ly) return { cls: 'up', html: esc(T.new_ly) };
     if (!v) return { cls: 'down', html: esc(T.none_ly.replace('{n}', fmt(ly, m.unit))) };
     const d = (v - ly) / Math.abs(ly) * 100;
-    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + num(Math.abs(d), 1, 1) + ' % ' + esc(T.vs_ly) };
+    if (Math.round(d * 10) === 0) return { cls: 'same', html: '≈ ' + esc(T.same_ly) };   // +0.0 % is not a rise: about the same
+    return { cls: d > 0 ? 'up' : 'down', html: (d > 0 ? '+' : '−') + num(Math.abs(d), 1, 1) + pctS() + ' ' + esc(T.vs_ly) };
   }
   const dateText = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : String(iso || ''); };
   /** Text for a server error code ({ error: CODE }) in the current language. */
