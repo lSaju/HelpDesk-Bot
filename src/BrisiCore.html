@@ -415,7 +415,7 @@
     what: /\b(que (es|son|significa|significan|quiere decir|incluye|cuenta)|significa|definicion|what (is|are|does|do|s)|meaning|define|counts? as|cuenta como|se considera|what counts|includes?|incluye|difference|diferencia)\b/,
     data: /\b(cuant[oa]s?|how (many|much)|dime (el|la|los|las) (cifra|numero|total)|que (cifra|numero|total)|numero (de|total)|number of)\b/,
     hello: /^(hola|buenas|buenos dias|buenas tardes|hello|hi|hey|bon dia|ola)\b/,
-    caps: /\b(que (sabes|puedes) hacer|que haces|en que (me )?(puedes )?ayudar|como funcionas|quien eres|que (te )?puedo preguntar(te)?|que se te puede preguntar|dame ejemplos|what can you do|who are you|what can i ask|what do you know|give me examples|how do you work|para que sirves|what are you for|me puedes ayudar|puedes ayudarme|me ayudas|can you help( me)?|could you help( me)?)\b|^(help|ayuda|ayudame|help me|i need help|necesito ayuda|socorro|menu|options|opciones|info)( please| porfavor| brisi)?$/,
+    caps: /\b(que (sabes|puedes) hacer|what (sort|kind|type)s? of (things|questions|stuff) (can|do|could) (you|i)( \w+)?|que (tipo|clase) de (cosas|preguntas) (puedes|sabes|te puedo|se te pueden)|que haces|en que (me )?(puedes )?ayudar|como funcionas|quien eres|que (te )?puedo preguntar(te)?|que se te puede preguntar|dame ejemplos|what can you do|who are you|what can i ask|what do you know|give me examples|how do you work|para que sirves|what are you for|me puedes ayudar|puedes ayudarme|me ayudas|can you help( me)?|could you help( me)?)\b|^(help|ayuda|ayudame|help me|i need help|necesito ayuda|socorro|menu|options|opciones|info)( please| porfavor| brisi)?$/,
     thanks: /\b(gracias|thanks|thank you|merci|grazie|obrigad)/,
     bye: /\b(adios|hasta luego|bye|goodbye|see you|chao|ciao)\b/,
   };
@@ -805,7 +805,7 @@
       const d = new Date(T0); d.setDate(d.getDate() - ((d.getDay() - wd + 7) % 7));
       if (has(/ (last|previous|pasado|anterior) / ) && !has(/ (last|past) (week|semana) /) && T0 - d < 2 * 864e5) d.setDate(d.getDate() - 7);   // "el lunes pasado" said on Tuesday is last week's Monday, not yesterday
       else if (has(/ (last|previous|pasado|anterior) /) && has(new RegExp(' (last|previous) (' + WD[wd].join('|') + ') | (' + WD[wd].join('|') + ') (pasado|anterior) '))) { if (+d === +T0) d.setDate(d.getDate() - 7); }
-      const wdName = (es ? WD[wd][0] : WD[wd][1].charAt(0).toUpperCase() + WD[wd][1].slice(1)) + ' ' + short(d);
+      const wdName = (es ? ({ miercoles: 'miércoles', sabado: 'sábado' }[WD[wd][0]] || WD[wd][0]) : WD[wd][1].charAt(0).toUpperCase() + WD[wd][1].slice(1)) + ' ' + short(d);
       if (has(/ (since|desde|from|a partir del?) /)) return out(d, T0, lab(wdName, 'since {s}', 'desde el {s}'), 'range');
       return out(d, d, wdName, 'day', { weekday: true });
     }
