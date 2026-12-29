@@ -62,15 +62,21 @@
     'screen page tab figure figures number numbers total far up down more less over per same other another vs versus team data question answer ' +
     'change changed website logo first second third new old good bad better worse high low big small right wrong long time times day days hour hours ' +
     'one two three four five six seven eight nine ten twenty thirty uno dos tres cuatro cinco seis siete ocho nueve diez veinte treinta ' +
-    'entero entera enteros enteras completo completa completos completas').split(' ');
+    'entero entera enteros enteras completo completa completos completas ' +
+    // words that look like a dashboard word but are not one: "instrucciones" (of a prompt) is not "instructions" (UK for listings)
+    'anteayer antier antepasada antepasado quincena quincenas pascua easter navidad christmas mediados principios finales verano invierno primavera otono ' +
+    'instrucciones instruccion reglas normas telefono movil direccion sueldo salario nomina ' +
+    'arras juntas juntos juntas suma diferencia reves inverso dos ambas ambos excepto salvo quitando black friday puente santa boxing').split(' ');
   const KNOWN = new Set(DOMAIN.concat(COMMON, ['ytd']));
+  /** The words of a regular expression's source, without its escapes ("\\bcan t" is "can", not "bcan"). */
+  const wordsOf = rx => (rx.source.replace(/\\[a-zA-Z]/g, ' ').match(/[a-z]{3,}/g) || []);
 
   // Abbreviations and chat forms (one word → another). Spanish and English share the table: no clashes.
   const ABBR = {
     howmany: 'how many', howmuch: 'how much', whats: 'what is', hows: 'how is', wheres: 'where is', whos: 'who is', u: 'you', ur: 'your', r: 'are',
     thx: 'thanks', ty: 'thanks', plz: '', pls: '', please: '', asap: '', btw: '', yr: 'year', mth: 'month', mo: 'month', wk: 'week', yday: 'yesterday', tmrw: 'tomorrow',
     avg: 'average', approx: '', no: 'no', mtd: 'this month', qtd: 'this quarter', lst: 'last', mnth: 'month', mnths: 'months', yest: 'yesterday',
-    hon: 'honorarios', capt: 'captaciones', conv: 'conversion', fy: 'year', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
+    hon: 'honorarios', fact: 'facturacion', facturac: 'facturacion', tkt: 'ticket', tckt: 'ticket', rev: 'revenue', revs: 'revenue', comm: 'commission', comms: 'commissions', capt: 'captaciones', conv: 'conversion', fy: 'year', q: 'que', k: 'que', ke: 'que', qe: 'que', m: 'me', xq: 'porque', pq: 'porque', porq: 'porque', xk: 'porque', tb: 'tambien', tmb: 'tambien', tbn: 'tambien', tamb: 'tambien',
     d: 'de', dl: 'del', x: 'por', xa: 'para', pa: 'para', cn: 'con', sn: 'son', n: 'en', nº: 'numero', num: 'numero', nro: 'numero', cuant: 'cuanto', cuants: 'cuantos',
     hemo: 'hemos', tamos: 'estamos', toy: 'estoy', ta: 'esta', tan: 'estan', toi: 'estoy', porfa: '', porfi: '', plis: '', xfa: '', xfavor: '',
     anio: 'ano', anyo: 'ano', anyos: 'anos', anios: 'anos', 'ano': 'ano', pf: '', bn: 'bien', mxo: 'mucho', mucho: 'mucho',
@@ -155,7 +161,7 @@
     [/\b(compared (to|with)|in comparison (to|with)|against|versus|v s)\b/g, 'vs'],
     // ---- Spanish
     // "a captado", "an entrado", "e hecho", "emos vendido": the auxiliary verb written without h
-    [/\b(a|e|an|emos|abeis|as)\s+(?=[a-z]+(ado|ados|ido|idos|cho|isto|uesto)\b)/g, (m, a) => ({ a: 'ha ', e: 'he ', an: 'han ', emos: 'hemos ', abeis: 'habeis ', as: 'has ' }[a])],
+    [/\b(a|e|an|emos|abeis|as)\s+(?!(mediados|finales|principios|lado|todo|cuanto|dos|grado)\b)(?=[a-z]+(ado|ados|ido|idos|cho|isto|uesto)\b)/g, (m, a) => ({ a: 'ha ', e: 'he ', an: 'han ', emos: 'hemos ', abeis: 'habeis ', as: 'has ' }[a])],
     // how many flats / houses / properties have we sold = number of closings (not fees)
     [/\b(cuant[oa]s|numero de|n de|total de)\s+(pisos|casas|inmuebles|propiedades|viviendas|operaciones|ventas|unidades)\s+(se\s+)?(han|hemos|has|he|ha|habeis|hayamos|hemos)?\s*(vendido|vendidos|cerrado|cerrados|firmado|firmados|escriturado|escriturados)\b/g, 'cuantos cierres'],
     [/\b(pisos|casas|inmuebles|propiedades|viviendas|unidades)\s+(vendid[oa]s|cerrad[oa]s|escriturad[oa]s|firmad[oa]s)\b/g, 'cierres'],
@@ -211,12 +217,13 @@
     [/\b(navidades|navidad|christmas|xmas)\b/g, 'diciembre'],
   ];
   // The words in these phrases are known too (they are not "corrected")
-  PHRASES.forEach(([rx]) => (rx.source.match(/[a-z]{3,}/g) || []).forEach(w => KNOWN.add(w)));
+  PHRASES.forEach(([rx]) => wordsOf(rx).forEach(w => KNOWN.add(w)));
   ('viewings viewing listings closings closing offers offer valuations valuation portfolio targets target share sales rentals revenue sources source agents agent teams team ' +
     'conversion login fees average price reductions withdrawn units new build second funnel market').split(' ').forEach(w => KNOWN.add(w));
 
   /** Normalises a question already passed through norm() (lowercase, no accents). extra(w) = known proper name. */
   function canon(n, extra) {
+    if (/^\s*ta\s*$/.test(String(n || ''))) return 'thanks';           // British "ta" = thanks (otherwise "ta" is Spanish chat for "esta")
     let words = String(n || '').split(' ').filter(Boolean).map(w => {
       if (!/([a-z])\1{2,}/.test(w)) return w;
       const two = w.replace(/([a-z])\1{2,}/g, '$1$1');
@@ -240,7 +247,7 @@
     o = o || {};
     (o.words || []).forEach(w => { w = String(w).toLowerCase(); KNOWN.add(w); const k = pkey(w); if (!KEYS[k]) KEYS[k] = w; });
     KEYLIST = Object.keys(KEYS);
-    (o.phrases || []).slice().reverse().forEach(p => { PHRASES.unshift(p); (p[0].source.match(/[a-z]{3,}/g) || []).forEach(w => KNOWN.add(w)); });
+    (o.phrases || []).slice().reverse().forEach(p => { PHRASES.unshift(p); wordsOf(p[0]).forEach(w => KNOWN.add(w)); });
   }
 
   window.VNLU = { canon, pkey, correct, extend, KNOWN };
