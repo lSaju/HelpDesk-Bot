@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eCfp1FaIaphALnPecsmo5cjZkwpgZ8PrrMF+61MB/Yg=' 'sha256-9oOHxGHneKHkw7Rs+nXA3OFR0xEC7pojvow1JY7hLOE=' 'sha256-MxYw/TqCOy7Mi+22Mzf0S7xHTxsN/Mpt9XtjH71SNFc=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-xr8gwyCfq+aG9xkJkv7NvQD0LinD/1YFaErKId50oFg=' 'sha256-VmSPsVqwcd8Z2CCnkNOQbiVefG7kKCXRXyc7F6gdSN4=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-ncs1E5tTPCRfWGV9EaZU9eILo5Nxyg7ZP4t+DLSQljY=' 'sha256-FyH1MaIDGCofLQ02TxVmNnbcQ97eSNsQ/fW/PEg/EUw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eCfp1FaIaphALnPecsmo5cjZkwpgZ8PrrMF+61MB/Yg=' 'sha256-9oOHxGHneKHkw7Rs+nXA3OFR0xEC7pojvow1JY7hLOE=' 'sha256-MxYw/TqCOy7Mi+22Mzf0S7xHTxsN/Mpt9XtjH71SNFc=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-xr8gwyCfq+aG9xkJkv7NvQD0LinD/1YFaErKId50oFg=' 'sha256-VmSPsVqwcd8Z2CCnkNOQbiVefG7kKCXRXyc7F6gdSN4=' 'sha256-/TpdO/5bP+5GP2qoUZ5skEF3x+zZVmVd/tCok+2QKH8=' 'sha256-ncs1E5tTPCRfWGV9EaZU9eILo5Nxyg7ZP4t+DLSQljY=' 'sha256-RO6ZgU7h2etxf4cvXm0P3LI+rVki+1ZYLR6Ir4kSp8k='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -3971,7 +3971,7 @@ window.App = (function () {
     if (!n) return null;
     let m = metricIn(n), e = entities(n);
     let scope0 = period(n);
-    const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
+    const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || OVERVIEW2.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
     // Help questions go to the knowledge base: how it is calculated, where it is, what it means, how to do something
     const route = ROUTES.find(r => r[0].test(n) && (r[1] !== 'gen_refresh' || (m && !GAP.test(n))));
     if (route && !(route[1] === 'gen_support' && route[2] && /\b(how|como)\b/.test(n) && m)) return { type: 'card', id: route[1], send: !!route[2] };
@@ -4289,8 +4289,10 @@ window.App = (function () {
         let zero = 0;
         if (d.zero) rows = rows.filter(r => r.value === 0);
         else if (!d.low) { const nz = rows.filter(r => r.value); zero = rows.length - nz.length; rows = nz; }
-        const tiedOut = rows.slice(d.top).filter(r => rows[d.top - 1] && r.value === rows[d.top - 1].value);
-        rows = rows.slice(0, d.top + (tiedOut.length <= 3 ? tiedOut.length : 0));   // a tie at the cut-off is shown (up to 3 more), or said
+        // "who is struggling" in an office of 5 lists the bottom 3, not everyone (best first at the end)
+        const cut = d.low && !d.asked && !d.zero && d.by === 'agent' && total > 3 && total <= d.top ? 3 : d.top;
+        const tiedOut = rows.slice(cut).filter(r => rows[cut - 1] && r.value === rows[cut - 1].value);
+        rows = rows.slice(0, cut + (tiedOut.length <= 3 ? tiedOut.length : 0));   // a tie at the cut-off is shown (up to 3 more), or said
         const who = d.by === 'office' ? say('office', 'oficina') : say('agent', 'agente'), whoP = d.by === 'office' ? say('offices', 'oficinas') : say('agents', 'agentes');
         const extra = [];
         if (!rows.length) extra.push(d.zero ? say('Everyone has at least one: nobody is at 0 in ' + lab(m).toLowerCase() + ' in this period.', 'Todos tienen al menos una: nadie está a 0 en ' + lab(m).toLowerCase() + ' en este periodo.')

@@ -231,7 +231,7 @@
     if (!n) return null;
     let m = metricIn(n), e = entities(n);
     let scope0 = period(n);
-    const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
+    const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || OVERVIEW2.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
     // Help questions go to the knowledge base: how it is calculated, where it is, what it means, how to do something
     const route = ROUTES.find(r => r[0].test(n) && (r[1] !== 'gen_refresh' || (m && !GAP.test(n))));
     if (route && !(route[1] === 'gen_support' && route[2] && /\b(how|como)\b/.test(n) && m)) return { type: 'card', id: route[1], send: !!route[2] };
@@ -549,8 +549,10 @@
         let zero = 0;
         if (d.zero) rows = rows.filter(r => r.value === 0);
         else if (!d.low) { const nz = rows.filter(r => r.value); zero = rows.length - nz.length; rows = nz; }
-        const tiedOut = rows.slice(d.top).filter(r => rows[d.top - 1] && r.value === rows[d.top - 1].value);
-        rows = rows.slice(0, d.top + (tiedOut.length <= 3 ? tiedOut.length : 0));   // a tie at the cut-off is shown (up to 3 more), or said
+        // "who is struggling" in an office of 5 lists the bottom 3, not everyone (best first at the end)
+        const cut = d.low && !d.asked && !d.zero && d.by === 'agent' && total > 3 && total <= d.top ? 3 : d.top;
+        const tiedOut = rows.slice(cut).filter(r => rows[cut - 1] && r.value === rows[cut - 1].value);
+        rows = rows.slice(0, cut + (tiedOut.length <= 3 ? tiedOut.length : 0));   // a tie at the cut-off is shown (up to 3 more), or said
         const who = d.by === 'office' ? say('office', 'oficina') : say('agent', 'agente'), whoP = d.by === 'office' ? say('offices', 'oficinas') : say('agents', 'agentes');
         const extra = [];
         if (!rows.length) extra.push(d.zero ? say('Everyone has at least one: nobody is at 0 in ' + lab(m).toLowerCase() + ' in this period.', 'Todos tienen al menos una: nadie está a 0 en ' + lab(m).toLowerCase() + ' en este periodo.')
