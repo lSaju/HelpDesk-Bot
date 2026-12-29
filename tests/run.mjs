@@ -192,6 +192,16 @@ test('no access: foreign or unknown domain, no email', () => {
   as('unknown@brisahomes.example'); assert.equal(run('getSummary({ year: 2025 })').error, 'NO_ACCESS');
   as(''); assert.equal(run('getBootstrap()').error, 'NO_ACCESS');
 });
+test('ACCESS, ADMINS and ALLOWED_DOMAINS are read in lowercase without spaces; a duplicated address gets no access', () => {
+  const R = () => run('getSummary({ year: 2025 })');
+  assert.ok(!withAccess(' Mixed.Case@BrisaHomes.example ', { level: 'ALL' }, () => { as('mixed.case@brisahomes.example'); return R().error; }), 'the configured address works whatever its case');
+  run('BRISI_CONFIG.ACCESS["dup@brisahomes.example"] = { level: "AGENT", agent: "A06" }; BRISI_CONFIG.ACCESS["DUP@brisahomes.example"] = { level: "ALL" }; getConfig_.memo = null;');
+  try { as('dup@brisahomes.example'); assert.equal(R().error, 'NO_ACCESS'); } finally { run('delete BRISI_CONFIG.ACCESS["dup@brisahomes.example"]; delete BRISI_CONFIG.ACCESS["DUP@brisahomes.example"]; getConfig_.memo = null;'); }
+  const back = run('JSON.stringify([BRISI_CONFIG.ALLOWED_DOMAINS, BRISI_CONFIG.ADMINS])');
+  run('BRISI_CONFIG.ALLOWED_DOMAINS = [" @BrisaHomes.Example "]; BRISI_CONFIG.ADMINS = [" Data@BrisaHomes.example"]; getConfig_.memo = null;');
+  try { assert.deepEqual(JSON.parse(run('JSON.stringify([getConfig_().ALLOWED_DOMAINS, getConfig_().ADMINS])')), [['brisahomes.example'], ['data@brisahomes.example']]); }
+  finally { const [d, a] = JSON.parse(back); run('BRISI_CONFIG.ALLOWED_DOMAINS = ' + JSON.stringify(d) + '; BRISI_CONFIG.ADMINS = ' + JSON.stringify(a) + '; getConfig_.memo = null;'); }
+});
 test('fail-closed: unknown level, office or agent missing or wrong → no access (never "everything")', () => {
   const R = () => run('getSummary({ year: 2025 })').error;
   assert.equal(withAccess('x@brisahomes.example', { level: 'SUPER' }, R), 'NO_ACCESS');
@@ -318,6 +328,12 @@ test('email: links from the browser are defanged; what the server checked is apa
   assert.ok(!/www\.bad|ftp:\/\/|files\.host\.de|banco\.cat/.test(m3.body), m3.body);
   assert.match(m3.body, /www\[\.\]bad-site\[\.\]guru/); assert.match(m3.body, /fxp:\/\/files\[\.\]host\[\.\]de/);
   assert.match(m.htmlBody, /Checked by the server/); assert.match(m.htmlBody, /Reported by the browser \(not verified\)/);
+  // Round 3: any ending, IPs, mailto/javascript, protocol-relative links and invisible characters
+  S.REP4 = { q: 'go to evil.zone, my.brand-new.photography, 192.168.0.1, mailto:x@y.ch, javascript:alert(1), //cdn.host.tld/a and pay\u200bpal.com or \u202emoc.lapyap', answer: 'ok', ctx: [], history: [] };
+  assert.equal(run('sendBrisiReport(REP4)').ok, true);
+  const m4 = S.__SHIM.sent.at(-1).body;
+  assert.ok(!/evil\.zone|brand-new\.photography|192\.168|mailto:|javascript:|(^|\s)\/\/cdn|paypal\.com|[\u200b\u202e]/.test(m4), m4);
+  assert.match(m4, /evil\[\.\]zone/); assert.match(m4, /192\[\.\]168\[\.\]0\[\.\]1/); assert.match(m4, /paypal\[\.\]com/); assert.match(m4, /mailto\[:\]/);
 });
 test('email in Spanish when DEFAULT_LANG is es', () => {
   run('getConfig_.memo = null; BRISI_CONFIG.DEFAULT_LANG = "es";');
@@ -659,6 +675,28 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     assert.ok(!/juan|garcia|marta/.test(e), e); assert.match(e, /cliente \{name\} ayer/);
     assert.match(r(`anonymiseQuestion_('cuantos de ventas', loadData_({ level: 'ALL' }), ${K})`), /de ventas/, 'known words after "de" stay');
   });
+  test('anonymiser (round 3): e-mails before links, "password: x", a surname after an agent or a tag, names in any alphabet', () => {
+    const K = '({ cuanto: true, de: true, el: true, la: true, es: true, cliente: true, en: true, mi: true, password: true, pin: true, visitas: true, del: true, my: true, client: true, fees: true })';
+    const a = r(`anonymiseQuestion_('escribe a ana.lopez@brisa-homes.co.uk o ana@x.io', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/ana|lopez|brisa|homes|x io/.test(a), a);
+    const b = r(`anonymiseQuestion_('password: Hunter22 y pin: 4821', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/hunter|4821/.test(b), b); assert.match(b, /password \{secret\}/);
+    const c = r(`anonymiseQuestion_('visitas del cliente Lucía Pérez', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/lucia|perez/.test(c), c);
+    const d = r(`anonymiseQuestion_('fees of my client Łukasz Øyvind', loadData_({ level: 'ALL' }), ${K})`);
+    assert.ok(!/ukasz|yvind/.test(d), d);
+  });
+  test('learning is on only with LEARN_ENABLED exactly true: "true", 1 or "yes" keep it off everywhere', () => {
+    for (const v of ['"true"', '1', '"yes"', '{}']) {
+      const cfgBack = r('JSON.stringify([BRISI_CONFIG.LEARN_ENABLED, BRISI_CONFIG.LEARN_SHEET_ID])');
+      r('BRISI_CONFIG.LEARN_ENABLED = ' + v + '; BRISI_CONFIG.LEARN_SHEET_ID = "sheet"; getConfig_.memo = null;');
+      try {
+        assert.equal(r('publicConfig_().learning'), false, v);
+        assert.deepEqual(JSON.parse(r('JSON.stringify(learnedRules_())')), [], v);
+      } finally { const [e, id] = JSON.parse(cfgBack); r('BRISI_CONFIG.LEARN_ENABLED = ' + JSON.stringify(e) + '; BRISI_CONFIG.LEARN_SHEET_ID = ' + JSON.stringify(id) + '; getConfig_.memo = null;'); }
+    }
+    const src = read('src/BrisiLearn.gs'); assert.ok(!/!cfg\.LEARN_ENABLED\b/.test(src) && (src.match(/LEARN_ENABLED !== true/g) || []).length >= 3, 'every check is strict');
+  });
   test('the nightly run cannot be started from the browser with a made-up trigger id', () => {
     L.__SHIM.user = '';
     assert.throws(() => r('nightlyLearn({ triggerUid: "forged" })'), /NO_ADMIN/);
@@ -760,7 +798,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const qs = JSON.parse(JSON.parse(opts.payload).messages[0].content.replace(/^[^\n]*\n/, ''));
     const idOf = needle => (qs.find(q => q.question.includes(needle)) || { id: 99 }).id;
     const ps = proposals.map((x, i) => ({ ...x, id: idOf(['pisos colocados', 'alert', 'otra'][i]) }));
-    return { code: 200, body: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn',
+    return { code: 200, body: { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason: 'end_turn',
       content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: J({ proposals: ps }) }], usage: { input_tokens: 5200, output_tokens: 900 }, ...over } };
   };
   test('nightly run: no API key → nothing sent; non-admin from the browser → refused', () => {
@@ -784,7 +822,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const { url, opts } = L.__SHIM.fetched[0], body = JSON.parse(opts.payload);
     assert.equal(url, 'https://api.anthropic.com/v1/messages');
     assert.equal(opts.headers['x-api-key'], 'sk-test-123'); assert.equal(opts.headers['anthropic-version'], '2026-10-21');
-    assert.equal(body.model, 'claude-opus-5-5'); assert.equal(body.output_config.format.type, 'json_schema');
+    assert.equal(body.model, 'claude-haiku-5-5'); assert.equal(body.output_config.format.type, 'json_schema');
     assert.ok(!body.tools, 'the AI gets no tools');
     assert.ok(!opts.payload.includes('brisahomes') && !opts.payload.toLowerCase().includes('noa'), 'no emails or names leave');
     assert.match(body.messages[0].content, /cuantos pisos colocados llevo/);

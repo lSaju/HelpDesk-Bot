@@ -57,7 +57,7 @@ Es menos flexible que un modelo de lenguaje, pero es **predecible, auditable y c
 **Opcional, no activado: podría aprender cada noche.** Con `LEARN_ENABLED`, las preguntas que Brisi no supo responder se guardan anonimizadas y,
 por la noche, una petición a Claude propone palabras nuevas para cosas que Brisi ya sabe («pisos colocados» → cierres). La IA no
 recibe herramientas ni datos; cada propuesta se valida en código y solo se aplica sola cuando no puede cambiar lo que ya funcionaba.
-Coste: una petición por noche con, como mucho, 40 preguntas cortas y anonimizadas (`LEARN_MAX_QUESTIONS`); con un modelo pequeño suelen ser céntimos al mes, y menos de unos 10 USD incluso en el peor caso (consulta la lista de precios vigente antes de activarlo). Ver [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md).
+Coste: una petición por noche con, como mucho, 40 preguntas cortas y anonimizadas (`LEARN_MAX_QUESTIONS`); con el modelo por defecto (el más pequeño) suelen ser céntimos al mes, y menos de unos 20 USD incluso en el peor caso con el más grande (consulta la lista de precios vigente antes de activarlo). Ver [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md).
 **No está activado ni en este repositorio ni en la demo: no hay ninguna clave ni cuenta conectada. Se incluye como opción preparada y documentada.**
 
 ---
@@ -130,7 +130,7 @@ sequenceDiagram
 | `src/Index.html`, `src/App.html` | App anfitriona de ejemplo («Panel Comercial»: Resumen, Ranking, Evolución), con selector de idioma EN/ES |
 | `config.example.js` | Toda la configuración (infraestructura, accesos, soporte, colores, idioma por defecto), documentada y con valores de ejemplo |
 | `src/SampleData.gs`, `data/sample/*.csv` | Datos sintéticos deterministas: 6 oficinas, 30 agentes, tres años completos más el actual, día a día (34.023 filas), con el calendario real. La demo los genera en el navegador para el año en curso, así que nunca se queda sin datos el 1 de enero |
-| `tests/run.mjs`, `tests/cases.mjs` | 1327 pruebas: cifras contra un recálculo independiente desde los CSV, permisos a prueba de fallos, limpieza de las peticiones, correo, el botón «Ir a», periodos en fechas difíciles (1 de enero, 29 de febrero, domingos…), una batería de 1265 preguntas en inglés y español para los tres niveles de usuario, y que cada ejemplo anunciado dé una respuesta distinta de cero |
+| `tests/run.mjs`, `tests/cases.mjs` | 1483 pruebas: cifras contra un recálculo independiente desde los CSV, permisos a prueba de fallos, limpieza de las peticiones, correo, el botón «Ir a», periodos en fechas difíciles (1 de enero, 29 de febrero, domingos…), una batería de 2285 preguntas en inglés y español para los tres niveles de usuario, y que cada ejemplo anunciado dé una respuesta distinta de cero |
 | `demo/index.html` | Todo lo anterior en un único HTML, con el código real del servidor ejecutándose en el navegador |
 
 Más detalle en [docs/es/ARQUITECTURA.md](docs/es/ARQUITECTURA.md).
@@ -210,7 +210,7 @@ clasp open                                 # se abre el editor de Apps Script
 - En Google Workspace: «Ejecutar como: yo» y «Acceso: cualquier usuario del dominio» (valores de `appsscript.json`). Los usuarios no necesitan acceso a la hoja.
 - Con una cuenta personal, Google no da el email del visitante: para una demo pública usa `DATA_SOURCE: 'sample'`, acceso «Cualquiera» y `DEMO_USER_EMAIL`.
 
-**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias; 1327 pruebas) y `node tools/build-demo.mjs` para regenerar la demo. `npm run screenshots` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
+**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias; 1483 pruebas) y `node tools/build-demo.mjs` para regenerar la demo. `npm run screenshots` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
 
 ## Integrarlo en otra herramienta de Apps Script
 

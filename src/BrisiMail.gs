@@ -84,14 +84,17 @@ function takeQuota_(bucket, max, seconds, who) { return takeQuotas_([[bucket, ma
 /** Truncates and normalises what the browser sends (pure function: tested in Node). */
 function sanitizeReport_(rep, user, when) {
   rep = rep || {};
-  // Links are defanged: "https://x.com" → "hxxps://x[.]com", "www.x.anything" → "www[.]x[.]anything", ftp:// → fxp://
-  // (nothing in the email is clickable by mistake, whatever the ending of the domain)
+  // Links are defanged, so nothing in the email is clickable by mistake: "https://x.com" → "hxxps://x[.]com", any domain
+  // (whatever its ending) → "x[.]anything", IPs → "10[.]0[.]0[.]1", "mailto:" / "javascript:" → "mailto[:]", "//x" → "[//]x".
+  // Invisible characters (zero-width, bidirectional overrides) are removed first: they can hide or reverse what a link says.
   var dots = function (d) { return d.replace(/\./g, '[.]'); };
   var defang = function (s) {
-    return s.replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2').replace(/\b(f)t(p:\/\/)/gi, '$1x$2')
-      .replace(/\bwww\.[^\s<>"'«»]+/gi, dots)
-      .replace(/\b(hxxps?|fxp):\/\/[^\s<>"'«»\/]+/gi, dots)
-      .replace(/\b([a-z0-9-]+\.)+(com|net|org|io|es|eu|info|biz|ru|cn|xyz|top|ly|co|me|app|dev|link|site|online|example|cat|uk|de|fr|it|pt|nl|be|ch|at|us|ca|au|tv|gg|sh|to|ws|cc|su|tk|ml|ga|cf|gq|pw|click|live|shop|store|club|win|vip|zip|mov|ai)\b/gi, dots);
+    return s.replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/g, '')
+      .replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2').replace(/\b(f)t(p:\/\/)/gi, '$1x$2')
+      .replace(/\b(mailto|javascript|vbscript|data|file|tel|sms):/gi, '$1[:]')
+      .replace(/(^|[^\w:\/])\/\/(?=[\w-])/g, '$1[//]')
+      .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, dots)
+      .replace(/\b(?:[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{1,59}|[a-z][a-z0-9-]{0,22}[a-z0-9])\b/gi, dots);
   };
   var cut = function (s, m) { return defang(String(s == null ? '' : s).slice(0, m)); };
   return {

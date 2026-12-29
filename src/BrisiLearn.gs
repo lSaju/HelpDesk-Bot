@@ -40,7 +40,7 @@ var LEARN_API_URL_ = 'https://api.anthropic.com/v1/messages';
 function logBrisiMiss(m) {
   try {
     var cfg = getConfig_();
-    if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { ok: false };
+    if (cfg.LEARN_ENABLED !== true || !cfg.LEARN_SHEET_ID) return { ok: false };
     var user = requireUser_(), data = loadData_(user);
     checkUserScope_(user, data);
     // The public demo user is everyone at once: its questions would let anybody teach Brisi
@@ -77,6 +77,7 @@ function learnKnownWords_() {
  * Removes what could identify someone before anything is stored: e-mail addresses, phone numbers, long numbers and codes
  * (A06, ref 12-34-56), the names of agents and offices of the company (also misspelt by one letter), and any other
  * capitalised word that is not Brisi vocabulary (a client's name). Lowercase, no accents, at most 200 characters.
+ * Best effort: it catches the usual ways of writing these, not every possible one (see docs/LEARNING.md).
  * known = Brisi's words ({ word: true }), optional. Pure: tested in Node.
  */
 function anonymiseQuestion_(q, data, known) {
@@ -87,14 +88,14 @@ function anonymiseQuestion_(q, data, known) {
   (data.offices || []).forEach(function (o) { String(o[1] || '').split(/\s+/).forEach(function (p) { names[plain(p)] = true; }); });
   var s = String(q == null ? '' : q).slice(0, 300).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ');
   // Capitalised words in the middle of a sentence that Brisi does not know: probably a person (before lowercasing)
-  s = s.replace(/(\S\s+)([A-ZÁÉÍÓÚÑÜ][a-záéíóúñü]{2,})\b/g, function (all, pre, w) { return /[.!?¿¡]\s+$/.test(pre) || known[plain(w)] || names[plain(w)] ? all : pre + '{name}'; });   // agents and offices get their own tag below
+  s = s.replace(/(?<=(\S)\s+)\p{Lu}\p{Ll}{2,}(?!\p{L})/gu, function (w, before) { return /[.!?¿¡]/.test(before) || known[plain(w)] || names[plain(w)] ? w : '{name}'; });   // two names in a row are both caught   // agents and offices get their own tag below
   s = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  s = s.replace(/\b(password|passwd|pwd|contrasena|clave|pin|token)( (is|es|:|=))? *\S+/g, '$1 {secret}')   // a password or code written in the question
+  s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ');                     // e-mail addresses first (their domain is not a link)
+  s = s.replace(/\b(password|passwd|pwd|contrasena|clave|pin|token)\s*(?:(?:is|es|era|was|:|=)\s*)*[:=]?\s*\S+/g, '$1 {secret}')   // "password: x", "pin es 1234", "token=abc"   // a password or code written in the question
        .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|es|net|org|io|app|dev|co|uk|eu|cat|info|example)(\/\S*)?\b/g, ' {link} ')   // links, with or without http
        .replace(/\d[\d.,]*\s*(€|eur|euros|k|mil|m|millones|usd|\$)(?![a-z])/g, ' {amount} ')                     // amounts: 350.000 €, 350k, 1,2 m
        .replace(/[€$]\s*\d[\d.,]*/g, ' {amount} ');
-  s = s.replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g, ' ')                      // e-mail addresses
-       .replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
+  s = s.replace(/\+?\d[\d ().\/-]{4,}\d/g, function (x) { return x.replace(/\D/g, '').length >= 6 ? ' ' : x; })   // phones, long numbers with separators
        .replace(/\b\d{5,}\b/g, ' ')                                                  // long numbers (ids, amounts)
        .replace(/\b(?!(19|20)\d\d\b)\d{4}\b/g, ' ')                                  // 4-digit codes (a PIN, a door code); years stay
        .replace(/\b[a-z]{1,4}\d{2,}[a-z]*\b/g, ' ');                                  // codes: a06, ref123
@@ -114,10 +115,11 @@ function anonymiseQuestion_(q, data, known) {
   var ws = s.split(' '), out = [];
   for (var i = 0; i < ws.length; i++) {
     out.push(ws[i]);
-    if (!INTRO.test(ws[i])) continue;
-    var j = i + 1;
-    while (j < ws.length && j <= i + 2 && /^[a-z]{3,}$/.test(ws[j]) && !known[ws[j]] && !INTRO.test(ws[j])) j++;   // up to two unknown words right after it
-    if (j > i + 1) { out.push('{name}'); i = j - 1; }
+    var tag = ws[i] === '{agent}' || ws[i] === '{name}';             // "lucia perez": an agent's first name and an unknown surname is someone
+    if (!INTRO.test(ws[i]) && !tag) continue;
+    var j = i + 1, unk = 0;
+    while (j < ws.length && j <= i + (tag ? 1 : 3) && ((/^[a-z]{3,}$/.test(ws[j]) && !known[ws[j]] && !INTRO.test(ws[j])) || (!tag && /^\{(agent|name)\}$/.test(ws[j])))) { if (ws[j].charAt(0) !== '{') unk++; j++; }   // up to two unknown words (or a tag) right after it
+    if (unk) { if (tag) out.pop(); out.push('{name}'); i = j - 1; }
   }
   s = out.join(' ');
   return s.replace(/[^a-z0-9%{}?¿ ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
@@ -147,7 +149,7 @@ function installLearnTrigger() {
 function nightlyLearn(e) {
   var cfg = getConfig_();
   if (!isLearnTrigger_(e)) assertAdmin_();
-  if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
+  if (cfg.LEARN_ENABLED !== true || !cfg.LEARN_SHEET_ID) return { skipped: 'disabled' };
   var props = PropertiesService.getScriptProperties(), today = isoDate_(new Date());
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return { skipped: 'busy' };
@@ -318,7 +320,7 @@ var LEARN_SCHEMA_ = {
 function askClaude_(key, cfg, catalog, batch) {
   var body = {
     model: cfg.LEARN_MODEL,
-    max_tokens: 16000,
+    max_tokens: 6000,                                               // a full night needs about 4,000: this caps the cost of a bad answer
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: LEARN_SCHEMA_ } },
     fallbacks: 'default',                                       // on a safety decline the API retries on the recommended model
     system: learnSystemPrompt_(catalog),
@@ -412,7 +414,7 @@ function sendLearnDigest_(cfg, s) {
 /** Active rules for the browser (cached 6 h, validated again: a hand edit in the sheet cannot inject anything). */
 function learnedRules_() {
   var cfg = getConfig_();
-  if (!cfg.LEARN_ENABLED || !cfg.LEARN_SHEET_ID) return [];
+  if (cfg.LEARN_ENABLED !== true || !cfg.LEARN_SHEET_ID) return [];
   var cache = CacheService.getScriptCache(), hit = cache.get('brisi_learned');
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* rebuild */ } }
   var out = [];
