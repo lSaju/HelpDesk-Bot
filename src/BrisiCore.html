@@ -1261,7 +1261,9 @@
       const p = el('p'); p.innerHTML = MAIL() ? esc(txt).split(esc(MAIL())).join(mailLink()) : esc(txt); sec.appendChild(p); parts.push(sec);
     });
     const go = e.tab && e.tab !== 'general' ? goButton(e.tab) : null; if (go) parts.push(go);
-    else if (C.canGo && (C.tabs || []).some(t => t.id === e.tab) && !C.canGo(e.tab)) parts.push(el('p', { class: 'hb-note', text: ui('no_tab', { tab: tabName(e.tab) }) }));   // the card of a screen this user does not have
+    // The card of a screen this user does not have, or one that sends them there ("open Ranking")
+    const shut = C.canGo ? (C.tabs || []).find(t => !C.canGo(t.id) && (t.id === e.tab || new RegExp('(^|[^\\p{L}])' + tabName(t.id) + '($|[^\\p{L}])', 'u').test(pick(e.where, L) || ''))) : null;
+    if (shut) parts.push(el('p', { class: 'hb-note', text: ui('no_tab', { tab: tabName(shut.id) }) }));
     bot(parts);
   }
   function suggestions(titled) {                                         // titled: the message before already ends in "for example:"

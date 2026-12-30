@@ -265,7 +265,7 @@
   const entCount = e => e.agents.length + e.offices.length;
   /** "together", "la diferencia", "who did better": what to do with two or more people (or periods) side by side. */
   function aggOf(n) {
-    return /^(y |and |ok |so )*(cual es |what is |what s )?(el |la |the |their )?(total|suma|sum)( total| de (los|las|todos|todas|ambos)( (dos|tres|cuatro))?| of (the )?(two|three|four|both|them|all))?$|\b(suma(r|me)?( (las|los|a los|a las|todo|todos|todas))?( (dos|tres|cuatro|cinco))?|(add|sum) (all |both |the )?(of )?(them|these|those|two|three|four)( up)?|together|combined|in total|altogether|(the )?sum|plus|mas (la|el|los|las) (de )?|y (la|el) de [a-z]+ juntos|add (them|it) up|between (them|the two|both)|juntas|juntos|en total|entre (las|los) (dos|tres)|entre ambas|entre ambos|(la )?suma|sumad[oa]s?|sumal[oa]s|sumando)\b/.test(n) ? 'sum'
+    return !/\b(diferencia|difference|gap|cuant[oa]s? mas|how (much|many) more)\b/.test(n) && /^(y |and |ok |so )*(cual es |what is |what s )?(el |la |the |their )?(total|suma|sum)( total| de (los|las|todos|todas|ambos)( (dos|tres|cuatro))?| of (the )?(two|three|four|both|them|all))?$|\b(suma(r|me)?( (las|los|a los|a las|todo|todos|todas))?( (dos|tres|cuatro|cinco))?|(add|sum) (all |both |the )?(of )?(them|these|those|two|three|four)( up)?|together|combined|in total|altogether|(the )?sum|plus|mas (la|el|los|las) (de )?|y (la|el) de [a-z]+ juntos|add (them|it) up|between (them|the two|both)|juntas|juntos|en total|entre (las|los) (dos|tres)|entre ambas|entre ambos|(la )?suma|sumad[oa]s?|sumal[oa]s|sumando)\b/.test(n) ? 'sum'
       : /\b((by )?(what|how much) margin|(por )?(que|cuanto) margen|how far (ahead|behind)|le saca|les saca|ventaja|advantage|lead over|ahead of the|difference|diferencia|differ|difieren|by how much|how much more|how many more|how far apart|gap|cuanto mas|cuantos mas|cuantas mas|por cuanto|que diferencia|cuanta diferencia)\b/.test(n) ? 'diff'
       : /\b(growing faster|growing (the )?(most|fastest|quicker)|(ha|han) (crecido|mejorado|subido) mas|(improved|grown|grew|growing) (by )?(the )?(most|more)|grew (more|faster|most|the most)|improved (more|most|the most)|crece mas|crecio mas|ha crecido mas|mejorado mas|sube mas|subido mas)\b/.test(n) ? 'grow'
       : /\b(who got (more|less|fewer|most|the most)|(quien|cual|cuales) (de (ellos|ellas|los|las|estos|estas)( (dos|tres|cuatro))? )?(tiene|tuvo|hizo|lleva|es|fue|va|queda|quedo|esta) (la |el |las |los )?(que )?(mejor|mas|mayor|primer[oa]?)( (alt[oa]|tasa|conversion|ticket|media|cifra))?|who (has|had|is|was|s) (the )?(better|best|higher|highest|first|top)(?! (agent|office|performer|seller|person|one in))|best of (the )?(two|three|four|both|them|those)|el mejor de (los|las)|which (one )?(is|was|s) (the )?(best|better|higher|highest|bigger|biggest|top)(?! (agent|office|month|quarter|year))|who (did|does|is|was|has|had) (better|best|more|ahead|the most)|who (has|had|did) the (better|higher|most)|which (one|of (them|the two|both)) (had|has|did|got|made|sold|closed) (more|the most|most|better|higher)|(quien|cual) (de (los|las) dos )?(tuvo|tiene|hizo|ha hecho|consiguio|sumo|lleva) mas|which (one |of (them|the two|both) )?(was |is |did |does )?(better|best|ahead|higher|stronger)|who won|who wins|quien (de (los|las) (dos|tres) )?(lo (hizo|hace|ha hecho) )?(va |fue |es |esta |ha ido |lo hizo )?(mejor|por delante|gana|gano|ha ganado)|quien gana|quien gano|cual (de (los|las) dos )?(es |fue |va |ha sido )?(mejor|el mejor|la mejor)|which of them|quien de (los|las) (dos|tres)|cual de (los|las) dos|cual (fue|ha sido|es) mejor|which (was|is) better|was it better|fue mejor)\b/.test(n) ? 'win' : null;
@@ -297,6 +297,11 @@
     const raw = String(it.q || '');
     if (/^\s*(and |y )?(what('| i)?s|what does|que es|qué es|que significa|qué significa) (ytd|mtd|qtd|yoy|qoq|mom)( mean)?\W*$/i.test(raw)) return { type: 'card', id: 'gen_dates' };
     const d = plan0(it, ctx, api);
+    // After "top 3 without Lucía", "and in visits?" and "and the second?" are still without her; a new ranking is not
+    if (d && d.type === 'figure' && ctx && ctx.without && !d.without) {
+      if (d.mode === 'pick' && ctx.mode === 'rank') d.rk = d.ctx.rk = Object.assign({}, d.rk, { without: ctx.without });
+      else if (d.mode === 'rank' && d.by === ctx.by && !RANK_STRONG.test(it.n || N(raw)) && !WHO.test(it.n || N(raw)) && !COMPANY.test(it.n || N(raw))) d.without = d.ctx.without = ctx.without;
+    }
     // Fees are in euros: a question in pounds or dollars gets euros, and says so
     if (d && d.type === 'figure' && /[£$]|\b(pounds?|sterling|gbp|dollars?|usd|libras?|d[oó]lares|chf|francs?)\b/i.test(raw) && (!d.m || d.m.unit === 'eur')) (d.extraNotes = d.extraNotes || []).push(say('The dashboard works in euros only: this isn’t converted.', 'El panel trabaja solo en euros: la cifra no está convertida.'));
     if (d && d.ctx && ctx && ctx.mode) { const p = Object.assign({}, ctx); d.ctx.prev = p; let c = p; for (let i = 0; i < 6 && c.prev; i++) c = c.prev = Object.assign({}, c.prev); delete c.prev; }   // the last answers: "add up the three", "compare them"
@@ -385,9 +390,10 @@
     // "¿qué fue mejor, T1, T2 o T3?", "January, February and March separately": one row per quarter or month
     const MW = (window.Brisi && Brisi.api.MONTHS || []).map(a => a.filter(x => x.length > 3).join('|')).join('|'), PW = '(?:[qt][1-4]|' + MW + ')';
     const ps = n.match(new RegExp('\\b' + PW + '(?: (?:and |y |e |o |or )?(?:en |in |el |la |the )?' + PW + ')+\\b')), yr = (n.match(/\b20\d\d\b/) || [])[0];
-    if (ps && cnt < 2 && SPLIT.test(n.replace(ps[0], ' ')) && !/\b(vs|versus|compar\w*|than|que en|frente)\b/.test(n)) {
+    const QS = ps && (ps[0].match(/\b[qt][1-4]\b/g) || []).length > 2;               // three quarters or more: always one by one (added up if asked)
+    if (ps && cnt < 2 && (QS || SPLIT.test(n.replace(ps[0], ' '))) && !/\b(vs|versus|compar\w*|than|que en|frente)\b/.test(n)) {
       const list = ps[0].match(new RegExp('\\b' + PW + '\\b', 'g')), scs = list.map(q => period(' ' + q + (yr ? ' ' + yr : '') + ' '));
-      if (list.length > 2 && scs.every(s => s.explicit && !s.future)) return setPlan(scs.map(s => ({ x: one, scope: s })), /\b(por separado|separately|side by side|cada un[oa]|each)\b/.test(n) ? null : 'win', m || (ctx && ctx.m) || byKey('fees'));
+      if (list.length > 2 && scs.every(s => s.explicit && !s.future)) return setPlan(scs.map(s => ({ x: one, scope: s })), /\b(por separado|separately|side by side|cada un[oa]|each)\b/.test(n) ? null : aggOf(n) === 'sum' || /\b(sumad[oa]s|suma|juntos|en total|total|combined|together|added up|altogether|in total)\b/.test(n) ? 'sum' : SPLIT.test(n.replace(ps[0], ' ')) ? 'win' : null, m || (ctx && ctx.m) || byKey('fees'));
     }
     // "¿en qué puesto está Noa?", "what's the rank of Ribera in visits?": the ranking, with that row pointed out
     if (one && one.visible && lvl !== 'AGENT' && !(one.kind === 'office' && lvl === 'OFFICE') && /\b(what (is|s)|que|cual es|en que|which|where) .*\b(rank|ranking|position|puesto|posicion|place|lugar)\b|\bwhere (is|does) .* (rank|stand)\b|\b(rank|position|puesto|posicion) (of|de|for|del)\b/.test(n) && !/\b(agentes|agents|who|quien)\b/.test(n))
@@ -432,8 +438,8 @@
     // "what's the company total?"
     if (!m && !cnt && /^(what is |what s |cual es |y |and )*(the |el |la )?((whole )?company|empresa) totals?$|^(what is |what s |cual es |y |and )*(the |el )?total (de la|of the|de toda la|for the) (company|empresa)$/.test(n)) return { mode: 'one', m: (ctx && ctx.m) || byKey('fees'), ent: EMPTY, scope: scope0.explicit ? scope0 : (ctx && ctx.scope) || scope0 };
     // "¿cuál fue mi mejor año?"
-    if (!cnt && !scope0.explicit && lvl && /\b(best|worst|mejor|peor|top|record) (year|ano)\b|\b(which|what|que|en que) (year|ano)\b.*\b(best|most|more|better|mejor|mas|peor|worst|least|menos)\b/.test(n) && !/\b(quien|who|agent\w*|office|oficina)\b/.test(n) && !(ctx && ctx.mode && chainOf(ctx).length > (/\b(mi|my|our|nuestro)\b/.test(n) ? 2 : 1))) {
-      const x1 = ctx && ctx.mode && ctx.ent && entCount(ctx.ent) === 1 && !m ? ctx.ent.agents[0] || ctx.ent.offices[0] : null;
+    if (cnt < 2 && !scope0.explicit && lvl && /\b(best|worst|mejor|peor|top|record) (year|ano)\b|\b(which|what|que|en que) (year|ano)\b.*\b(best|most|more|better|mejor|mas|peor|worst|least|menos)\b/.test(n) && !/\b(quien|who|agent\w*|offices?|oficinas?)\b/.test(one ? n.replace(/\b(the |la )?(office|oficina)( (de|of))?\b/g, ' ') : n) && !(!cnt && ctx && ctx.mode && chainOf(ctx).length > (/\b(mi|my|our|nuestro)\b/.test(n) ? 2 : 1))) {
+      const x1 = one || (ctx && ctx.mode && ctx.ent && entCount(ctx.ent) === 1 && !m) ? one || ctx.ent.agents[0] || ctx.ent.offices[0] : null;
       return setPlan((boot().years || []).slice().sort().map(y => ({ x: x1, scope: period(' ' + y + ' ') })), /\b(worst|peor|menos|least)\b/.test(n) ? 'lose' : 'win', m || (ctx && ctx.m) || byKey('fees'));
     }
     // Who is in the team, how many agents: names, not figures
@@ -572,6 +578,10 @@
         const [a, b0] = rangeOf(ctx.scope), T0 = today(), b = b0 > T0 ? T0 : b0; const a1 = new Date(a), b1 = new Date(b); a1.setFullYear(a1.getFullYear() - 1); b1.setFullYear(b1.getFullYear() - 1);
         const p = range(a1, b1, shortD(a1) + ' – ' + shortD(b1)); return at({ scope: p, scope0: p });
       }
+      // "and the same months in 2024?", "¿y a estas alturas de 2024?": the stretch on screen, moved to that year
+      const sy = !m && n.match(/\b(?:(?:same|mism[oa]s?) (?:months?|period|periods|dates?|time|point|stretch|weeks?|days?|meses|periodo|fechas|semanas?|dias?|tramo|epoca|punto)|a estas alturas|por estas fechas|by this point)\b.*?\b(20\d\d)$/);
+      if (sy) { const T0 = today(), cy = rangeOf(ctx.scope)[1] > T0 ? T0.getFullYear() : rangeOf(ctx.scope)[1].getFullYear(), k = cy - Number(sy[1]);
+        if (k > 0 && k < 10) { let p = ctx.scope; if (/^(ytd)$/.test(p.kind) || (!p.months && rangeOf(p)[1] > T0)) p = range(rangeOf(p)[0], T0, 'x'); for (let i = 0; i < k; i++) p = lastYearOf(p); return at({ scope: p, scope0: p }); } }
       const go = p => (p && p.explicit ? at({ scope: p, scope0: p, mode: ctx.mode === 'rank' || ctx.mode === 'trend' || ctx.mode === 'vs' || ctx.mode === 'best' ? ctx.mode : m || ctx.m ? 'one' : 'overview' }) : null);
       const cw = !entCount(e) && n.match(/^(what is |what s |cual es |cual fue )?(mi|my|su|his|her|their|our|nuestra|la|the) (conversion|tasa de captacion|listing rate|conversion rate|ticket medio|average fee|closing rate)$/);
       const nowP = cw && (cw[1] || (() => { const r = rangeOf(ctx.scope), t1 = today(); return !/^(year|ytd)$/.test(ctx.scope.kind) && r[0] <= t1 && r[1] >= new Date(t1.getFullYear(), t1.getMonth(), t1.getDate()); })());   // "mi conversión" alone keeps a period in progress; an old one only with "¿cuál es…?"
@@ -953,6 +963,7 @@
       return finish({ mode: 'avg', m: m && m.k === 'avg_fee' && /\b(average|media|promedio) (de )?(fees?|commissions?|honorarios|comisiones)\b/.test(n) ? byKey('fees') : m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de|in|of|en|for|at|from) (la|the|my|our|mi|nuestra|esta|esa|this|that) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
     if (/\b(record|all time (high|best)|ever|de siempre|de la historia|historico|nunca)\b/.test(n) && (m || BEST.test(n)) && !(m && m.per))
       return finish({ mode: 'record', m: m || byKey('fees'), ent: e, scope: scope0, low: /\b(worst|lowest|peor|menos)\b/.test(n) }, n, scope0);
+    let without = null;                                                                // "top 3 agents without Lucía": the ranking, that person or office left out
     // "closings except Centro": the whole scope minus that office or agent
     if (entCount(e) === 1) {
       const x = e.agents[0] || e.offices[0], keys = [x.full, x.first, x.last, x.key, x.typed].filter(Boolean).join('|');
@@ -962,7 +973,9 @@
         if ((u.level === 'OFFICE' && x.kind === 'office' && x.id === u.office) || u.level === 'AGENT')
           return { type: 'deny', text: say('Without ' + x.name + ' there is nothing left that you can see: ' + (u.level === 'AGENT' ? 'as an agent you see your own figures only.' : 'as an office manager you see the ' + x.name + ' office only.'),
             'Sin ' + x.name + ' no queda nada que puedas ver: ' + (u.level === 'AGENT' ? 'como agente ves solo tus cifras.' : 'como responsable de oficina ves solo la oficina ' + x.name + '.')) };
-        return finish({ mode: 'except', m: m || null, ent: e, scope: scope0 }, n, scope0);
+        const n1 = n.replace(new RegExp('\\b' + EXCEPT_W + '\\b', 'g'), ' ');
+        if (m && ((rank && (RANK_STRONG.test(n) || WHO.test(n))) || (GROUP.test(n1) && (SUPER.test(n1) || LOW.test(n1))))) { without = x; e = EMPTY; }
+        else return finish({ mode: 'except', m: m || null, ent: e, scope: scope0 }, n, scope0);
       }
     }
     // "agents with more than 5 closings", "oficinas con menos de 20 visitas", "quién tiene al menos 10 captaciones"
@@ -973,7 +986,7 @@
     else if (best) mode = 'best';
     else if (/\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on)\b/.test(n) && !m) mode = 'overview';   // "monthly report for September": the key figures
     else if (trend) mode = 'trend';
-    else if (rank) mode = 'rank';
+    else if (rank || without) mode = 'rank';
     else if ((OVERVIEW.test(n) || OVERVIEW2.test(n) || GAP.test(n) || (/^(mis|nuestras|my|our|tus|your|las|the) (cifras|numeros|figures|numbers|stats|datos|kpis?)\b/.test(n) && scope0.explicit)) && !m) mode = 'overview';
     else if (entCount(e)) mode = m ? 'one' : 'overview';
     else if (m) mode = 'one';
@@ -998,7 +1011,7 @@
     if (bestQ && m && (m.unit === 'pct' || m.k === 'avg_fee')) return null;   // a ratio cannot be added up by quarter from the monthly series: the help base
     const officeWord = /\b(offices?|oficinas?)\b/.test(n.replace(/\b(my|our|this|the|mi|nuestra|esta|la|in the|in my|de mi|de la|en mi|en la|of the|of my) (office|oficina)\b/g, ' '));
     const by = inheritBy || (BY_OFFICE.test(n) || (officeWord && !entCount(e) && !/\b(agents?|agentes?|people|personas|consultores?|performers?)\b/.test(n)) ? 'office' : 'agent');
-    const zero = mode === 'rank' && ZERO.test(n) && /\b(agents?|agentes?|who|quien(es)?|people|personas|offices?|oficinas?)\b/.test(n);
+    const zero = mode === 'rank' && !without && ZERO.test(n) && /\b(agents?|agentes?|who|quien(es)?|people|personas|offices?|oficinas?)\b/.test(n);
     const NW = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
     const nw = n.match(/\b(two|three|four|five|six|seven|eight|nine|ten|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (best|worst|mejores|peores|primeros|ultimos|top|agents|agentes|oficinas|offices)\b|\btop (two|three|four|five|six|seven|eight|nine|ten|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\b/);
     const asked = nw ? NW[nw[1] || nw[3]] : Number((n.match(/\b(?:top|bottom) (\d{1,3})\b/) || n.match(/\b(\d{1,3}) (?:best|worst|mejores|peores|primeros|ultimos|top|agents|agentes|oficinas|offices)\b/) || n.match(/\b(?:los|las|the) (\d{1,2})\b/) || [])[1]) || 0;
@@ -1008,7 +1021,7 @@
     const ms = metricsIn(n);
     if (mode === 'one' && ms.length > 1) mode = 'multi';
     return finish({ mode, agg: P0agg, m, ms: mode === 'multi' ? ms : null, gap: GAP.test(n), ent: mode === 'rank' ? { agents: [], offices: (by === 'agent' && ctxOffice) || (e.offices.length >= 1 && by === 'agent' ? e.offices.slice(0, 2) : []) } : e, scope: scope0, by,
-      low: (LOW.test(n) || zero) && mode === 'rank', top: zero || perAgent ? 30 : top, asked, zero, quarter: bestQ }, n, scope0);
+      without, low: ((without ? LOW.test(n.replace(new RegExp('\\b' + EXCEPT_W + '\\b', 'g'), ' ')) : LOW.test(n)) || zero) && mode === 'rank', top: zero || perAgent ? 30 : top, asked, zero, quarter: bestQ }, n, scope0);
   }
   /** The general safeguard: words of the question that ask for something this answer does not do (a year, a month or a date outside its
       period, a name, "without X", an average, a percentage). Brisi says so under the figure instead of giving it as if it were the answer. */
@@ -1025,11 +1038,13 @@
       if (/\b(yesterday|ayer)\b/.test(n) && !S.some(s => s.kind === 'day' || s.kind === 'range')) add(say('yesterday', 'ayer'));
     }
     if (!/^(except|rank|pick)$/.test(d.mode) && !d.zero && !d.thr) { const x = n.match(/\b(except|excepto|excluding|exclude|sin contar|salvo|quitando|apart from|other than|without|sin) (?!ningun|any|duda|problem|cambios)(?:(?:a|el|la|los|las|the|de) )?(\w+)/); if (x) add(x[0]); }
-    const got = (d.ent || EMPTY).agents.concat((d.ent || EMPTY).offices, d.plus ? d.plus.agents.concat(d.plus.offices) : [], d.within ? [d.within] : [], d.hl ? [d.hl] : []).map(x => x.name).concat(d.dropped || []), en = entities(n);
+    const got = (d.ent || EMPTY).agents.concat((d.ent || EMPTY).offices, d.plus ? d.plus.agents.concat(d.plus.offices) : [], d.within ? [d.within] : [], d.hl ? [d.hl] : [], d.without ? [d.without] : []).map(x => x.name).concat(d.dropped || []), en = entities(n);
     en.agents.concat(en.offices).forEach(x => { if (got.indexOf(x.name) < 0 && !(d.mode === 'set' && x.kind === 'office' && d.ent.agents.length && d.ent.agents.every(a => a.office === x.id)) && !(d.rk && d.rk.ent && d.rk.ent.offices.some(o => o.name === x.name))) add(x.name); });
     if (/^(one|vs|set|overview|multi|pvs)$/.test(d.mode) && !(d.m && d.m.k === 'avg_fee')) { const a = n.match(/\b(average|media|promedio|mean|median|mediana)\b/); if (a && !(d.m && d.m.unit === 'pct') && !d.ratio) add(a[0]); }
     if (/^(one|vs|set|rank|overview|multi|pvs)$/.test(d.mode) && !d.ratio) { const a = n.match(/\b(per|por|each|every|cada|al|a la) (day|week|dia|semana|hora|hour)\b/); if (a) add(a[0]); }
     if (d.m && d.m.unit !== 'pct' && d.mode === 'one') { const a = n.match(/\b(what (percentage|percent|share|%) of|que (porcentaje|parte|%) de)\b/); if (a) add(a[0]); }
+    if (d.mode !== 'rank' && d.mode !== 'pick' && d.mode !== 'vs' && d.mode !== 'set') { const a = n.match(/\b(?:top|bottom) \d{1,2}\b|\b(?:los|las|the) \d{1,2} (?:mejores|peores|best|worst)\b/); if (a) add(a[0]); }
+    { const a = n.match(/\b(?:con|with) (?:the )?(?:mas|most|menos|fewest) (?:agentes|agents|people|gente|personas)\b/); if (a) add(a[0]); }
     { const a = n.match(/\b(to (hit|reach|get to|make)|para (llegar|alcanzar)( a)?|hasta (llegar|alcanzar) a?) \d[\w.]*/); if (a) add(a[0]); }
     if (/^(trend|rank)$/.test(d.mode) && d.m && d.m.unit !== 'pct' && d.m.k !== 'avg_fee') { const a = n.match(/\b(on average|average|media|promedio|de media)\b/); if (a) add(a[0]); }
     if (d.mode === 'pick' && d.pick.length < 2) { const a = n.match(/\b(las|los|all|the) (tres|three|cuatro|four)\b/); if (a) add(a[0]); }
@@ -1066,7 +1081,7 @@
     d.ctx = { mode: d.mode, m: d.m, ms: d.ms, ent: d.ent, scope: d.scope, scope2: d.scope2, by: d.by, low: d.low, top: d.top, thr: d.thr || null };
     if (P.rkKeep) { d.ctx.rk = P.rkKeep.rk; d.ctx.pick = P.rkKeep.pick; }   // still the person picked from that ranking
     if (P.items) { d.items = P.items; d.ctx.items = P.items; }
-    if (P.within) { d.within = P.within; d.ctx.within = P.within; } if (P.hl) d.hl = P.hl; if (P.full) d.full = true; if (P.ratio) d.ratio = P.ratio; if (P.extraNotes) d.extraNotes = P.extraNotes;
+    if (P.within) { d.within = P.within; d.ctx.within = P.within; } if (P.hl) d.hl = P.hl; if (P.without && P.mode === 'rank') { d.without = P.without; d.ctx.without = P.without; } if (P.full) d.full = true; if (P.ratio) d.ratio = P.ratio; if (P.extraNotes) d.extraNotes = P.extraNotes;
     if (P.mode === 'pick') { d.then = P.then || null; d.thenLow = !!P.thenLow; d.pick = P.pick; d.rk = P.rk; d.info = P.info || null; d.plus = P.plus || null; d.ctx.pick = P.pick; d.ctx.rk = P.rk; }
     d.unused = unusedCues(n, d, scope0);
     return d;
@@ -1323,8 +1338,8 @@
       // Two offices ("break it down by agent" after Ribera vs Centro): one ranking with the agents of both
       return (offs.length > 1 && d.by === 'agent' ? Promise.all(offs.map(one)).then(Rs => ({ rows: [].concat(...Rs.map(r => r.rows)) })) : one(office)).then(R => {
         const cmpName = (a, b) => String(a.name).localeCompare(String(b.name), lang());
-        const all = R.rows.slice().sort((a, b) => b.value - a.value || cmpName(a, b)), total = all.length;
-        const rankOf = r => (r.pos != null && offs.length <= 1 ? r.pos : 1 + all.filter(o => o.value > r.value).length);   // ties share a position: 1, 1, 1, 4 (the server's own numbering, the same as the Ranking screen)
+        const out = d.without, all = R.rows.filter(r => !out || (r.id !== out.id && r.office !== out.id)).sort((a, b) => b.value - a.value || cmpName(a, b)), total = all.length;
+        const rankOf = r => (r.pos != null && offs.length <= 1 && !out ? r.pos : 1 + all.filter(o => o.value > r.value).length);   // ties share a position: 1, 1, 1, 4 (the server's own numbering, the same as the Ranking screen)
         let rows = d.low ? all.slice().sort((a, b) => a.value - b.value || cmpName(a, b)) : all.slice();
         let zero = 0;
         if (d.ctx) { const L = (d.low ? rows : all)[0], N1 = names(); d.ctx.lead = L ? (d.by === 'office' ? N1.offices.find(x => x.id === L.id) : N1.agents.find(x => x.id === L.id)) || null : null; }   // who "he" or "compare them" is afterwards
@@ -1343,6 +1358,7 @@
         if (zero && rows.length && rows.length < d.top) extra.push(say(zero + ' ' + (zero === 1 ? who + ' with 0 is' : whoP + ' with 0 are') + ' not shown.', zero + ' ' + (zero === 1 ? who + ' con 0 no se muestra' : whoP + ' con 0 no se muestran') + '.'));
         if (d.thr && rows.length) extra.push(say(plural(rows.length, who, whoP, who, whoP) + ' of ' + total + ' with ' + d.thr.text + '.', plural(rows.length, who, whoP, who, whoP) + ' de ' + total + ' con ' + d.thr.text + '.'));
         if (tiedOut.length > 3) extra.push(say(tiedOut.length + ' more ' + whoP + ' are tied at ' + fmtv(api, m, rows[rows.length - 1].value) + '.', 'Otros ' + tiedOut.length + ' ' + whoP + ' empatan con ' + fmtv(api, m, rows[rows.length - 1].value) + '.'));
+        if (out) extra.push(say('Without ' + out.name + '.', 'Sin contar ' + (out.kind === 'office' ? 'la oficina ' : 'a ') + out.name + '.'));
         if (d.hl) { const h = all.find(r => r.id === d.hl.id); extra.unshift(h ? say(h.name + ': number ' + rankOf(h) + ' of ' + total + '.', h.name + ': ' + rankOf(h) + '.º de ' + total + '.') : say(d.hl.name + ' has no ' + lab(m).toLowerCase() + ' to rank in this period.', d.hl.name + ' no tiene ' + lab(m).toLowerCase() + ' que ordenar en este periodo.')); }
         if (d.asked > total && !d.zero) extra.push(say('There ' + (total === 1 ? 'is only 1 ' + who : 'are only ' + total + ' ' + whoP) + ' you can see, so this is all of them.', 'Solo hay ' + plural(total, who, whoP, who, whoP) + ' que puedas ver, así que ' + (total === 1 ? 'sale' : 'salen todos') + '.'));
         if (d.zero && rows.length) extra.push(say(rows.length + ' of ' + total + ' ' + whoP + ' at 0.', rows.length + ' de ' + total + ' ' + whoP + ' a 0.'));
@@ -1362,6 +1378,7 @@
       const one = o => api.run('getRanking', Object.assign(base(rk.scope), { metric: rk.m.k, by: rk.by }, o ? { office: o.id } : {})).then(check);
       return (offs.length > 1 && rk.by === 'agent' ? Promise.all(offs.map(one)).then(Rs => ({ rows: [].concat(...Rs.map(r => r.rows)) })) : one(office)).then(R => {
         const cmpName = (a, b) => String(a.name).localeCompare(String(b.name), lang());
+        if (rk.without) R = { rows: R.rows.filter(r => r.id !== rk.without.id && r.office !== rk.without.id).map(r => Object.assign({}, r, { pos: null })) };
         let rows = R.rows.slice().sort((a, b) => b.value - a.value || cmpName(a, b));
         if (rk.thr) { const t = rk.thr; rows = rows.filter(r => r.value != null && (t.op === 'gt' ? r.value > t.v : t.op === 'ge' ? r.value >= t.v : t.op === 'le' ? r.value <= t.v : r.value < t.v)); }
         const all1 = R.rows, posOf = r => (offs.length <= 1 && r.pos != null ? r.pos : 1 + all1.filter(o => o.value > r.value).length);

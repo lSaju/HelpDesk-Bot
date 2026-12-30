@@ -14,6 +14,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import CASES, { FOLLOWUPS, ROUND3_CHECKS } from './cases.mjs';
 import ROUND3 from './round3.mjs';
+import { round4 } from './round4.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(root, p), 'utf8');
@@ -605,7 +606,7 @@ test('changes read honestly: no −100 % for a zero, "=" only when the shown fig
   const p = A.delta({ unit: 'pct' }, 0.0416, 0.0414); assert.match(p.text, /\+0\.1 pts/, 'shown 4.2 % vs 4.1 % is not "the same"');
   assert.match(A.delta({ unit: 'pct' }, 0.04123, 0.04118).text, /^= /);
 });
-test('an office manager asking about "the company" is told the figure is their office', async () => {
+test('an office manager asking about "the company" is told the figure is their office', () => {
   const W = brisiFor('ribera.manager', 'en'), d = W.Brisi.decide('how much has the company billed', null);
   assert.equal(d.ownOffice, true);
   assert.equal(brisiFor('ribera.manager', 'en').Brisi.decide('fees this year', null).ownOffice, false);
@@ -1011,5 +1012,7 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
   });
 }
 
-console.log(`\n${ok} tests passed, ${fail} failed (${nCases} questions in the regression suite)`);
+const nRound4 = process.argv.includes('--no-round4') ? 0 : await round4({ server, client, day, test, data: { sum: sumCsv, agents: agentsCsv, offices: officesCsv } });
+
+console.log(`\n${ok} tests passed, ${fail} failed (${nCases + nRound4} questions in the regression suite)`);
 process.exit(fail ? 1 : 0);
