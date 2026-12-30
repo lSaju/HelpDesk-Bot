@@ -30,7 +30,7 @@ export function conversations({ sum, agents, offices }) {
     [M, 'es', [['mejor año de Noa Ferrer en honorarios', ['Noa Ferrer', String([2023, 2024, 2025, 2026].sort((a, b) => Y('fees', b, noa) - Y('fees', a, noa))[0]) + ' (' + eur(Math.max(...[2023, 2024, 2025, 2026].map(y => Y('fees', y, noa)))) + ')']]]],
     [M, 'es', [['peor año de la oficina de Ribera en cierres', [2023, 2024, 2025, 2026].map(y => n(Y('closings', y, rib)))]]],
     // Exclusions
-    [M, 'es', [['honorarios de Ribera sin Noa este año', [eur(Y('fees', 2026, r => rib(r) && !noa(r)))]]]],
+    [M, 'es', [['honorarios de Ribera sin Noa este año', [eur(Y('fees', 2026, r => rib(r) && !noa(r)))]], ['¿y sin Bruno?', [eur(Y('fees', 2026, r => rib(r) && !of('Bruno Lozano')(r)))]]]],
     [M, 'es', [['cierres sin Lucía', [n(Y('closings', 2026, r => !lucia(r)))]]]],
     [M, 'es', [['top 3 agentes en cierres sin Lucía este año', ['Sin contar a Lucía Navarro'], /1\. Lucía|a 0/], ['y en visitas?', [T3[0][0] + ' ' + n(T3[0][1]), T3[2][0] + ' ' + n(T3[2][1]), 'Sin contar a Lucía Navarro'], /\d\. Lucía/],
       ['y el tercero?', [T3[2][0], n(T3[2][1])]]]],

@@ -408,6 +408,9 @@
     }
     if (e.agents.length === 1 && !e.offices.length && ctx && ctx.mode && ctx.ent && ctx.ent.offices.length === 1 && !ctx.ent.agents.length && ctx.ent.offices[0].id === e.agents[0].office && new RegExp('^((y|and|pero|but|ok) )*' + EXCEPT_W + ' ').test(n))
       return { mode: 'except', m: m || ctx.m || null, ent: e, within: ctx.ent.offices[0], scope: scope0.explicit ? scope0 : ctx.scope || scope0 };
+    // "¿y sin Bruno?" after "Ribera sin Noa": still that office
+    if (e.agents.length === 1 && !e.offices.length && ctx && ctx.mode === 'except' && ctx.within && ctx.within.id === e.agents[0].office && new RegExp('^((y|and|pero|but|ok) )*' + EXCEPT_W + ' ').test(n))
+      return { mode: 'except', m: m || ctx.m || null, ent: e, within: ctx.within, scope: scope0.explicit ? scope0 : ctx.scope || scope0 };
     // "offers per closing", "de leads a cierres": two figures divided
     if (cnt < 2 && !/\b(ranking|top|quien|who|mejor|best)\b/.test(n)) {
       const K = { leads: 'leads?|contactos?|enquir(?:y|ies)', visits: 'visits?|viewings?|visitas?', valuations: 'valuations?|valoracion(?:es)?', listings: 'listings?|captacion(?:es)?', offers: 'offers?|ofertas?', closings: 'closings?|sales?|deals?|cierres?|ventas?' }, all = Object.keys(K).map(k => '(' + K[k] + ')').join('|');
