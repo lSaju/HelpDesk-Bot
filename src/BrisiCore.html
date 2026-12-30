@@ -83,10 +83,16 @@
 .hb-tip::after { content: ""; position: absolute; right: -6px; bottom: 14px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink, #303030); }
 .hb-tip.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i, .hb-tip, .hb-fab .hb-dot, .hb-fab.ping .hb-dot, .v-ring, .hb-av.think svg { animation: none !important; transition: none !important; } .hb-log { scroll-behavior: auto; } }
-@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-fab { width: 64px; height: 80px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } }
+/* On a phone the mascot lives in its own bar at the bottom (an opaque strip with its name): it never covers a value */
+.hb-lab { display: none; }
+@media (max-width: 600px) and (min-height: 501px), (max-width: 600px) and (pointer: fine) { .hb-fab { left: 0; right: 0; bottom: 0; width: 100%; height: 58px; background: var(--surface, #fff); border-top: 1px solid var(--hairline, #e5e5e5); display: flex; align-items: center; justify-content: flex-end; padding-right: 70px; }
+  .hb-fab[hidden] { display: none; } .hb-fab .hb-fig { inset: 2px 12px 2px auto; width: 44px; } .hb-fab .hb-dot { right: 10px; top: 8px; } .hb-lab { display: block; font: 700 15px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); color: var(--ink, #303030); } }
 /* Phones on their side (little height) get the phone layout too; touch screens get 44 px targets */
 @media (pointer: coarse) and (max-height: 500px) { .hb-form input { font-size: 16px !important; } .hb-panel { right: 0; bottom: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; } .hb-tip { display: none; } .hb-fab { width: 56px; height: 70px; right: 4px; bottom: 4px; } }
-@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x { min-width: 44px; } }
+@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x, .hb-chip { min-width: 44px; } .hb-chip { text-align: center; } .hb-form input, .hb-panel textarea { font-size: 16px !important; } }
+/* Tablets: the chat is a sheet on the right, full height, over a dimmed screen (a floating box covered values without hiding them) */
+@media (min-width: 601px) and (max-width: 1100px) and (min-height: 501px) { .hb-panel { right: 0; top: 0; bottom: 0; width: min(440px, 60vw); max-width: none; height: 100vh; height: 100dvh; box-shadow: 0 0 0 100vmax rgba(0,0,0,.28); } }
 @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { html.hb-open, html.hb-open body { overflow: hidden; } }
 /* Up to 1280 px the tip goes above the mascot, not over the values on its left */
 @media (min-width: 601px) and (max-width: 1280px) { .hb-tip { right: 12px; bottom: 128px; } .hb-tip::after { right: 36px; bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink, #303030); } }
@@ -149,7 +155,7 @@
     en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', ph_short: 'Ask me…', send: 'Send',
       hello: 'Hi{who}! I’m {bot}, your {app} assistant. Ask me what something means, how it’s calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
-      what: 'What it’s', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
+      no_tab: 'Your access level doesn’t include the {tab} screen.', what: 'What it is', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
       thanks: 'You are welcome! Anything else?', bye: 'See you! I will be waiting at the bottom right.', general: 'General',
       fb_q: 'Is this what you were looking for?', fb_yes: 'Yes', fb_no: 'Not this', fb_thanks: 'Great, thanks!', fb_sorry: 'Sorry. What would you like to do?',
       unsure: 'I’m not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
@@ -181,7 +187,7 @@
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', ph_short: 'Pregúntame…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
-      what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
+      no_tab: 'Tu nivel de acceso no incluye la pantalla {tab}.', what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
       thanks: '¡De nada! ¿Algo más?', bye: '¡Hasta luego! Me tienes abajo a la derecha.', general: 'General',
       fb_q: '¿Es lo que buscabas?', fb_yes: 'Sí', fb_no: 'No es esto', fb_thanks: '¡Genial, gracias!', fb_sorry: 'Perdona. ¿Qué quieres hacer?',
       unsure: 'No estoy seguro de poder responder bien a esto.', maybe: '¿Quizá: {t}?', fb_rephrase: 'Preguntarlo de otra forma', fb_rephrase_t: 'Adelante: prueba con otras palabras, el periodo o el nombre.',
@@ -258,7 +264,7 @@
   }
   function avatar(cls) { const w = el('span', { class: 'hb-av' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); w.innerHTML = mascotSvg(false); return w; }
 
-  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const REDUCED = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // read each time: the setting can change with the page open
   const MP = {
     waveA: { 16: [22, 132], 17: [44, 104], 18: [108, 60] }, waveB: { 16: [22, 132], 17: [52, 108], 18: [122, 72] },
     chin: { 16: [26, 130], 17: [126, 100], 18: [96, 44] }, idea: { 16: [24, 130], 17: [92, 112], 18: [112, 40] },
@@ -300,6 +306,7 @@
       const lift = Math.max(0, -S.ty);
       shadow.setAttribute('rx', 36 * (1 - lift / 60) * S.sx); shadow.setAttribute('opacity', .08 * (1 - lift / 40) * S.draw);
     }
+    let reduced = REDUCED();
     function loop(now) {
       tweens.forEach(tw => {
         const u = Math.min(1, (now - tw.t0) / tw.ms), e = tw.ease(u);
@@ -310,7 +317,7 @@
         });
         if (u >= 1) { tweens.delete(tw); tw.res(); }
       });
-      if (!lookLock && lastMouse && !REDUCED) {                          // the eyes follow the cursor
+      if (!lookLock && lastMouse && !reduced) {                          // the eyes follow the cursor
         const r = host.getBoundingClientRect(), over = host.parentNode.matches(':hover');
         const dx = over ? 0 : lastMouse.clientX - (r.left + r.width * .5), dy = over ? 0 : lastMouse.clientY - (r.top + r.height * .3);
         const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260);
@@ -353,13 +360,13 @@
       get busy() { return busy; }, moves: Object.keys(A),
       async play(name) { const g = ++gen, ok = () => g === gen && !!raf; busy = true; try { await A[name](ok); } finally { if (ok()) { await rest(); lookLock = false; busy = false; } } },
       hover(on) { if (!busy) to(on ? { lBy: -2.5, rBy: -2.5 } : BROWS0, 220); },
-      start() { if (raf) return; raf = requestAnimationFrame(loop); blink(); },
+      start() { if (raf) return; reduced = REDUCED(); raf = requestAnimationFrame(loop); blink(); },
       stop() { cancelAnimationFrame(raf); raf = 0; clearTimeout(blinkT); gen++; tweens.forEach(t => t.res()); tweens.clear(); Object.assign(S, S_REST, { pts: BODY.slice() }); busy = false; lookLock = false; render(); },
     };
   }
 
   /* ---------- Floating Brisi ---------- */
-  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0;
+  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0, nudges = 0;
   const FAB_TX = {
     en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I’m {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I’m here if you need me', hi: 'Hi{who}! Need a figure?',
       search: ['Looks like you’re looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure doesn’t add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
@@ -379,10 +386,10 @@
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   function buildFab() {
     fab = el('button', { class: 'hb-fab', type: 'button', hidden: true });
-    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span>';
+    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span><span class="hb-lab"></span>';
     tip = el('div', { class: 'hb-tip', 'aria-hidden': 'true' });
     M = Mascot(fab.querySelector('.hb-fig'));
-    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); if (!REDUCED) M.play('hop'); setTimeout(() => open(), REDUCED ? 0 : 380); });
+    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); const still = REDUCED(); if (!still) M.play('hop'); setTimeout(() => open(), still ? 0 : 380); });
     fab.addEventListener('mouseenter', () => { M.hover(true); if (!M.busy) say(fx('hover'), 0); });
     fab.addEventListener('mouseleave', () => { M.hover(false); hideTip(); });
     document.body.append(fab, tip);
@@ -391,21 +398,22 @@
   function showFab(greet) {
     if (!fab) return;
     fab.hidden = false; fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria');
-    M.start(); if (REDUCED) return;
-    M.play('appear');
+    M.start(); if (!REDUCED()) M.play('appear');
     // The greeting waits until the app has the user (it usually arrives from the server later), to say "¡Hola, Lucía!". 20 s at most.
-    setTimeout(() => whenUser(() => say(greet === 'intro' ? fx('intro') : greet ? fx('back') : fx('hi'), greet === 'intro' ? 6500 : 2600)), 1500);
-    schedule(9000);
+    if (greet === 'intro') setTimeout(() => whenUser(() => { if (!greeted) say(fx('intro'), 6500); }), 1500);
+    schedule(20000);
   }
   function hideFab() { if (!fab) return; fab.hidden = true; hideTip(); clearTimeout(fabTimer); M.stop(); }
   function say(text, ms) { if (!tip || !fab || fab.hidden) return; clearTimeout(tipTimer); tip.textContent = text; tip.classList.add('show'); if (ms) tipTimer = setTimeout(hideTip, ms); }
   function hideTip() { if (tip) tip.classList.remove('show'); }
-  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED) return; fabTimer = setTimeout(playIdle, ms || 9000 + Math.random() * 7000); }
+  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED()) return; fabTimer = setTimeout(playIdle, ms || 25000 + Math.random() * 20000); }
   function playIdle() {
     if (!fab || fab.hidden) return;
     if (fab.matches(':hover') || document.hidden || M.busy) return schedule();
     const s = lastMouse && Date.now() - lastMove > 45000 ? 'tap' : pickOne(['search', 'search', 'think', 'think', 'wave', 'hop', 'point', 'stretch']);
-    const t = fx(s);
+    // It speaks on its own at most twice per visit, and never once the chat has been opened
+    const t = !greeted && nudges < 2 ? fx(s) : null;
+    if (t) nudges++;
     if (t) setTimeout(() => say(pickOne([].concat(t)), 3200), s === 'think' ? 1700 : 300);
     if (s === 'hop') { fab.classList.add('ping'); setTimeout(() => fab && fab.classList.remove('ping'), 2900); }
     M.play(s).then(() => schedule());
@@ -1140,9 +1148,10 @@
       const p = el('p'); p.innerHTML = MAIL() ? esc(txt).split(esc(MAIL())).join(mailLink()) : esc(txt); sec.appendChild(p); parts.push(sec);
     });
     const go = e.tab && e.tab !== 'general' ? goButton(e.tab) : null; if (go) parts.push(go);
+    else if (C.canGo && (C.tabs || []).some(t => t.id === e.tab) && !C.canGo(e.tab)) parts.push(el('p', { class: 'hb-note', text: ui('no_tab', { tab: tabName(e.tab) }) }));   // the card of a screen this user does not have
     bot(parts);
   }
-  function suggestions() {
+  function suggestions(titled) {                                         // titled: the message before already ends in "for example:"
     const L = kbLang(), cur = curTab();
     const ex = (C.examples && (C.examples[lang()] || C.examples.es)) || [];
     const pool = KB().filter(e => e.tab === cur).slice(0, 3 - Math.min(2, ex.length));
@@ -1151,7 +1160,7 @@
       const k = ['q_what', 'q_how', 'q_where'][i % 3], x = pick(e.title, L).replace(/^(La|El|Los|Las|The) /, a => a.toLowerCase());   // "¿Qué es la pantalla…?"
       return { label: ui(k, { x }), run: () => { user(ui(k, { x })); answer(e, { how: k === 'q_how', where: k === 'q_where', what: k === 'q_what' }); } };
     }));
-    if (list.length) { bot(el('p', { text: ui('try') })); chips(list); }
+    if (list.length) { if (!titled) bot(el('p', { text: ui('try') })); chips(list); }
   }
   function capsAnswer() {
     const caps = (C.capabilities && (C.capabilities[lang()] || C.capabilities.es)) || [];
@@ -1167,7 +1176,7 @@
   }
   function talkAnswer(key, q) {
     if (key === 'hello') { bot(el('p', { text: greetBack(q) })); return suggestions(); }
-    if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(); }
+    if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(true); }
     bot(el('p', { text: ui('talk_' + key) }));
     if (key === 'rude' || key === 'human') chips([{ label: ui('send_data') + ' →', run: () => sendToData((HISTORY.filter(h => h.who === 'user').slice(-2)[0] || {}).text || q) }]);
   }
@@ -1216,7 +1225,9 @@
     const slot = el('div', { class: 'hb-slot' }); log.appendChild(slot);
     QUEUE.push({ q, slot }); pump();
   }
-  function answerNow(q) {
+  function answerNow(q, waited) {
+    // Asked before the app has loaded the user and the names: wait for them (20 s at most), instead of answering without them
+    if (C.ready && !C.ready() && (waited || 0) < 80) { showWait(); return setTimeout(() => answerNow(q, (waited || 0) + 1), 250); }
     let d; try { d = decide(q); } catch (err) { return oops(err); }
     if (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx)) CTX = d.ctx;   // a general help card keeps the conversation's figure context
     think(() => {
@@ -1252,7 +1263,7 @@
     const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
     input.placeholder = NARROW() ? ui('ph_short') : ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
-    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
+    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); fab.querySelector('.hb-lab').textContent = ui('open'); hideTip(); }
     if (log) log.querySelectorAll('[data-ui]').forEach(x => { x.textContent = ui(x.getAttribute('data-ui')); });   // "Was this helpful?" follows a language switch
   }
   const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select, a[href], [tabindex]:not([tabindex="-1"])';

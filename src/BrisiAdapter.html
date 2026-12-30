@@ -1105,6 +1105,7 @@
       { id: 'ranking', title: { en: 'Ranking', es: 'Ranking' } },
       { id: 'trend', title: { en: 'Trend', es: 'Evolución' } },
     ],
+    ready: () => !!(window.App && App.boot),                           // a question typed before the page has loaded waits for the user and the names
     currentTab: () => (window.App && App.current ? App.current.id : null),
     go: (tab, p) => App.go(tab, p),
     canGo: tab => !(tab === 'ranking' && me().level === 'AGENT'),     // an agent has no Ranking screen
@@ -1188,6 +1189,6 @@
     return n;
   }
   if (window.App && App.boot && App.boot.learned) learn(App.boot.learned);
-  window.BrisiAdapter = Object.freeze({ plan, guard, entities, metricIn, metricsIn, hasEntity, prevOf, METRICS, EXAMPLES, CAPABILITIES, learn });
+  window.BrisiAdapter = Object.freeze({ plan, execute, guard, entities, metricIn, metricsIn, hasEntity, prevOf, METRICS, EXAMPLES, CAPABILITIES, learn });
 })();
 </script>

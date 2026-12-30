@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-9eisQjjJKkFBevlNCe/Ry3F4oKYvyeWTgh6kRbMwNMk=' 'sha256-FMFKkZHM4ujEKvAUOYtrBeHNhAXc+0jHHklelAblhb4=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-fiUTuwpzb69v9EIwLU6FeIF1dwsNuTKijAx+vJjXorI=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-pZSQrmG1SDKU5fH0kQJsXa5EH9DH7anbeRqYTIzAS4w=' 'sha256-UJtNu2HA7zPf/X18i+w43e45gS65crksj0eyIBYGPpg=' 'sha256-FMbdk8uOUoRIUbg6/8cUG/oV/eV3LTSSHIh4z1jeipY='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-9eisQjjJKkFBevlNCe/Ry3F4oKYvyeWTgh6kRbMwNMk=' 'sha256-z40YY6npxwBeAD/14y6kE30WECV9tHFEUu4M3rTcUkE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-pMaedtzKkf5jZ54qU4PPYGqvck2eWiryNJubFO7coUU=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-PE+RBeQMIL/x3ZMYgb9LEiUvByqak5ITzFc4wdAZ1qw=' 'sha256-uBQFCfqgYLzqDsF03xTGnei2rmiAcwQqypXSExnwO0M=' 'sha256-X72j9spYoFagOqfU79V+4of0H+Ai04eA/ICWWCpZPsk='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -39,7 +39,7 @@
   nav.side { width: 190px; flex: none; background: var(--surface); border-right: 1px solid var(--hairline); padding: 12px 0; }
   nav.side button { display: block; width: 100%; padding: 9px 16px; border: 0; border-left: 3px solid transparent; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
   nav.side button[aria-current="page"] { border-left-color: var(--brand); background: var(--surface-alt); font-weight: 700; }
-  main { flex: 1; padding: 20px 24px 120px; min-width: 0; }
+  main { flex: 1; padding: 20px 112px 40px 24px; min-width: 0; }     /* the right margin is the mascot's: it never sits on a value */
   h1 { margin: 0 0 14px; font-size: 22px; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
   .filters label { font-size: 12px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 2px; }
@@ -53,54 +53,62 @@
   table.grid th, table.grid td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); text-align: left; }
   table.grid td.n, table.grid th.n { text-align: right; font-variant-numeric: tabular-nums; }
   /* Trend: each month is a pair of bars (this year in colour, last year in grey) on the same scale, with the month underneath */
-  .bars { display: flex; gap: 6px; height: 220px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bars { display: flex; gap: 6px; height: 250px; max-width: 720px; padding: 10px; background: var(--surface); border: 1px solid var(--hairline); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .bars .b { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; height: 100%; font-size: 11px; color: var(--ink-muted); }
   .bars .plot { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--border-strong); }
-  .bars .b i, .bars .b em { display: block; width: 42%; max-width: 18px; min-height: 1px; }
+  .bars .b i, .bars .b em { display: block; width: 42%; max-width: 18px; height: var(--h); min-height: 1px; }
   .bars .b i { background: var(--brand); } .bars .b em { background: #768790; }
-  .bars .lbl { text-align: center; padding-top: 3px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
-  .bars .val { display: block; text-align: center; font-size: 10px; line-height: 12px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .bars .lbl { text-align: center; padding-top: 3px; white-space: nowrap; }
+  .bars .val { display: block; text-align: center; font-size: 11px; line-height: 14px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bars .val small { display: block; font-size: 11px; color: var(--ink-muted); }
   .note { margin: 0 0 12px; padding: 8px 12px; background: var(--surface); border-left: 3px solid var(--accent); font-size: 13px; max-width: 720px; }
   .card .d.same { color: var(--ink-muted); }
   .chip { display: inline-flex; align-items: center; gap: 6px; align-self: flex-end; padding: 5px 8px; border: 1px solid var(--brand); background: var(--surface); color: var(--brand-dark); font: inherit; font-size: 13px; cursor: pointer; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  main:focus { outline: none; }
   :focus-visible { outline: 2px solid var(--brand-dark); outline-offset: 2px; }
   .muted { color: var(--ink-muted); font-size: 12px; } .err { color: #b42318; }
   /* With the chat open on a small laptop the values stay clear of it (on tablets and phones the chat covers the screen) */
   @media (min-width: 1101px) and (max-width: 1280px) { html.hb-open main { padding-right: 420px; } }
-  /* Brisi's mascot sits bottom right: the right-hand values keep clear of it on tablets and phones */
-  @media (max-width: 1000px) { table.grid td.n, table.grid th.n { padding-right: 76px; } }
+  .skip { position: absolute; left: -999px; top: 0; z-index: 1000; padding: 10px 14px; background: var(--ink); color: var(--on-ink); } .skip:focus { left: 8px; top: 8px; }
+  .retry { margin-top: 8px; min-height: 36px; padding: 6px 14px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font: 700 13px/18px var(--font-text); cursor: pointer; }
+  /* Up to a small laptop the trend reads as a list: month, the two bars and both values, large enough to read */
+  @media screen and (max-width: 1100px) {
+    .bars { flex-direction: column; gap: 6px; height: auto; } .bars .b { flex: none; flex-direction: row; align-items: center; height: auto; gap: 8px; font-size: 12px; }
+    .bars .lbl { order: -1; flex: 0 0 30px; text-align: left; padding: 0; } .bars .plot { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; border-bottom: 0; border-left: 1px solid var(--border-strong); }
+    .bars .b i, .bars .b em { width: var(--h); max-width: none; height: 8px; min-width: 1px; } .bars .val { flex: 0 0 128px; display: flex; gap: 8px; font-size: 12px; line-height: 18px; } .bars .val > span, .bars .val small { flex: 1 1 0; text-align: right; font-size: 12px; }
+  }
   /* Touch screens: 44 px targets */
-  @media (pointer: coarse) { nav.side button, .top .lang button, .filters select, .chip { min-height: 44px; } .top .lang button { min-width: 44px; } }
+  @media (pointer: coarse) { nav.side button, .top .lang button, .filters select, .chip, .retry { min-height: 44px; } .filters select, .chip { font-size: 16px; } .top .lang button { min-width: 44px; } }
   /* Mobile: the side menu becomes a tab bar under the header */
   @media (max-width: 700px) {
     .layout { flex-direction: column; }
     nav.side { width: auto; display: flex; padding: 0; border-right: 0; border-bottom: 1px solid var(--hairline); overflow-x: auto; }
     nav.side button { width: auto; flex: 1; text-align: center; border-left: 0; border-bottom: 3px solid transparent; padding: 10px 8px; white-space: nowrap; }
     nav.side button[aria-current="page"] { border-bottom-color: var(--brand); }
-    main { padding: 16px 14px 110px; }
+    main { padding: 14px 14px 84px; } h1 { margin-bottom: 8px; } .filters { margin-bottom: 12px; }
     .filters select, .chip { font-size: 16px; }                     /* 16 px: iOS does not zoom into the control */
-    .bars { gap: 2px; padding: 8px 4px; } .bars .b { font-size: 10px; } .bars .plot { gap: 1px; }
     table.grid { font-size: 13px; } table.grid th, table.grid td { padding: 6px 6px; }
     .top { flex-wrap: wrap; padding: 10px 14px; row-gap: 6px; } .top .brand { flex: 1 1 100%; } .top .user { margin-left: 0; text-align: left; } .top .lang { margin-left: auto; }
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .card { padding: 10px; } .card .v { font-size: 20px; line-height: 28px; overflow-wrap: anywhere; } .card .k { font-size: 11px; }
-    .bars .val { font-size: 8px; }
   }
   /* Phones on their side: little height, so the same compact layout */
-  @media (pointer: coarse) and (max-height: 500px) { .layout { min-height: 0; } main { padding-bottom: 90px; } .bars { height: 160px; } }
+  @media (pointer: coarse) and (max-height: 500px) { .layout { min-height: 0; } main { padding: 8px 72px 24px 14px; } h1 { font-size: 18px; margin-bottom: 4px; } .filters { margin-bottom: 8px; flex-wrap: nowrap; } .filters label { min-width: 0; flex: 1 1 0; } .filters select { width: 100%; }
+    .top { flex-wrap: nowrap; padding: 4px 14px; } .top .brand { flex: 0 1 auto; } .top .user { margin-left: auto; text-align: right; } .top .lang { margin-left: 0; } nav.side button { padding-top: 6px; padding-bottom: 6px; } }
   /* Printing a screen: the figures only, in black on white */
   @media print {
     body { background: #fff; } nav.side, .top .lang, .filters .chip, .demo-bar { display: none !important; }
-    .layout { display: block; min-height: 0; } main { padding: 0 !important; } .card, .bars { border-color: #999; break-inside: avoid; }
+    .layout { display: block; min-height: 0; } main { padding: 12px 0 0 !important; } .top { padding-left: 0; padding-right: 0; } .card, .bars { border-color: #999; break-inside: avoid; }
     table.grid { border-color: #999; max-width: none; } table.grid tr { break-inside: avoid; } table.grid th, table.grid td { padding: 4px 8px; }   /* a long ranking flows over pages, the header repeats */
     .print-table { position: static !important; width: auto !important; height: auto !important; margin: 12px 0 0 !important; overflow: visible !important; clip: auto !important; white-space: normal !important; }   /* the trend prints its numbers too */
-    .bars .val { color: #000; }
-    .filters select { border: 0; padding: 0; min-height: 0; appearance: none; -webkit-appearance: none; background: none; font-weight: 700; }   /* the filters read as text */
+    .bars .val { color: #000; } .bars-note { display: none; }        /* the table under it says the same in its caption */
+    .filters { gap: 24px; margin-bottom: 12px; } .filters select { border: 0; padding: 0; min-height: 0; appearance: none; -webkit-appearance: none; background: none; font-weight: 700; }   /* the filters read as text */
     .bars .b i { background: #0e7c86 !important; } .bars .b em { background: #8a9aa2 !important; }
   }
 </style>
 </head>
 <body>
+<a class="skip" id="skip" href="#main" target="_self"></a>
 <header class="top">
   <div class="brand" id="brand"></div>
   <div class="user" id="user"></div>
@@ -108,7 +116,7 @@
 </header>
 <div class="layout">
   <nav class="side" id="nav"></nav>
-  <main>
+  <main id="main" tabindex="-1">
     <h1 id="title"></h1>
     <div class="filters" id="filters"></div>
     <section id="view"></section>
@@ -1523,13 +1531,13 @@ function sampleSet_(fromYear, toYear) {
   window.google = { script: { run: chain() } };
   // Demo bar: switch user to see the permissions. It follows the EN/ES switch of the app.
   const TX = {
-    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar',
+    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar', ex: 'Examples', exHide: 'Close',
       tips: { ALL: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" (typo on purpose) · also in Spanish',
-        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "{a} vs {b}", "worst agent in listings", "and last month?" · other offices are refused · also in Spanish',
+        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "{a} vs {b}", "worst agent in listings", "fees last month" · other offices are refused · also in Spanish',
         AGENT: 'Try Brisi: "how am I doing", "my visits last month", "my best month for listings", "did I beat last year" · rankings and other agents are refused · also in Spanish' } },
-    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo',
+    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo', ex: 'Ejemplos', exHide: 'Cerrar',
       tips: { ALL: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» (errata a propósito) · también en inglés',
-        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «{a} vs {b}», «peor agente en captaciones», «¿y el mes pasado?» · otras oficinas se deniegan · también en inglés',
+        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «{a} vs {b}», «peor agente en captaciones», «honorarios del mes pasado» · otras oficinas se deniegan · también en inglés',
         AGENT: 'Prueba con Brisi: «cómo voy», «mis visitas del mes pasado», «mi mejor mes en captaciones», «he superado el año pasado» · los rankings y otros agentes se deniegan · también en inglés' } },
   };
   document.addEventListener('DOMContentLoaded', () => {
@@ -1538,14 +1546,15 @@ function sampleSet_(fromYear, toYear) {
     const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span'), lab = document.createElement('label'), fold = document.createElement('button');
     sel.id = 'demo-user'; lab.htmlFor = 'demo-user'; sel.style.minHeight = '28px'; sel.style.font = 'inherit';
     const small = window.matchMedia && matchMedia('(max-width: 700px), (pointer: coarse)').matches;
-    if (small) { sel.style.fontSize = '16px'; sel.style.minHeight = '44px'; }   // 16 px: iOS does not zoom in; 44 px to tap
+    // On a phone the bar is one line (who you are and a button with the examples), so the figures are on the first screen
+    if (small) { tip.style.flex = '1 1 100%'; bar.style.padding = '4px 10px'; bar.style.gap = '8px'; sel.style.cssText += ';font-size:16px;min-height:44px;flex:1 1 0;min-width:0'; }   // 16 px: iOS does not zoom in; 44 px to tap
     tip.style.color = '#d5dde1';
-    fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:28px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
-    const b = document.createElement('b'); b.textContent = 'Demo';
+    fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:' + (small ? 44 : 28) + 'px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
+    const b = document.createElement('b'), tail = document.createElement('span'); b.textContent = 'Demo';
     bar.append(b, intro, lab, sel, tip, fold);
     // The bar can be folded away (remembered): it takes room on a phone
-    let folded = false; try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
-    const setFold = v => { folded = v; [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
+    let folded = small; if (!small) try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
+    const setFold = v => { folded = v; if (small) { intro.hidden = lab.hidden = true; tip.hidden = v; sel.setAttribute('aria-label', TX[(window.App && App.lang) || 'en'].view); } else [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); if (!small) try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
     fold.addEventListener('click', () => setFold(!folded));
     let keyed = false, pending = false;
     const apply = () => { pending = false; if (sel.value === __SHIM.user) return; try { localStorage.setItem('brisi_demo_user', sel.value); } catch (e) { /* nothing */ } location.reload(); };
@@ -1558,19 +1567,24 @@ function sampleSet_(fromYear, toYear) {
       intro.textContent = T.intro; lab.textContent = T.view + ':';
       // The examples are buttons that ask Brisi (on a phone, the first three and the rest of the line in short)
       const txt = (T.tips[me.level] || T.tips.ALL).replace('{a}', (me.pair || [])[0] || 'noa').replace('{b}', (me.pair || [])[1] || 'julia');
-      const qs = [...txt.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => m[1] || m[2]), head = txt.split(/["«]/)[0], tail = txt.slice(Math.max(txt.lastIndexOf('"'), txt.lastIndexOf('»')) + 1);
-      tip.innerHTML = ''; tip.append(head);
-      qs.slice(0, small ? 3 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
-        x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '10px 10px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
-        x.addEventListener('click', () => { if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
-      if (!small) tip.append(tail.replace(/^[ ]*[(]([^)]*)[)]/, ' ($1)'));
-      b.hidden = folded;                                               // folded: only the button, never "Demo | Demo"
-      fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
+      const qs = [...txt.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => m[1] || m[2]), head = txt.split(/["«]/)[0], rest = txt.slice(Math.max(txt.lastIndexOf('"'), txt.lastIndexOf('»')) + 1);
+      tip.innerHTML = ''; if (!small) tip.append(head);
+      qs.slice(0, small ? 4 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
+        x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '12px 12px;min-height:44px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
+        x.addEventListener('click', () => { if (small) setFold(true); if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
+      tail.textContent = rest.replace(/^[ ]*[(]([^)]*)[)]/, ' ($1)'); if (!small) tip.append(tail);
+      b.hidden = folded && !small;                                     // folded: only the button, never "Demo | Demo"
+      fold.textContent = small ? (folded ? T.ex : T.exHide) : folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
+      fit();
     };
+    // On a computer the bar stays on one line: the examples that do not fit are left out (never cut in half)
+    const fit = () => { if (small || folded) return; const xs = [...tip.querySelectorAll('button')]; xs.forEach(x => { x.hidden = false; }); tail.hidden = false;
+      const two = () => bar.offsetHeight > 48; if (two()) tail.hidden = true; for (let i = xs.length - 1; i > 0 && two(); i--) xs[i].hidden = true; };
+    window.addEventListener('resize', fit);
+    document.body.insertBefore(bar, document.body.firstChild);
     setFold(folded);
     if (window.App && App.onLang) App.onLang(paint);
-    document.body.insertBefore(bar, document.body.firstChild);
   });
 })();
 </script>
@@ -1595,7 +1609,7 @@ window.App = (function () {
       year: 'Year', month: 'Month', office: 'Office', figure: 'Figure', by: 'By', agent: 'Agent', all_year: 'Whole year', all_offices: 'All',
       loading: 'Loading…', vs_ly: 'vs last year', same_ly: 'same as last year', new_ly: 'up from 0 last year', none_ly: 'down from {n} last year', pts: 'pts', range: 'From {from} to {to}.', ly: 'last year', ties: 'Ties share a position (1, 1, 3…).',
       trend_note: '{m} by month in {y} (colour) and last year (grey).', in_progress: '{m} is still in progress.', all_agents: 'All', period: 'Period', clear: 'Remove the period filter',
-      no_rows: 'No data for these filters.', jan: 'The year has only just started, so this shows {y}. Choose {y1} in Year to see this year so far.', range_m: 'Only {m} {y} count ({from} to {to}, the months in between are left out).', month_h: 'Month', nav: 'Screens', lang: 'Language',
+      no_rows: 'No data for these filters.', jan: 'The year has only just started, so this shows {y}. Choose {y1} in Year to see this year so far.', range_m: 'Only {m} {y} count ({from} to {to}, the months in between are left out).', month_h: 'Month', nav: 'Screens', lang: 'Language', skip: 'Skip to the figures', retry: 'Try again',
       errors: { NO_ACCESS: 'You don’t have access to this app.', FORBIDDEN: 'You don’t have permission to see that data.', UNKNOWN_AGENT: 'I don’t know that agent.', AGENT_NOT_IN_OFFICE: 'That agent doesn’t work in that office: pick All in Office, or the agent’s own office.',
         UNKNOWN_METRIC: 'I don’t know that figure.', RATE_LIMIT: 'Too many queries in a row. Wait a few minutes and try again.',
         INTERNAL: 'I couldn’t calculate the figure. If it happens again, tell the Analytics Team.' } },
@@ -1606,7 +1620,7 @@ window.App = (function () {
       year: 'Año', month: 'Mes', office: 'Oficina', figure: 'Cifra', by: 'Por', agent: 'Agente', all_year: 'Todo el año', all_offices: 'Todas',
       loading: 'Cargando…', vs_ly: 'vs año anterior', same_ly: 'igual que el año anterior', new_ly: 'sube desde 0 el año anterior', none_ly: 'baja desde {n} el año anterior', pts: 'pts', range: 'Del {from} al {to}.', ly: 'año anterior', ties: 'Los empates comparten posición (1, 1, 3…).',
       trend_note: '{m} por mes en {y} (color) y año anterior (gris).', in_progress: '{m} todavía está en curso.', all_agents: 'Todos', period: 'Periodo', clear: 'Quitar el filtro de periodo',
-      no_rows: 'Sin datos para estos filtros.', jan: 'El año acaba de empezar, así que se muestra {y}. Elige {y1} en Año para ver lo que llevamos de este año.', range_m: 'Solo cuentan {m} de {y} (del {from} al {to}, sin los meses de en medio).', month_h: 'Mes', nav: 'Pantallas', lang: 'Idioma',
+      no_rows: 'Sin datos para estos filtros.', jan: 'El año acaba de empezar, así que se muestra {y}. Elige {y1} en Año para ver lo que llevamos de este año.', range_m: 'Solo cuentan {m} de {y} (del {from} al {to}, sin los meses de en medio).', month_h: 'Mes', nav: 'Pantallas', lang: 'Idioma', skip: 'Ir a las cifras', retry: 'Reintentar',
       errors: { NO_ACCESS: 'No tienes acceso a esta aplicación.', FORBIDDEN: 'No tienes permiso para ver esos datos.', UNKNOWN_AGENT: 'No conozco a ese agente.', AGENT_NOT_IN_OFFICE: 'Ese agente no trabaja en esa oficina: elige Todas en Oficina, o su propia oficina.',
         UNKNOWN_METRIC: 'No conozco esa cifra.', RATE_LIMIT: 'Demasiadas consultas seguidas. Espera unos minutos y vuelve a probar.',
         INTERNAL: 'No he podido calcular la cifra. Si se repite, avisa al Equipo de Datos.' } },
@@ -1632,8 +1646,9 @@ window.App = (function () {
   const pctS = () => (lang === 'es' ? ' %' : '%');
   const eur = v => (lang === 'es' ? num(Math.round(v), 0) + ' €' : num(Math.round(v), 0).replace(/^(−?)/, '$1€'));
   const fmt = (v, u) => v == null ? '–' : u === 'eur' ? eur(v) : u === 'pct' ? num(v * 100, 1, 1) + pctS() : num(Math.round(v), 0);   // ratios always with one decimal: 4,0 % next to 4,2 %
-  /** Short value over a trend bar: 380k €, 1,877, 4.0 %. */
-  const short = (v, u) => (u === 'eur' && Math.abs(v) >= 10000 ? (lang === 'es' ? num(Math.round(v / 1000), 0) + 'k €' : '€' + num(Math.round(v / 1000), 0) + 'k') : fmt(v, u));
+  /** Short value on a trend bar: 380k €, 1,877, 4.0 %. max = the largest bar: the whole chart is written on one scale (9.9k € next to 12.4k €). */
+  const short = (v, u, max) => { const k = d => num(v / 1000, d, d), d = max >= 100000 ? 0 : 1; return v == null ? '–' : u === 'eur' && max >= 10000 && v ? (lang === 'es' ? k(d) + 'k €' : '€' + k(d) + 'k') : fmt(v, u); };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);           // Spanish months are lowercase, a sentence is not
   const metricLabel = k => t().metrics[k] || k;
   /** Change vs last year for a summary card: % for counts and euros, points for ratios, "=" when equal, nothing when it cannot be calculated. */
   function change(m, v, ly) {
@@ -1698,6 +1713,7 @@ window.App = (function () {
     document.documentElement.lang = lang;
     document.title = tr(CFG.appName) + (CFG.companyName ? ' · ' + CFG.companyName : '');
     $('brand').innerHTML = esc(CFG.companyName || '') + ' <span>· ' + esc(tr(CFG.appName)) + '</span>';
+    const sk = $('skip'); if (sk) sk.textContent = t().skip;
     const u = api.boot.user;
     $('user').innerHTML = esc(u.name || u.email) + '<br><span class="muted">' + esc(t().levels[u.level] || u.level) + '</span>';
     $('lang').innerHTML = '';
@@ -1747,6 +1763,11 @@ window.App = (function () {
     const T = t(), ms = state.range && state.range.months, gaps = ms && ms.some((m, i) => i && m !== ms[i - 1] + 1);
     return gaps ? fill(T.range_m, { m: ms.map(k => T.months[k - 1]).join(', '), y: state.year, from: dateText(R.from), to: dateText(R.to) }) : fill(T.range, { from: dateText(R.from), to: dateText(R.to) });
   }
+  /** An error with a button to try again. */
+  function showError(text, again) {
+    $('view').innerHTML = '<p class="err" role="alert">' + esc(text) + '</p><button type="button" class="retry" id="retry">' + esc(t().retry) + '</button>';
+    const b = $('retry'); if (b) b.addEventListener('click', () => again());
+  }
   let renderN = 0;
   function render() {
     const T = t(), my = ++renderN, live = () => my === renderN;
@@ -1757,7 +1778,7 @@ window.App = (function () {
     renderFilters();
     const view = $('view'); view.innerHTML = '<p class="muted">' + T.loading + '</p>';
     // Errors in plain words: a server code has its own text; anything else (network, script) gets the general one, never the raw message
-    const fail = e => { if (!live()) return; try { console.error(e); } catch (x) { /* nothing */ } view.innerHTML = '<p class="err" role="alert">' + esc(e && e.friendly ? e.message : errorText('INTERNAL')) + '</p>'; };
+    const fail = e => { if (!live()) return; try { console.error(e); } catch (x) { /* nothing */ } showError(e && e.friendly ? e.message : errorText('INTERNAL'), render); };
     const check = R => { if (!live()) throw Object.assign(new Error('stale'), { stale: true }); if (R && R.error) throw Object.assign(new Error(errorText(R.error)), { friendly: true }); return R; };
     const failOr = e => { if (!(e && e.stale)) fail(e); };
     if (state.tab === 'summary') {
@@ -1784,11 +1805,11 @@ window.App = (function () {
         // The bars are decoration for sighted users; screen readers get the same numbers as a table
         const h = v => Math.max(0.5, Math.round((v || 0) / max * 1000) / 10);
         view.innerHTML = janNote() + '<div class="bars" aria-hidden="true">' + R.months.map(x => '<div class="b" title="' + esc(T.months[x.month - 1] + ': ' + fmt(x.value, m.unit) + ' (' + T.ly + ': ' + fmt(x.value_ly, m.unit) + ')') + '">' +
-          '<span class="val">' + (x.value == null ? '' : esc(short(x.value, m.unit))) + '</span><span class="plot"><i style="height:' + h(x.value) + '%"></i><em style="height:' + h(x.value_ly) + '%"></em></span><span class="lbl">' + esc(T.months[x.month - 1].slice(0, 3)) + '</span></div>').join('') + '</div>' +
-          '<table class="sr-only grid print-table"><caption>' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</caption><thead><tr><th scope="col">' + esc(T.month_h) + '</th><th scope="col">' + R.year + '</th><th scope="col">' + (R.year - 1) + '</th></tr></thead><tbody>' +
-          R.months.map(x => '<tr><th scope="row">' + esc(T.months[x.month - 1]) + '</th><td>' + fmt(x.value, m.unit) + '</td><td>' + fmt(x.value_ly, m.unit) + '</td></tr>').join('') + '</tbody></table>' +
-          '<p class="muted" aria-hidden="true">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>' +
-          (cur ? '<p class="muted">' + esc(fill(T.in_progress, { m: T.months[cur - 1] })) + '</p>' : '');
+          '<span class="val"><span>' + esc(short(x.value, m.unit, max)) + '</span><small>' + esc(short(x.value_ly, m.unit, max)) + '</small></span><span class="plot"><i style="--h:' + h(x.value) + '%"></i><em style="--h:' + h(x.value_ly) + '%"></em></span><span class="lbl">' + esc(T.months[x.month - 1].slice(0, 3)) + '</span></div>').join('') + '</div>' +
+          '<div class="sr-only print-table"><table class="grid"><caption>' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</caption><thead><tr><th scope="col">' + esc(T.month_h) + '</th><th scope="col">' + R.year + '</th><th scope="col">' + (R.year - 1) + '</th></tr></thead><tbody>' +
+          R.months.map(x => '<tr><th scope="row">' + esc(T.months[x.month - 1]) + '</th><td>' + fmt(x.value, m.unit) + '</td><td>' + fmt(x.value_ly, m.unit) + '</td></tr>').join('') + '</tbody></table></div>' +
+          '<p class="muted bars-note" aria-hidden="true">' + esc(fill(T.trend_note, { m: metricLabel(m.k), y: R.year })) + '</p>' +
+          (cur ? '<p class="muted">' + esc(cap(fill(T.in_progress, { m: T.months[cur - 1] }))) + '</p>' : '');
       }).catch(failOr);
     }
   }
@@ -1831,7 +1852,7 @@ window.App = (function () {
       const t0 = new Date(); if (t0.getMonth() === 0 && t0.getDate() <= 14 && state.year === t0.getFullYear() && years().indexOf(t0.getFullYear() - 1) >= 0) { state.year = t0.getFullYear() - 1; state.yearAuto = true; }
       renderShell(); render();
       if (window.BrisiAdapter && BrisiAdapter.learn) BrisiAdapter.learn(R.learned || []);   // what Brisi learned last night
-    }).catch(e => { try { console.error(e); } catch (x) { /* nothing */ } $('view').innerHTML = '<p class="err" role="alert">' + esc(errorText('INTERNAL')) + '</p>'; });
+    }).catch(e => { try { console.error(e); } catch (x) { /* nothing */ } showError(errorText('INTERNAL'), start); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   return api;
@@ -2123,8 +2144,8 @@ window.App = (function () {
         es: 'El panel donde cada oficina de Brisa Homes sigue su actividad comercial: leads, visitas, valoraciones, captaciones, ofertas, cierres y honorarios.' },
       { en: 'It reads the "Activity" sheet, where each agent logs what they do every day, and summarises it by period, agent and office.',
         es: 'Lee la hoja «Actividad», donde cada agente registra lo que hace cada día, y la resume por periodo, agente y oficina.' },
-      { en: 'Three screens in the menu on the left: Summary, Ranking and Trend.',
-        es: 'Tres pantallas en el menú de la izquierda: Resumen, Ranking y Evolución.' }),
+      { en: 'In the menu: Summary, Trend and, for managers, Ranking.',
+        es: 'En el menú: Resumen, Evolución y, para responsables y Dirección, Ranking.' }),
     K('gen_access', 'general',
       { en: 'Who sees what', es: 'Quién ve qué' },
       { en: ['access', 'permissions', 'access level', 'why cant i see', 'i cant see other offices', 'no access', 'not showing', 'role', 'permision', 'who can see', 'who sees', 'who has access', 'can my colleagues see my figures', 'can others see my data', 'visibility', 'my level', 'what can i see', 'what am i allowed to see', 'what data can i see'],
@@ -2876,10 +2897,16 @@ window.App = (function () {
 .hb-tip::after { content: ""; position: absolute; right: -6px; bottom: 14px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink, #303030); }
 .hb-tip.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i, .hb-tip, .hb-fab .hb-dot, .hb-fab.ping .hb-dot, .v-ring, .hb-av.think svg { animation: none !important; transition: none !important; } .hb-log { scroll-behavior: auto; } }
-@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-fab { width: 64px; height: 80px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } }
+/* On a phone the mascot lives in its own bar at the bottom (an opaque strip with its name): it never covers a value */
+.hb-lab { display: none; }
+@media (max-width: 600px) and (min-height: 501px), (max-width: 600px) and (pointer: fine) { .hb-fab { left: 0; right: 0; bottom: 0; width: 100%; height: 58px; background: var(--surface, #fff); border-top: 1px solid var(--hairline, #e5e5e5); display: flex; align-items: center; justify-content: flex-end; padding-right: 70px; }
+  .hb-fab[hidden] { display: none; } .hb-fab .hb-fig { inset: 2px 12px 2px auto; width: 44px; } .hb-fab .hb-dot { right: 10px; top: 8px; } .hb-lab { display: block; font: 700 15px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); color: var(--ink, #303030); } }
 /* Phones on their side (little height) get the phone layout too; touch screens get 44 px targets */
 @media (pointer: coarse) and (max-height: 500px) { .hb-form input { font-size: 16px !important; } .hb-panel { right: 0; bottom: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; } .hb-tip { display: none; } .hb-fab { width: 56px; height: 70px; right: 4px; bottom: 4px; } }
-@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x { min-width: 44px; } }
+@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x, .hb-chip { min-width: 44px; } .hb-chip { text-align: center; } .hb-form input, .hb-panel textarea { font-size: 16px !important; } }
+/* Tablets: the chat is a sheet on the right, full height, over a dimmed screen (a floating box covered values without hiding them) */
+@media (min-width: 601px) and (max-width: 1100px) and (min-height: 501px) { .hb-panel { right: 0; top: 0; bottom: 0; width: min(440px, 60vw); max-width: none; height: 100vh; height: 100dvh; box-shadow: 0 0 0 100vmax rgba(0,0,0,.28); } }
 @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { html.hb-open, html.hb-open body { overflow: hidden; } }
 /* Up to 1280 px the tip goes above the mascot, not over the values on its left */
 @media (min-width: 601px) and (max-width: 1280px) { .hb-tip { right: 12px; bottom: 128px; } .hb-tip::after { right: 36px; bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink, #303030); } }
@@ -2942,7 +2969,7 @@ window.App = (function () {
     en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', ph_short: 'Ask me…', send: 'Send',
       hello: 'Hi{who}! I’m {bot}, your {app} assistant. Ask me what something means, how it’s calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
-      what: 'What it’s', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
+      no_tab: 'Your access level doesn’t include the {tab} screen.', what: 'What it is', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
       thanks: 'You are welcome! Anything else?', bye: 'See you! I will be waiting at the bottom right.', general: 'General',
       fb_q: 'Is this what you were looking for?', fb_yes: 'Yes', fb_no: 'Not this', fb_thanks: 'Great, thanks!', fb_sorry: 'Sorry. What would you like to do?',
       unsure: 'I’m not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
@@ -2974,7 +3001,7 @@ window.App = (function () {
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', ph_short: 'Pregúntame…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
-      what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
+      no_tab: 'Tu nivel de acceso no incluye la pantalla {tab}.', what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
       thanks: '¡De nada! ¿Algo más?', bye: '¡Hasta luego! Me tienes abajo a la derecha.', general: 'General',
       fb_q: '¿Es lo que buscabas?', fb_yes: 'Sí', fb_no: 'No es esto', fb_thanks: '¡Genial, gracias!', fb_sorry: 'Perdona. ¿Qué quieres hacer?',
       unsure: 'No estoy seguro de poder responder bien a esto.', maybe: '¿Quizá: {t}?', fb_rephrase: 'Preguntarlo de otra forma', fb_rephrase_t: 'Adelante: prueba con otras palabras, el periodo o el nombre.',
@@ -3051,7 +3078,7 @@ window.App = (function () {
   }
   function avatar(cls) { const w = el('span', { class: 'hb-av' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); w.innerHTML = mascotSvg(false); return w; }
 
-  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const REDUCED = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // read each time: the setting can change with the page open
   const MP = {
     waveA: { 16: [22, 132], 17: [44, 104], 18: [108, 60] }, waveB: { 16: [22, 132], 17: [52, 108], 18: [122, 72] },
     chin: { 16: [26, 130], 17: [126, 100], 18: [96, 44] }, idea: { 16: [24, 130], 17: [92, 112], 18: [112, 40] },
@@ -3093,6 +3120,7 @@ window.App = (function () {
       const lift = Math.max(0, -S.ty);
       shadow.setAttribute('rx', 36 * (1 - lift / 60) * S.sx); shadow.setAttribute('opacity', .08 * (1 - lift / 40) * S.draw);
     }
+    let reduced = REDUCED();
     function loop(now) {
       tweens.forEach(tw => {
         const u = Math.min(1, (now - tw.t0) / tw.ms), e = tw.ease(u);
@@ -3103,7 +3131,7 @@ window.App = (function () {
         });
         if (u >= 1) { tweens.delete(tw); tw.res(); }
       });
-      if (!lookLock && lastMouse && !REDUCED) {                          // the eyes follow the cursor
+      if (!lookLock && lastMouse && !reduced) {                          // the eyes follow the cursor
         const r = host.getBoundingClientRect(), over = host.parentNode.matches(':hover');
         const dx = over ? 0 : lastMouse.clientX - (r.left + r.width * .5), dy = over ? 0 : lastMouse.clientY - (r.top + r.height * .3);
         const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260);
@@ -3146,13 +3174,13 @@ window.App = (function () {
       get busy() { return busy; }, moves: Object.keys(A),
       async play(name) { const g = ++gen, ok = () => g === gen && !!raf; busy = true; try { await A[name](ok); } finally { if (ok()) { await rest(); lookLock = false; busy = false; } } },
       hover(on) { if (!busy) to(on ? { lBy: -2.5, rBy: -2.5 } : BROWS0, 220); },
-      start() { if (raf) return; raf = requestAnimationFrame(loop); blink(); },
+      start() { if (raf) return; reduced = REDUCED(); raf = requestAnimationFrame(loop); blink(); },
       stop() { cancelAnimationFrame(raf); raf = 0; clearTimeout(blinkT); gen++; tweens.forEach(t => t.res()); tweens.clear(); Object.assign(S, S_REST, { pts: BODY.slice() }); busy = false; lookLock = false; render(); },
     };
   }
 
   /* ---------- Floating Brisi ---------- */
-  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0;
+  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0, nudges = 0;
   const FAB_TX = {
     en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I’m {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I’m here if you need me', hi: 'Hi{who}! Need a figure?',
       search: ['Looks like you’re looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure doesn’t add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
@@ -3172,10 +3200,10 @@ window.App = (function () {
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   function buildFab() {
     fab = el('button', { class: 'hb-fab', type: 'button', hidden: true });
-    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span>';
+    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span><span class="hb-lab"></span>';
     tip = el('div', { class: 'hb-tip', 'aria-hidden': 'true' });
     M = Mascot(fab.querySelector('.hb-fig'));
-    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); if (!REDUCED) M.play('hop'); setTimeout(() => open(), REDUCED ? 0 : 380); });
+    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); const still = REDUCED(); if (!still) M.play('hop'); setTimeout(() => open(), still ? 0 : 380); });
     fab.addEventListener('mouseenter', () => { M.hover(true); if (!M.busy) say(fx('hover'), 0); });
     fab.addEventListener('mouseleave', () => { M.hover(false); hideTip(); });
     document.body.append(fab, tip);
@@ -3184,21 +3212,22 @@ window.App = (function () {
   function showFab(greet) {
     if (!fab) return;
     fab.hidden = false; fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria');
-    M.start(); if (REDUCED) return;
-    M.play('appear');
+    M.start(); if (!REDUCED()) M.play('appear');
     // The greeting waits until the app has the user (it usually arrives from the server later), to say "¡Hola, Lucía!". 20 s at most.
-    setTimeout(() => whenUser(() => say(greet === 'intro' ? fx('intro') : greet ? fx('back') : fx('hi'), greet === 'intro' ? 6500 : 2600)), 1500);
-    schedule(9000);
+    if (greet === 'intro') setTimeout(() => whenUser(() => { if (!greeted) say(fx('intro'), 6500); }), 1500);
+    schedule(20000);
   }
   function hideFab() { if (!fab) return; fab.hidden = true; hideTip(); clearTimeout(fabTimer); M.stop(); }
   function say(text, ms) { if (!tip || !fab || fab.hidden) return; clearTimeout(tipTimer); tip.textContent = text; tip.classList.add('show'); if (ms) tipTimer = setTimeout(hideTip, ms); }
   function hideTip() { if (tip) tip.classList.remove('show'); }
-  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED) return; fabTimer = setTimeout(playIdle, ms || 9000 + Math.random() * 7000); }
+  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED()) return; fabTimer = setTimeout(playIdle, ms || 25000 + Math.random() * 20000); }
   function playIdle() {
     if (!fab || fab.hidden) return;
     if (fab.matches(':hover') || document.hidden || M.busy) return schedule();
     const s = lastMouse && Date.now() - lastMove > 45000 ? 'tap' : pickOne(['search', 'search', 'think', 'think', 'wave', 'hop', 'point', 'stretch']);
-    const t = fx(s);
+    // It speaks on its own at most twice per visit, and never once the chat has been opened
+    const t = !greeted && nudges < 2 ? fx(s) : null;
+    if (t) nudges++;
     if (t) setTimeout(() => say(pickOne([].concat(t)), 3200), s === 'think' ? 1700 : 300);
     if (s === 'hop') { fab.classList.add('ping'); setTimeout(() => fab && fab.classList.remove('ping'), 2900); }
     M.play(s).then(() => schedule());
@@ -3933,9 +3962,10 @@ window.App = (function () {
       const p = el('p'); p.innerHTML = MAIL() ? esc(txt).split(esc(MAIL())).join(mailLink()) : esc(txt); sec.appendChild(p); parts.push(sec);
     });
     const go = e.tab && e.tab !== 'general' ? goButton(e.tab) : null; if (go) parts.push(go);
+    else if (C.canGo && (C.tabs || []).some(t => t.id === e.tab) && !C.canGo(e.tab)) parts.push(el('p', { class: 'hb-note', text: ui('no_tab', { tab: tabName(e.tab) }) }));   // the card of a screen this user does not have
     bot(parts);
   }
-  function suggestions() {
+  function suggestions(titled) {                                         // titled: the message before already ends in "for example:"
     const L = kbLang(), cur = curTab();
     const ex = (C.examples && (C.examples[lang()] || C.examples.es)) || [];
     const pool = KB().filter(e => e.tab === cur).slice(0, 3 - Math.min(2, ex.length));
@@ -3944,7 +3974,7 @@ window.App = (function () {
       const k = ['q_what', 'q_how', 'q_where'][i % 3], x = pick(e.title, L).replace(/^(La|El|Los|Las|The) /, a => a.toLowerCase());   // "¿Qué es la pantalla…?"
       return { label: ui(k, { x }), run: () => { user(ui(k, { x })); answer(e, { how: k === 'q_how', where: k === 'q_where', what: k === 'q_what' }); } };
     }));
-    if (list.length) { bot(el('p', { text: ui('try') })); chips(list); }
+    if (list.length) { if (!titled) bot(el('p', { text: ui('try') })); chips(list); }
   }
   function capsAnswer() {
     const caps = (C.capabilities && (C.capabilities[lang()] || C.capabilities.es)) || [];
@@ -3960,7 +3990,7 @@ window.App = (function () {
   }
   function talkAnswer(key, q) {
     if (key === 'hello') { bot(el('p', { text: greetBack(q) })); return suggestions(); }
-    if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(); }
+    if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(true); }
     bot(el('p', { text: ui('talk_' + key) }));
     if (key === 'rude' || key === 'human') chips([{ label: ui('send_data') + ' →', run: () => sendToData((HISTORY.filter(h => h.who === 'user').slice(-2)[0] || {}).text || q) }]);
   }
@@ -4009,7 +4039,9 @@ window.App = (function () {
     const slot = el('div', { class: 'hb-slot' }); log.appendChild(slot);
     QUEUE.push({ q, slot }); pump();
   }
-  function answerNow(q) {
+  function answerNow(q, waited) {
+    // Asked before the app has loaded the user and the names: wait for them (20 s at most), instead of answering without them
+    if (C.ready && !C.ready() && (waited || 0) < 80) { showWait(); return setTimeout(() => answerNow(q, (waited || 0) + 1), 250); }
     let d; try { d = decide(q); } catch (err) { return oops(err); }
     if (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx)) CTX = d.ctx;   // a general help card keeps the conversation's figure context
     think(() => {
@@ -4045,7 +4077,7 @@ window.App = (function () {
     const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
     input.placeholder = NARROW() ? ui('ph_short') : ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
-    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
+    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); fab.querySelector('.hb-lab').textContent = ui('open'); hideTip(); }
     if (log) log.querySelectorAll('[data-ui]').forEach(x => { x.textContent = ui(x.getAttribute('data-ui')); });   // "Was this helpful?" follows a language switch
   }
   const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select, a[href], [tabindex]:not([tabindex="-1"])';
@@ -5228,6 +5260,7 @@ window.App = (function () {
       { id: 'ranking', title: { en: 'Ranking', es: 'Ranking' } },
       { id: 'trend', title: { en: 'Trend', es: 'Evolución' } },
     ],
+    ready: () => !!(window.App && App.boot),                           // a question typed before the page has loaded waits for the user and the names
     currentTab: () => (window.App && App.current ? App.current.id : null),
     go: (tab, p) => App.go(tab, p),
     canGo: tab => !(tab === 'ranking' && me().level === 'AGENT'),     // an agent has no Ranking screen
@@ -5311,7 +5344,7 @@ window.App = (function () {
     return n;
   }
   if (window.App && App.boot && App.boot.learned) learn(App.boot.learned);
-  window.BrisiAdapter = Object.freeze({ plan, guard, entities, metricIn, metricsIn, hasEntity, prevOf, METRICS, EXAMPLES, CAPABILITIES, learn });
+  window.BrisiAdapter = Object.freeze({ plan, execute, guard, entities, metricIn, metricsIn, hasEntity, prevOf, METRICS, EXAMPLES, CAPABILITIES, learn });
 })();
 </script>
 
