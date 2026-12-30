@@ -470,6 +470,13 @@
       .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|ene|abr|ago|dic)\.?\s*['’‘](\d{2})\b/gi, '$1 20$2')   // Nov '25
       .replace(/\b(20\d\d)[\/.-](\d{1,2})\b(?![\/.-]\d)/g, (a, y, m) => (+m >= 1 && +m <= 12 ? ' ' + MONTH_EN[m - 1] + ' ' + y + ' ' : a))       // 2025-11
       .replace(/\b(\d{1,2})[\/.-](20\d\d)\b/g, (a, m, y) => (+m >= 1 && +m <= 12 ? ' ' + MONTH_EN[m - 1] + ' ' + y + ' ' : a));                       // 12/2025
+    // "11/3-11/17", "1-15 dec", "dec 1-15", "nov-25", "2024-2026": a hyphen between two dates is a range, never part of a date
+    const MON = '(?:ene|jan|feb|mar|abr|apr|may|jun|jul|ago|aug|sep|sept|oct|nov|dic|dec|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|june|july|august|september|october|november|december)';
+    q = q.replace(/\b(\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?)\s*[-–—]\s*(\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?)(?![\d\/.])/g, '$1 to $2')
+      .replace(new RegExp('\\b(\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})(?=\\s*(?:de |of )?' + MON + '\\b)', 'gi'), '$1 to $2 ')
+      .replace(new RegExp('\\b(' + MON + ')\\.? (\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})\\b(?![\\/.-]?\\d)', 'gi'), '$2 to $3 $1')
+      .replace(new RegExp('\\b(' + MON + ')-(\\d{2})\\b(?![\\/.-]?\\d)', 'gi'), (a, m, yy) => (+yy >= 15 && +yy <= today().getFullYear() % 100 + 1 ? m + ' 20' + yy : m + ' ' + yy))
+      .replace(/\b(20\d\d)\s*[-–—]\s*(20\d\d)\b/g, 'from $1 to $2');
     q = q.replace(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/g, ' d$3x$2y$1 ')          // 2025-03-15
       .replace(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/g, ' d$1x$2y$3 ');               // dates: survive norm()
     const n = window.VNLU ? window.VNLU.canon(norm(q), isProper) : norm(q);
@@ -545,13 +552,14 @@
     un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
   const num = s => (/^\d+$/.test(s) ? +s : NUMW[s] || null);
   const ORD = { first: 1, '1st': 1, primer: 1, primero: 1, '1er': 1, '1o': 1, second: 2, '2nd': 2, segundo: 2, '2o': 2, third: 3, '3rd': 3, tercer: 3, tercero: 3, '3er': 3, '3o': 3, fourth: 4, '4th': 4, cuarto: 4, '4o': 4 };
-  const PERIOD_CUE = /\b(navidad|reyes|thanksgiving|bonfire|halloween|carnaval|carnival|san juan|ramadan|fiscal|financial|fy\d*|ejercicio|laborables?|habiles?|working days?|business days?|lunes|martes|miercoles|jueves|viernes|sabados|domingos|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekdays?|weekends|fines de semana|mes \d+|month \d+|semana \d+|week \d+|w e|w c|ending|commencing|quinquenio|decada|decade|siglo|century|temporada|season|fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d|semana santa|easter|pascua|puente|black friday|bank holiday|festivos?|holidays?)\b/;
+  const PERIOD_CUE = /\b(navidad|reyes|thanksgiving|bonfire|halloween|carnaval|carnival|san juan|ramadan|fiscal|financial|fy\d*|ejercicio|laborables?|habiles?|working days?|business days?|lunes|martes|miercoles|jueves|viernes|sabados|domingos|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekdays?|weekends|fines de semana|\d{1,2}(?:st|nd|rd|th)|el dia \d{1,2}|rolling|run up|advent|adviento|mid|mediados|mes \d+|month \d+|semana \d+|week \d+|w e|w c|ending|commencing|quinquenio|decada|decade|siglo|century|temporada|season|fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d|semana santa|easter|pascua|puente|black friday|bank holiday|festivos?|holidays?)\b/;
 
   /** "since the summer", "desde Semana Santa": from the start of that period to today. "entre Semana Santa y verano": from
       the start of one to the end of the other. Wraps period0 (which knows each period on its own). */
   function period(n, noFuture) {
     const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), es = kbLang() === 'es';
-    const w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
+    const w = tidy(n);
+    const rg = rangeAt(w); if (rg) return rg;
     const r = period0(w, noFuture);
     const startOf = p => (p.from ? new Date(+p.from.slice(0, 4), +p.from.slice(5, 7) - 1, +p.from.slice(8, 10)) : new Date(p.year, (p.months && p.months.length ? Math.min.apply(null, p.months) : 1) - 1, 1));
     const endOf = p => (p.to ? new Date(+p.to.slice(0, 4), +p.to.slice(5, 7) - 1, +p.to.slice(8, 10)) : (() => { const m1 = p.months && p.months.length ? Math.max.apply(null, p.months) : 12; return new Date(p.year, m1, 0); })());
@@ -574,6 +582,89 @@
     }
     return r;
   }
+  /** Other ways of writing a period → the ones period0 reads. Applied once, before anything else. */
+  const NOT_PERIOD_OF = '(?! (?:pasad|anterior|que viene|siguiente|proxim|del? |last|before|\\d))';
+  function tidy(n) {
+    const Y = today().getFullYear(), yy = s => (+s >= 15 && +s <= Y % 100 + 1 ? ' 20' + s + ' ' : null);
+    let w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
+    w = w.replace(/ ly /g, ' last year ')
+      .replace(/ ([1-4])[tq](\d\d) /g, (a, q, y) => (yy(y) ? ' t' + q + yy(y) : a)).replace(/ [tq]([1-4])(\d\d) /g, (a, q, y) => (yy(y) ? ' t' + q + yy(y) : a))   // 1T25, Q325
+      .replace(/ (?:s([12])|([12])[sh]|([12]) ?(?:er|o|st|nd)? sem) ?((?:20)?\d\d)? /g, (a, x, y, z, t) => { const h = x || y || z; return t && t.length === 2 ? (yy(t) ? ' h' + h + yy(t) : a) : ' h' + h + ' ' + (t ? t + ' ' : ''); });   // S1 2025, 1H 2025, 1S25
+    // "del trimestre", "en la semana", "en lo que va de semana", "mi semana": the current one
+    const CUR = { semana: 'esta semana', mes: 'este mes', trimestre: 'este trimestre', semestre: 'este semestre', ano: 'este ano', week: 'this week', month: 'this month', quarter: 'this quarter', half: 'this half', year: 'this year' };
+    w = w.replace(/ (?:en )?lo que (?:va|llevamos|llevo|lleva) (?:de |del |de la )?(?:el |la )?(semana|mes|trimestre|semestre|ano)(?= )/g, (a, u) => ' ' + CUR[u])
+      .replace(new RegExp(' (?:en el|en la|de la|del|mi|nuestra|nuestro) (semana|mes|trimestre|semestre)(?= )' + NOT_PERIOD_OF, 'g'), (a, u) => ' ' + CUR[u])
+      .replace(/ (?:my|our) (week|month|quarter)(?= )(?! (?:before|ago|to))/g, (a, u) => ' ' + CUR[u]);
+    // "ytd through november", "este año hasta noviembre": January to that month
+    w = w.replace(new RegExp(' (?:ytd|this year|este ano|year to date) (?:through|to|until|till|up to|hasta|a) (?:the )?(?:end of |finales de |final de )?(?=(?:' + ALLM + ') )', 'g'), ' hasta ');
+    // "tomorrow I have a meeting": that is when they need it, not the period
+    w = w.replace(/ (?:porque |que |y )?(?:manana|tomorrow) (?:tengo|tenemos|hay|viene|vienen|me|nos|presento|presentamos|i|we|there|morning|por la manana|a primera hora)\b.*$/, ' ')
+      .replace(/ (?:for|para) (?:(?:la|una|the|a|my|mi|nuestra|our) )?(?:reunion|meeting|presentacion|presentation|call|llamada|informe|report) (?:de |of )?(?:manana|tomorrow)(?= )/g, ' ').replace(/ (?:tengo|tenemos|i have|we have) (?:una |a |an )?(?:reunion|meeting|presentacion|presentation|cita|call) (?:manana|tomorrow)(?= )/g, ' ');
+    w = w.replace(/ rolling (\w+) (months?|weeks?|days?|years?)(?= )/g, ' last $1 $2');
+    return w.replace(/\s+/g, ' ');
+  }
+  /** One end of a range: { a, b, y } = first and last day it covers, and whether its year was said. ref: resolve to the last one before it. */
+  function pointAt(s0, ref, after) {
+    const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), Y = T0.getFullYear();
+    let s = ' ' + s0.trim() + ' ';
+    if (/^ (?:the )?(today|now|hoy|ahora|date|la fecha|el dia de hoy|this moment|ahora mismo) $/.test(s)) return { a: T0, b: T0, y: true, now: true };
+    if (/^ (yesterday|ayer) $/.test(s)) { const d = new Date(T0); d.setDate(d.getDate() - 1); return { a: d, b: d, y: true }; }
+    let ly = null; s = s.replace(/ (?:de |del |of |in )?(?:the )?(?:last year|ano pasado|el ano pasado|ano anterior|previous year) $/, () => { ly = Y - 1; return ' '; }).replace(/ (?:de |del |of |in )?(?:this year|este ano) $/, () => { ly = Y; return ' '; });
+    const part = s.match(/^ (?:the )?(mid|middle|mediados|early|late|start|beginning|principios?|inicios?|comienzos?|end|finales|final|fin) (?:of |de |del )?/); if (part) s = ' ' + s.slice(part[0].length);
+    const m = s.match(new RegExp('^ (?:the |el |mes de )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d))? $')), d = s.match(/^ (?:the |el |dia )?d(\d{1,2})x(\d{1,2})y(\d{0,4}) $/) || (() => { const x = s.match(new RegExp('^ (?:the |el |dia )?(\\d{1,2})(?:st|nd|rd|th|o)? (?:de |of )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d))? $')); if (x) return [0, x[1], MONTHS.findIndex(a => a.indexOf(x[2]) >= 0) + 1, x[3] || '']; const z = s.match(new RegExp('^ (' + ALLM + ') (\\d{1,2})(?:st|nd|rd|th)?(?: (20\\d\\d))? $')); return z ? [0, z[2], MONTHS.findIndex(a => a.indexOf(z[1]) >= 0) + 1, z[3] || ''] : null; })();
+    const mo = m ? MONTHS.findIndex(a => a.indexOf(m[1]) >= 0) + 1 : d ? +d[2] : 0;
+    if (!mo || mo > 12) return null;
+    const yx = ly || (m && m[2] ? +m[2] : d && d[3] ? (String(d[3]).length === 2 ? 2000 + +d[3] : +d[3]) : null);
+    const mk = y => { const L = new Date(y, mo, 0).getDate(); if (d) { if (+d[1] < 1 || +d[1] > L) return null; const x = new Date(y, mo - 1, +d[1]); return { a: x, b: x }; }
+      const p = part && part[1], one = k => ({ a: new Date(y, mo - 1, k), b: new Date(y, mo - 1, k) });
+      return !p ? { a: new Date(y, mo - 1, 1), b: new Date(y, mo - 1, L) } : /^(mid|middle|mediados)$/.test(p) ? one(15) : /^(early|start|beginning|principio|inicio|comienzo)/.test(p) ? { a: new Date(y, mo - 1, 1), b: new Date(y, mo - 1, p === 'early' || /s$/.test(p) ? 10 : 1) } : { a: new Date(y, mo - 1, /^(late|finales)$/.test(p) ? 21 : L), b: new Date(y, mo - 1, L) }; };
+    let r;
+    if (yx) r = mk(yx); else if (after) { r = mk(after.getFullYear()); if (r && r.b < after) r = mk(after.getFullYear() + 1); } else { const lim = ref || T0; r = mk(lim.getFullYear()); if (r && r.a > lim) r = mk(lim.getFullYear() - 1); }
+    return r ? Object.assign(r, { y: !!yx, plain: !!m && !part && !ly, month: !!m && !part, part: !!part, day: !!d }) : null;
+  }
+  /** "from mid-november to now", "between 15 March and 15 April", "desde septiembre del año pasado hasta diciembre", "del 1 de enero a finales de febrero",
+      "the first two weeks of December", "del 16 al 28", "el 28". Plain month ranges ("March to June") stay with period0. */
+  function rangeAt(w) {
+    const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), es = kbLang() === 'es';
+    const short = d => d.getDate() + ' ' + MNAME[kbLang()][d.getMonth()].slice(0, 3) + ' ' + d.getFullYear();
+    const mk = (a, b, extra) => { const fut = a > T0; if (!fut && b > T0) b = T0; return Object.assign(rangeP(a, b, +a === +b ? short(a) : short(a) + ' – ' + short(b)), { future: fut }, extra || {}); };
+    // the first / last N days or weeks of a month
+    const f = w.match(new RegExp(' (?:the |las |los )?(?:(first|last|primer[oa]s|ultim[oa]s) (\\w+)|(\\w+) (primer[oa]s|ultim[oa]s)) (days?|dias|weeks?|semanas) (?:of|de|del|in) (?:the )?(?:mes de )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d|last year|ano pasado))?(?= )'));
+    if (f && num(f[2] || f[3])) {
+      const k = num(f[2] || f[3]) * (/^(w|s)/.test(f[5]) ? 7 : 1), mo = MONTHS.findIndex(a => a.indexOf(f[6]) >= 0) + 1, y = /^20/.test(f[7] || '') ? +f[7] : f[7] ? t.getFullYear() - 1 : mo > t.getMonth() + 1 ? t.getFullYear() - 1 : t.getFullYear(), L = new Date(y, mo, 0).getDate(), n = Math.min(k, L);
+      return /^(first|primer)/.test(f[1] || f[4]) ? mk(new Date(y, mo - 1, 1), new Date(y, mo - 1, n)) : mk(new Date(y, mo - 1, L - n + 1), new Date(y, mo - 1, L));
+    }
+    const P = '((?:(?:the |el )?(?:mid|middle|mediados|early|late|start|beginning|principios?|inicios?|comienzos?|end|finales|final|fin)(?: of| de| del)? )?(?:the |el |dia |mes de )?(?:\\d{1,2}(?:st|nd|rd|th|o)? (?:de |of )?)?(?:(?:' + ALLM + ')(?: \\d{1,2}(?:st|nd|rd|th)?(?= ))?|d\\d{1,2}x\\d{1,2}y\\d{0,4})(?: (?:de |del |of |in )?(?:the )?(?:20\\d\\d|last year|ano pasado|el ano pasado|ano anterior|this year|este ano))?|(?:the )?(?:today|now|hoy|ahora|la fecha|yesterday|ayer))';
+    const m = w.match(new RegExp(' (?:(from|since|desde|del?|between|entre|starting|a partir del?) )?(?:the |el )?' + P + ' (?:(to|until|till|through|thru|up to|hasta|al?|and|y) )(?:the |el )?' + P + '(?= )'));
+    if (m && !(/^(and|y)$/.test(m[3]) && !/^(between|entre|from|desde|since|del?)$/.test(m[1] || ''))) {
+      const B0 = pointAt(m[4]), A0 = pointAt(m[2]);
+      const usual = A0 && B0 && ((A0.plain && B0.month) || (/^ ?(?:the |el )?d\d/.test(' ' + m[2]) && /^(?:the |el )?d\d/.test(m[4])) || (B0.now && !A0.part));   // period0 already reads these
+      if (A0 && B0 && !usual) {
+        let A = A0, B = B0;
+        if (A0.y && !B0.y) B = pointAt(m[4], null, A0.a); else if (!A0.y) A = pointAt(m[2], B0.b);
+        if (A && B && A.a <= B.b) return mk(A.a, B.b);
+      }
+    }
+    // "since mid-november", "desde mediados de noviembre", "desde septiembre del año pasado"
+    const s = w.match(new RegExp(' (?:since|desde|starting|a partir del?) (?:the |el )?' + P + ' '));
+    if (s && !/ (?:to|until|till|hasta|through) /.test(w.slice(w.indexOf(s[0]) + s[0].length - 1))) { const A = pointAt(s[1]); if (A && !A.now && (A.part || (A.y && !A.day && !A.plain && A.a.getFullYear() < T0.getFullYear()))) return mk(A.a, T0); }
+    // "mid-november", "a mediados de noviembre": the 11th to the 20th; "finales de octubre": from the 21st; "principios de mayo": the first ten days
+    const h = w.match(new RegExp(' (?:a |in |en )?(mid|middle|mediados|early|late|principios|finales)(?: of| de| del)? (?:the )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d))?(?= )'));
+    if (h && !new RegExp(' (?:to|until|till|hasta|through|since|desde|from) ').test(w)) { const A = pointAt(h[2] + (h[3] ? ' ' + h[3] : '')); if (A) { const y = A.a.getFullYear(), mo = A.a.getMonth(), L = A.b.getDate();
+      return /^mi?d|^mediados/.test(h[1]) ? mk(new Date(y, mo, 11), new Date(y, mo, 20)) : /^(early|principios)$/.test(h[1]) ? mk(new Date(y, mo, 1), new Date(y, mo, 10)) : mk(new Date(y, mo, 21), new Date(y, mo, L)); } }
+    // Days with no month: "del 16 al 28", "from the 1st to the 10th", "on the 28th", "el día 28": the most recent ones
+    if (!new RegExp(' (?:' + ALLM + ') | d\\d+x').test(w)) {
+      const dd = w.match(/ (?:del|from|between|entre|desde)(?: the| el)?(?: dia)? (\d{1,2})(?:st|nd|rd|th)? (?:al?|to|until|hasta|and|y)(?: the| el)?(?: dia)? (\d{1,2})(?:st|nd|rd|th)? /);
+      if (dd && +dd[1] >= 1 && +dd[1] < +dd[2] && +dd[2] <= 31) { const lm = / (?:last month|mes pasado) /.test(w) || +dd[1] > t.getDate() ? 1 : 0, a = new Date(t.getFullYear(), t.getMonth() - lm, +dd[1]), L = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(); return mk(a, new Date(a.getFullYear(), a.getMonth(), Math.min(+dd[2], L))); }
+      const od = w.match(/ (?:on |of |for )?the (\d{1,2})(?:st|nd|rd|th) (?!of |place|best|half|quarter|week|month|year|one|agent|office)/) || w.match(/ (?:el|del) dia (\d{1,2}) /) || w.match(/ (?:hice|hicimos|hubo|tuvimos|tuve|visitas|leads|ventas|cierres|honorarios|captaciones|ofertas|valoraciones) (?:el|del) (\d{1,2}) $/);
+      if (od && +od[1] >= 1 && +od[1] <= 31) { let k = / (?:last month|mes pasado) /.test(w) ? 1 : 0, a; for (let i = 0; i < 4; i++, k++) { a = new Date(t.getFullYear(), t.getMonth() - k, +od[1]); if (a.getDate() === +od[1] && a <= T0) break; } return mk(a, a, { kind: 'day', dated: true }); }
+    }
+    // "the last 3 full months", "los últimos 3 meses completos": calendar months that have ended
+    const fm = w.match(/ (?:last|past|previous|ultimos|anteriores) (\w+) (?:(?:full|complete|completed|whole|calendar) months|meses (?:completos|enteros|cerrados|naturales)) /);
+    if (fm && num(fm[1])) { const k = num(fm[1]), a = new Date(t.getFullYear(), t.getMonth() - k, 1), b = new Date(t.getFullYear(), t.getMonth(), 0); return mk(a, b); }
+    return null;
+  }
+  const ALLM = MONTHS.map(a => a.join('|')).join('|');
   const rangeP = (a, b, label) => ({ year: a.getFullYear(), months: null, from: iso(a), to: iso(b), label, kind: 'range', explicit: true, future: false });
   /** The data starts on 1 January of this year (C.dataFrom, the oldest year with figures). */
   const dataFrom = () => (C.dataFrom ? C.dataFrom() : today().getFullYear() - 3);
@@ -603,6 +694,7 @@
     w = w.replace(/ (?:desde |from )?(?:el |the )?(?:principio|principios|inicio|comienzo|start|beginning)s? (?:de |del |of )?(?:the |el )?(?:ano|year) (hasta|a|al|to|until|till|through) (?:(?:el |the )?(?:final|finales|fin|end) (?:de |del |of )?)?/g, ' enero $1 ');
     // "15 March", "15 de marzo de 2025", "March 15th" → the same date token as 15/03(/2025)
     const MW = MONTHS.map(a => a.filter(x => x.length > 3 || !AMBIG[x]).join('|')).join('|');
+    w = w.replace(/ (mar|may) (\d{1,2})(?=(?:st|nd|rd|th)? )/g, (a, x, d) => (x === 'mar' ? ' march ' : ' mayo ') + d).replace(/ (\d{1,2})(st|nd|rd|th)? (mar|may)(?= )/g, (a, d, o, x) => ' ' + d + ' ' + (x === 'mar' ? 'march' : 'mayo'));   // next to a day they are months
     const mIdx = x => MONTHS.findIndex(a => a.indexOf(x) >= 0) + 1;
     w = w.replace(new RegExp(' (?:the )?(?:start|beginning|principio|principios|inicio|comienzo|end|final|finales|fin|mid|mediados) (?:of |de |del )(?:the |el |mes de )?(' + MW + ')(?= )', 'g'), ' $1');
     // "marzo del 24", "march of 24": a two-digit year (only after "de/del/of", so "March 24" stays a date)
@@ -719,33 +811,50 @@
           return outD(a, a, short(a), 'day');
         }
       }
-      return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, unknown: true, explicit: false };
+      const bad = dates.find(a => a[1] >= 1 && a[1] <= 12 && a[0] > last(a[2] || Y, a[1]));
+      return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, unknown: true, explicit: false, bad: bad ? bad[0] + ' ' + MN[bad[1] - 1] + (bad[2] ? ' ' + (bad[2] < 100 ? 2000 + bad[2] : bad[2]) : '') : null };
     }
     // ---- Holidays (the most recent one that has started): Black Friday, Boxing Day, Easter / Semana Santa, the May bank holiday
-    const recent = (fn, label) => {                                    // fn(year) → [from, to]; this year if it has started, else last year
-      const ex = w.match(/ (20\d\d) /); let y = ex ? +ex[1] : Y, r = fn(y);
-      if (!ex && r[0] > T0) { y = Y - 1; r = fn(y); }
+    const recent = (fn, label, key) => {                                    // fn(year) → [from, to]; this year if it has started, else last year
+      const ex = w.match(/ (20\d\d) /), lyW = !ex && / (?:last year|previous year|year before|ano pasado|ano anterior) /.test(w); let y = ex ? +ex[1] : lyW ? Y - 1 : Y, r = fn(y);
+      if (!ex && !lyW && r[0] > T0) { y = Y - 1; r = fn(y); }
       const o = out(r[0], r[1] > T0 ? T0 : r[1], label + ' ' + y + ' (' + (+r[0] === +r[1] ? short(r[0]) : short(r[0]) + ' – ' + short(r[1])) + ')', 'holiday');
-      if (o && typeof o === 'object') { o.hol = label.toLowerCase(); o.hy = y; }   // "and last year?" → the same holiday a year before
+      if (r[1] > T0 && r[0] <= T0 && +r[0] !== +r[1]) o.label = label + ' ' + y + ' (' + short(r[0]) + ' – ' + short(T0) + (es ? ', en curso)' : ', so far)');
+      o.hol = key || label.toLowerCase(); o.hy = y;                      // "and last year?" → the same holiday a year before
+      const p = fn(y - 1), cut = Math.round((Math.min(r[1], T0) - r[0]) / 864e5), pe = plus(p[0], Math.min(cut, Math.round((p[1] - p[0]) / 864e5)));
+      if (p[0].getMonth() !== r[0].getMonth() || p[0].getDate() !== r[0].getDate()) { o.ly = { from: iso(p[0]), to: iso(pe), label: label + ' ' + (y - 1) + ' (' + (+p[0] === +pe ? short(p[0]) : short(p[0]) + ' – ' + short(pe)) + ')' }; }   // a movable feast is compared with itself, not with the same dates
       return o;
     };
     const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
       h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * mm + 114) / 31);
       return D(y, mo, ((h + l - 7 * mm + 114) % 31) + 1); };
     const plus = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
-    if (has(/ black friday /)) return recent(y => { const n1 = D(y, 11, 1), th = plus(n1, (4 - n1.getDay() + 7) % 7 + 21); const fr = plus(th, 1); return [fr, fr]; }, 'Black Friday');
+    const nth = (y, mo, wd, k) => { const a = D(y, mo, 1); return plus(a, (wd - a.getDay() + 7) % 7 + 7 * (k - 1)); }, lastWd = (y, mo, wd) => { const b = D(y, mo, last(y, mo)); return plus(b, -((b.getDay() - wd + 7) % 7)); }, one = f => y => { const d = f(y); return [d, d]; };
+    const bf = y => plus(nth(y, 11, 4, 4), 1);
+    if (has(/ (week of black friday|black friday week|semana (?:del?|de el) black friday) /)) return recent(y => [plus(bf(y), -4), plus(bf(y), 2)], es ? 'Semana de Black Friday' : 'Black Friday week', 'black friday week');
+    if (has(/ black friday /)) return recent(one(bf), 'Black Friday');
+    if (has(/ cyber monday /)) return recent(one(y => plus(bf(y), 3)), 'Cyber Monday');
+    if (has(/ (run up to|lead up to|weeks before|before|antes de(?: la)?|previa a(?: la)?|visperas de(?: la)?) navidad /)) return recent(y => [D(y, 12, 1), D(y, 12, 23)], es ? 'Antes de Navidad' : 'Run-up to Christmas', 'run up to navidad');
+    // [words, English name, Spanish name, date in a year]
+    const FEAST = [[/ (good friday|viernes santo) /, 'Good Friday', 'Viernes Santo', y => plus(easter(y), -2)], [/ (easter monday|lunes de pascua) /, 'Easter Monday', 'Lunes de Pascua', y => plus(easter(y), 1)], [/ (maundy thursday|jueves santo) /, 'Maundy Thursday', 'Jueves Santo', y => plus(easter(y), -3)], [/ (easter sunday|domingo de (?:pascua|resurreccion)) /, 'Easter Sunday', 'Domingo de Pascua', easter],
+      [/ (august|summer) bank holiday /, 'August bank holiday', 'Festivo de agosto (R. U.)', y => lastWd(y, 8, 1), 'august bank holiday'], [/ (spring bank holiday|late may bank holiday) /, 'Spring bank holiday', 'Festivo de primavera (R. U.)', y => lastWd(y, 5, 1), 'spring bank holiday'],
+      [/ memorial day /, 'Memorial Day', 'Memorial Day', y => lastWd(y, 5, 1)], [/ labor day /, 'Labor Day', 'Labor Day', y => nth(y, 9, 1, 1)], [/ (may day|labour day|international workers day|dia del trabajo|dia del trabajador) /, 'May Day', 'Día del Trabajo', y => D(y, 5, 1), 'may day'],
+      [/ (st|saint|san) patricks? (s )?(day )?/, 'St Patrick’s Day', 'San Patricio', y => D(y, 3, 17), 'st patrick s day'], [/ (valentines?( s)?( day)?|san valentin) /, 'Valentine’s Day', 'San Valentín', y => D(y, 2, 14), 'san valentin'], [/ halloween /, 'Halloween', 'Halloween', y => D(y, 10, 31)],
+      [/ (noche de san juan|san juan) /, 'St John’s Day', 'San Juan', y => D(y, 6, 24), 'san juan'], [/ (dia de la hispanidad|hispanidad|dia del pilar|el pilar|columbus day) /, 'Hispanic Day', 'Hispanidad', y => D(y, 10, 12), 'hispanidad'], [/ todos los santos | all saints( day)? /, 'All Saints’ Day', 'Todos los Santos', y => D(y, 11, 1), 'todos los santos'],
+      [/ (dia de la )?constitucion /, 'Constitution Day', 'Día de la Constitución', y => D(y, 12, 6), 'constitucion'], [/ (dia de la )?inmaculada /, 'Immaculate Conception', 'Inmaculada', y => D(y, 12, 8), 'inmaculada'], [/ (la )?asuncion /, 'Assumption', 'Asunción', y => D(y, 8, 15), 'asuncion']];
+    for (const [rx, en, esn, f, key] of FEAST) if (rx.test(w)) return recent(one(f), es ? esn : en, key || en.toLowerCase());
     if (has(/ boxing day /)) return recent(y => [D(y, 12, 26), D(y, 12, 26)], 'Boxing Day');
     // Christmas (24 December to 6 January in Spain, to 1 January in English), Epiphany (6 January), Thanksgiving (4th Thursday of November)
-    if (has(/ navidad /)) return recent(y => [D(y, 12, 24), D(y + 1, 1, es ? 6 : 1)], es ? 'Navidad' : 'Christmas');
-    if (has(/ reyes /)) return recent(y => [D(y, 1, 6), D(y, 1, 6)], es ? 'Reyes' : 'Epiphany');
+    if (has(/ navidad /)) return recent(y => [D(y, 12, 24), D(y + 1, 1, es ? 6 : 1)], es ? 'Navidad' : 'Christmas', 'navidad');
+    if (has(/ reyes /)) return recent(y => [D(y, 1, 6), D(y, 1, 6)], es ? 'Reyes' : 'Epiphany', 'reyes');
     if (has(/ thanksgiving /)) return recent(y => { const n1 = D(y, 11, 1), th = plus(n1, (4 - n1.getDay() + 7) % 7 + 21);
-      return has(/ (week|semana) /) ? [plus(th, -3), plus(th, 3)] : [th, th]; }, has(/ (week|semana) /) ? (es ? 'Semana de Acción de Gracias' : 'Thanksgiving week') : (es ? 'Acción de Gracias' : 'Thanksgiving'));
-    if (has(/ (semana santa|holy week) /)) return recent(y => [plus(easter(y), -7), easter(y)], es ? 'Semana Santa' : 'Holy Week');
-    if (has(/ (easter|pascua) /)) return recent(y => [plus(easter(y), -2), plus(easter(y), 1)], es ? 'Pascua' : 'Easter');
+      return has(/ (week|semana) /) ? [plus(th, -3), plus(th, 3)] : [th, th]; }, has(/ (week|semana) /) ? (es ? 'Semana de Acción de Gracias' : 'Thanksgiving week') : (es ? 'Acción de Gracias' : 'Thanksgiving'), has(/ (week|semana) /) ? 'thanksgiving week' : 'thanksgiving');
+    if (has(/ (semana santa|holy week) /)) return recent(y => [plus(easter(y), -7), easter(y)], es ? 'Semana Santa' : 'Holy Week', 'semana santa');
+    if (has(/ (easter|pascua) /)) return recent(y => [plus(easter(y), -2), plus(easter(y), 1)], es ? 'Pascua' : 'Easter', 'easter');
     if (has(/ (puente de mayo|may bank holiday|puente del 1 de mayo|puente del primero de mayo) /)) return recent(y => {
       const d = D(y, 5, 1), wd0 = d.getDay();                           // 1 May plus the weekend it is joined to
       return wd0 === 4 || wd0 === 5 ? [d, plus(d, 7 - wd0)] : wd0 === 1 || wd0 === 2 ? [plus(d, -1 - wd0), d] : wd0 === 6 ? [d, plus(d, 1)] : wd0 === 0 ? [plus(d, -1), d] : [d, d];
-    }, es ? 'Puente de mayo' : 'May bank holiday');
+    }, es ? 'Puente de mayo' : 'May bank holiday', 'may bank holiday');
     // ---- Half-months (quincenas): 1–15 and 16–end of the month ("the first half of September" too; "the first half of the year" is H1)
     const hm = w.match(/ (first|1st|second|2nd) half of (?:the month of )?([a-z]+) /);
     if (hm && MONTHS.some(a => a.indexOf(hm[2]) >= 0)) w = w.replace(hm[0], ' ' + hm[1] + ' quincena de ' + hm[2] + ' ');
