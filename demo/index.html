@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-rwAd50zlhtXSj7sMxPO0EGKj4sqBGyJn47HF57eiKwA=' 'sha256-z40YY6npxwBeAD/14y6kE30WECV9tHFEUu4M3rTcUkE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-wro9VudMjIBhZGH5PrF2yMw4XKc/0XA+uXk5Wr9Kkr8=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-U45NMYsoGPFLSBtsmOmRLDZWlXl7b2D5APxRzcUgqp4=' 'sha256-T4wWgFBJabaUCCMYfB0pAhDDbIFNtPXtUP70ekgQzbY=' 'sha256-g3Q88w2RiXaTUNEhOFNp9YvPa+T0lRp9g612XFidwZo='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-rwAd50zlhtXSj7sMxPO0EGKj4sqBGyJn47HF57eiKwA=' 'sha256-z40YY6npxwBeAD/14y6kE30WECV9tHFEUu4M3rTcUkE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-wro9VudMjIBhZGH5PrF2yMw4XKc/0XA+uXk5Wr9Kkr8=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-U45NMYsoGPFLSBtsmOmRLDZWlXl7b2D5APxRzcUgqp4=' 'sha256-T4wWgFBJabaUCCMYfB0pAhDDbIFNtPXtUP70ekgQzbY=' 'sha256-8WKBsQGl1lwxdA+0z/FN7VLR5sq5CJr34P/JCZt331E='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -4682,7 +4682,7 @@ window.App = (function () {
     Object.keys(DERIVE).forEach(k => { t[k] = BASEK.some(b => t[b] == null) ? null : DERIVE[k](t); }); return t;
   }
   // "everyone except Centro", "la empresa sin Ribera", "la oficina menos Noa"
-  const EXCEPT_W = '(?:except|excepto|excluding|exclude|sin contar(?: a| con)?|salvo|quitando(?: a)?|apart from|other than|without|sin|menos|but not|but without|fuera de)';
+  const EXCEPT_W = '(?:except|excepto|excluding|exclude|sin contar(?: a| con)?|salvo|quitando(?: a)?|apart from|other than|without|sin|menos|minus|but not|but without|fuera de)';
   /** "more than 10", "menos del 5 %", "over 500k", "más de 1,5 millones": a threshold for the figure m, or null. */
   function thrOf(n, m) {
     if (!m) return null;

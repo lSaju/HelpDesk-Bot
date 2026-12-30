@@ -130,7 +130,7 @@ sequenceDiagram
 | `src/Index.html`, `src/App.html` | Sample host app ("Sales Dashboard": Summary, Ranking, Trend) with an EN/ES language switch |
 | `config.example.js` | All configuration (infrastructure, access, support, colours, default language), documented and with sample values |
 | `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (about 33,000 rows), on the real calendar: closed on Sundays and national public holidays. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
-| `tests/run.mjs`, `tests/cases.mjs`, `tests/round3.mjs`, `tests/round4.mjs` | 1540 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 2336 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
+| `tests/run.mjs`, `tests/cases.mjs`, `tests/round3.mjs`, `tests/round4.mjs` | 1542 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 2338 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
 | `demo/index.html` | All of the above in a single HTML file, with the real server code running in the browser |
 
 More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -210,7 +210,7 @@ clasp open                                 # opens the Apps Script editor
 - On Google Workspace: "Execute as: Me" and "Who has access: anyone in the domain" (the values in `appsscript.json`). Users don't need access to the sheet.
 - With a personal account, Google doesn't provide the visitor's email: for a public demo use `DATA_SOURCE: 'sample'`, access "Anyone" and `DEMO_USER_EMAIL`.
 
-**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 1540 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
+**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 1542 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
 
 ## Integrating it into another Apps Script tool
 

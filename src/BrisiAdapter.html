@@ -281,7 +281,7 @@
     Object.keys(DERIVE).forEach(k => { t[k] = BASEK.some(b => t[b] == null) ? null : DERIVE[k](t); }); return t;
   }
   // "everyone except Centro", "la empresa sin Ribera", "la oficina menos Noa"
-  const EXCEPT_W = '(?:except|excepto|excluding|exclude|sin contar(?: a| con)?|salvo|quitando(?: a)?|apart from|other than|without|sin|menos|but not|but without|fuera de)';
+  const EXCEPT_W = '(?:except|excepto|excluding|exclude|sin contar(?: a| con)?|salvo|quitando(?: a)?|apart from|other than|without|sin|menos|minus|but not|but without|fuera de)';
   /** "more than 10", "menos del 5 %", "over 500k", "más de 1,5 millones": a threshold for the figure m, or null. */
   function thrOf(n, m) {
     if (!m) return null;

@@ -34,6 +34,8 @@ export function conversations({ sum, agents, offices }) {
     [M, 'es', [['cierres sin Lucía', [n(Y('closings', 2026, r => !lucia(r)))]]]],
     [M, 'es', [['top 3 agentes en cierres sin Lucía este año', ['Sin contar a Lucía Navarro'], /1\. Lucía|a 0/], ['y en visitas?', [T3[0][0] + ' ' + n(T3[0][1]), T3[2][0] + ' ' + n(T3[2][1]), 'Sin contar a Lucía Navarro'], /\d\. Lucía/],
       ['y el tercero?', [T3[2][0], n(T3[2][1])]]]],
+    ['ribera.manager', 'en', [['closings of the whole company minus Ribera', ['nothing'], /\d/]]],
+    [M, 'en', [['closings of the whole company minus Ribera this year', [en(Y('closings', 2026, r => !rib(r)))]]]],
     // The same stretch in another year
     [M, 'es', [['visitas de marzo a junio de 2025', [n(P('visits', '2025-03-01', '2025-06-30'))]], ['y los mismos meses de 2024', [n(P('visits', '2024-03-01', '2024-06-30'))]]]],
     [M, 'en', [['fees this year', [gbp(Y('fees', 2026))]], ['what about the same point in 2024?', [gbp(P('fees', '2024-01-01', '2024-12-29'))]]]],
