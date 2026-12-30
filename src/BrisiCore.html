@@ -445,8 +445,8 @@
     ['whose', /^(and )?(de quien|whose|of who|for who|for whom|para quien|y de quien)$/],
     ['how', /^((hi|hello|hey|hola|buenas|ey) )?(how are you( doing)?|how r you|how is it going|hows it going|how are things|how do you do|whats up|what is up|sup|que tal estas|que tal|como estas|como te va|como andas|que pasa|todo bien|como vas)( brisi| today| hoy)?$/],
     ['hello', /^(hi|hello|hey|hiya|howdy|yo|good (morning|afternoon|evening|day)|morning|evening|hola|holi|buenas|buenos dias|buen dia|buenas (tardes|noches)|ey|ola|saludos|hey there|hi there)( brisi| there| everyone| a todos| de nuevo| again)?$/],
-    ['thanks', /^((ok|okay|vale|great|genial|perfect|perfecto|super|muy bien|nice) )?(thanks?|thx|thank you( so much| very much)?|thanks a lot|many thanks|cheers|ta|gracias|muchas gracias|mil gracias|muy amable|te lo agradezco|gracias brisi|thanks brisi)( brisi| so much| a lot| de nuevo| again)?$/],
-    ['bye', /^((ok|vale|thanks|gracias) )?(bye( bye)?|goodbye|see you( later| soon| tomorrow)?|see ya|cya|later|adios|hasta luego|hasta pronto|hasta manana|chao|ciao|nos vemos|me voy|good night|buenas noches)( brisi)?$/],
+    ['thanks', /^((ok|okay|vale|great|genial|perfect|perfecto|super|muy bien|nice) )?(thanks?|thx|thank you( so much| very much)?|thanks a lot|many thanks|cheers( (ta|mate|then))?|ta( (very )?much)?|ta very much|gracias|muchas gracias|mil gracias|muy amable|te lo agradezco|gracias brisi|thanks brisi)( brisi| so much| a lot| de nuevo| again)?$/],
+    ['bye', /^((ok|vale|thanks|gracias) )?(bye( bye)?|goodbye|see you( later| soon| tomorrow)?|see ya|cya|ta ra|tara|later|adios|hasta luego|hasta pronto|hasta manana|chao|ciao|nos vemos|me voy|good night|buenas noches)( brisi)?$/],
     ['ack', /^(ok|okay|k|vale|perfect|perfecto|great|genial|cool|nice|good|bien|muy bien|de acuerdo|entendido|got it|understood|fine|alright|all right|claro|guay|estupendo|excelente|excellent|awesome|super|yes|yeah|yep|yup|si|sip|sure|vale perfecto|ok perfect|ok vale|good to know|bueno|ah ok|ah vale|oki|okis|wow|interesting|interesante)$/],
     ['no', /^(no|nope|nah|no thanks|no thank you|no gracias|nada|nothing|nothing else|that s all|thats all|that is all|eso es todo|nada mas|ya esta|es todo|no es nada|de momento no|not now|ahora no)$/],
     ['compliment', /^(((ha|ja|je)+ )?(you re|you are|youre) (a star|great|amazing|awesome|the best|brilliant|a legend|a genius|so helpful|very helpful|funny|so funny|hilarious|cute|lovely|kind|so kind)|((ja|ha|je)+ )?eres (muy )?(graciosa|gracioso|un amor|maja|majo|un sol|encantadora)|you rock|great job|good job|well done|nice one|nice work|love you|i love you|good bot|best bot|eres (un |una )?(crack|maquina|sol|genio|estrella|lo mejor|la mejor|el mejor|genial|muy util)|que crack|que maquina|buen trabajo|bien hecho|me encantas|te quiero|muy util|que util)( brisi)?$/],
@@ -459,7 +459,8 @@
     ['human', /\b(hablar con (una persona|alguien|un humano|una persona real)|talk to (a )?(human|person|someone|real person|somebody)|speak (to|with) (a )?(human|person|someone|somebody)|real person|persona real|agente humano|human agent|un humano)\b/],
     ['rude', /\b(useless|stupid|dumb|idiot|you suck|rubbish|garbage|inutil|tonto|tonta|estupido|estupida|idiota|no sirves|eres malo|basura|vaya mierda|que malo)\b/],
   ];
-  function smallTalk(n) { const s = String(n || '').trim(); for (const [k, rx] of TALK) if (rx.test(s)) return k; return null; }
+  function smallTalk(n, raw) { if (raw) { const r = norm(raw).replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ').trim(); if (/^(cheers|ta|ta ta|ta ra|tara)( |$)/.test(r) && r.split(' ').length < 4) return /^(ta ra|tara|ta ta)/.test(r) ? 'bye' : 'thanks'; }   // "ta" is also Spanish shorthand for "está"
+    const s = String(n || '').trim(); for (const [k, rx] of TALK) if (rx.test(s)) return k; return null; }
   const isProper = w => !!(C.isProper && C.isProper(w));
   const MONTH_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   // A pasted link is not a question: it is taken out (Brisi never opens links) and the decision knows it was there
@@ -672,6 +673,9 @@
     const t = today(), Y = t.getFullYear(), M = t.getMonth() + 1, L = kbLang(), MN = MNAME[L], es = L === 'es';
     const T0 = new Date(Y, t.getMonth(), t.getDate());
     let w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
+    // "since the quarter started", "desde que empezó el trimestre", "ytd last year"
+    w = w.replace(/ (?:desde (?:que (?:empezo|comenzo|arranco|empieza)|(?:el )?(?:inicio|principio|comienzo|arranque) (?:de|del)) (?:el |la |de |este |esta )*|since (?:the )?(?:start|beginning) of (?:the |this )?|since the (?=(?:year|quarter|month|week) (?:started|began)))(ano|year|trimestre|quarter|mes|month|semana|week)(?: started| began)? /g, (a, k) => ' ' + ({ ano: 'this year', year: 'this year', trimestre: 'this quarter', quarter: 'this quarter', mes: 'this month', month: 'this month', semana: 'this week', week: 'this week' }[k]) + ' ')
+      .replace(/ (?:ytd|year to date|this year) (?:for |of |in |del |de )?(?:the )?(?:last year|ano pasado|ano anterior|previous year|ly) | (?:last year|ano pasado) (?:ytd|year to date) | last year same (?:period|time) /g, ' this time last year ');
     // Typos and shorthands for periods: "oy" (hoy), "m.t.d.", "qtd", "w/e", "fy2025", "mes 7", "T2 del 25"
     w = w.replace(/ oy /g, ' hoy ').replace(/ (?:mtd|m t d|month to date) /g, ' this month ').replace(/ (?:qtd|q t d|quarter to date) /g, ' this quarter ')
       .replace(/ (?:wtd|w t d|week to date) /g, ' this week ').replace(/ (?:y t d) /g, ' ytd ');
@@ -1302,7 +1306,7 @@
     // A link with two or three words around it ("check www.x.com please"): Brisi does not open links
     if (it.url && it.n.split(' ').length <= 3 && !(window.BrisiAdapter && BrisiAdapter.metricIn(it.n))) return { type: 'talk', key: 'url', it };
     const m = metricOf(it.n), ent = !!(C.hasEntity && C.hasEntity(it.n));
-    const talk = m || ent ? null : smallTalk(it.n);
+    const talk = m || ent ? null : smallTalk(it.n, it.q);
     if (talk) return { type: 'talk', key: talk, it };
     if (it.caps && !m && !ent) return { type: 'caps', it };
     if (C.plan) {

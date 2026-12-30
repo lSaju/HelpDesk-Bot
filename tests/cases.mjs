@@ -204,7 +204,7 @@ const MGMT_EN = [
   ['is it free', 'kb gen_security'],
   ['what are percentage points', 'kb'],
   ['how do follow up questions work', 'kb gen_followups'],
-  ['how many agents are there', 'kb gen_offices'],
+  ['how many agents are there', 'info'],
   ['how do i log my activity', 'kb proc_register'],
   ['i made a mistake logging a visit', 'kb proc_fix'],
   ['do we have targets', 'kb proc_targets'],
@@ -290,7 +290,7 @@ const MGMT_EN = [
   ['why did fees drop in march', 'kb gen_why'],
   ['best agent in each office', 'kb rk_each_office'],
   ['how many valuations does it take to get a listing', 'figure one listing_rate'],
-  ['how many visits per closing', 'figure one conversion'],
+  ['how many visits per closing', 'figure ratio visits'],
   ['visits per office', 'figure rank visits by=office'],
 ];
 

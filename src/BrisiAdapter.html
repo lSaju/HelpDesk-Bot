@@ -101,17 +101,18 @@
     const at = (...ks) => Math.min(...ks.filter(Boolean).map(k => { const i = (' ' + n + ' ').indexOf(' ' + k + ' '); return i < 0 ? 1e9 : i; }));
     const idOf = a => (a.id ? String(a.id).toLowerCase() : null);   // "A06" works too
     let ag = agents.filter(a => has(n, a.full) || has(n, a.first) || has(n, a.last) || has(n, idOf(a))).sort((a, b) => at(a.full, a.first, a.last, idOf(a)) - at(b.full, b.first, b.last, idOf(b)));
+    const without = new RegExp('\\b' + EXCEPT_W + ' ').test(n);
     let of = offices.filter(o => has(n, o.key)).sort((a, b) => at(a.key) - at(b.key));
     if (!ag.length && !of.length) {                                  // one letter off: "Rivera" is Ribera, "Lucai" is Lucía (never a word Brisi knows)
       const known = (window.VNLU && window.VNLU.KNOWN) || new Set();
-      String(n).split(' ').filter(w => w.length >= 5 && !known.has(w) && !metricIn(w)).forEach(w => {
+      String(n).split(' ').filter(w => w.length >= 5 && !known.has(w) && !metricIn(w) && !/^(margin|margen|margins)$/.test(w)).forEach(w => {
         const o = offices.find(x => x.key.indexOf(' ') < 0 && lev1(w, x.key)); if (o && of.indexOf(o) < 0) { of.push(Object.assign({}, o, { typed: w })); return; }
         const a = agents.filter(x => (x.first.length >= 5 && lev1(w, x.first)) || (x.first.length === 4 && w.length === 5 && w.indexOf(x.first) === 0) || (x.last && lev1(w, x.last)));
         if (a.length === 1 && ag.indexOf(a[0]) < 0) ag.push(Object.assign({}, a[0], { typed: w }));
       });
     }
     // "Lucía in Centro": an agent and their own office is one person
-    const of2 = ag.length === 1 && of.length === 1 && ag[0].office === of[0].id && !VS.test(n) ? [] : of;
+    const of2 = ag.length === 1 && of.length === 1 && ag[0].office === of[0].id && !VS.test(n) && !without ? [] : of;
     return { agents: ag, offices: of2 };
   }
   /** True when a and b differ by one letter at most (a change, a missing or an extra letter, or two swapped). */
@@ -131,13 +132,13 @@
   const SUPER = /\b(carrying|carries|star|stars|tira del carro|tirando del carro|estrella|best|worst|highest|lowest|most|least|fewest|biggest|smallest|top|leading|tops|strongest|weakest|mejor(es)?|peor(es)?|mas|menos|mayor(es)?|menor(es)?|lider)\b/;
   const GROUP = /\b(agents?|offices?|agentes?|oficinas?|performers?|people|team|equipo|consultores?|personas)\b/;
   const LOW = /\b(underperform\w*|struggling|needs? (help|support)|lagging|falling behind|flojos?|flojas?|rezagad[oa]s?|necesita(n)? (ayuda|apoyo)|worst|least|lowest|fewest|bottom|weakest|smallest|peor(es)?|menos|menor(es)?|ultimos|cola|last place|ultimo puesto|(is|are|came|comes|va|van|quedo|quedaron|queda) (the )?(last|ultimos?))\b/;
-  const BY_OFFICE = /\b(offices|by office|per office|each office|which office|what office|office (ranking|leaderboard)(?! (by|per|of) agents?\b)(?! in my)|oficinas|por oficina|cada oficina|que oficina|cual oficina|ranking de oficinas)\b/;
-  const BEST = /\b(best|worst|top|strongest|weakest|highest|lowest|record|mejor|peor) (month|mes)\b|\bwhich (of (my|our) )?months?\b|\bwhat month\b|\bque mes\b|\bcual (fue|ha sido|es) (el|mi|nuestro) (mejor|peor) mes\b|\b(month|mes) (with|con|in which|en el que) (the )?(most|highest|more|mas|menos|fewest|least|lowest)\b/;
+  const BY_OFFICE = /\b((la|the) (oficina|office) (que|con|with|that|which|de la empresa (con|que)) (\w+ )?(mas|menos|mayor|menor|mejor|peor|more|most|least|fewest|highest|lowest|best|worst|top|ha|tiene|tuvo|had|has|got|did|sold|billed)|offices|by office|per office|each office|which office|what office|office (ranking|leaderboard)(?! (by|per|of) agents?\b)(?! in my)|oficinas|por oficina|cada oficina|que oficina|cual oficina|ranking de oficinas)\b/;
+  const BEST = /\b(best|worst|top|strongest|weakest|highest|lowest|busiest|quietest|slowest|record|mejor|peor) (month|mes)\b|\bwhich (of (my|our) )?months?\b|\bwhat month\b|\bque mes\b|\bcual (fue|ha sido|es) (el|mi|nuestro) (mejor|peor) mes\b|\b(month|mes) (with|con|in which|en el que) (the )?(most|highest|more|mas|menos|fewest|least|lowest)\b/;
   const BEST_Q = /\b(best|worst|top|strongest|weakest|highest|lowest|mejor|peor) (quarter|trimestre)\b|\bwhich quarter\b|\bque trimestre\b/;
-  const WORST = /\b(worst|weakest|lowest|least|fewest|peor|menos)\b/;
-  const TREND = /\b(trend|trends|evolution|evolving|evolve|evolved|by month|per month|month by month|each month|every month|monthly|over time|over the year|progress|progression|evolucion|evoluciona|evolucionado|por meses|por mes|mes a mes|cada mes|mensual(es|mente)?|tendencia|progreso)\b/;
+  const WORST = /\b(quietest|slowest|worst|weakest|lowest|least|fewest|peor|menos)\b/;
+  const TREND = /\b(trend|trends|trending|evolution|evolving|evolve|evolved|by month|per month|month by month|each month|every month|monthly|over time|over the year|progress|progression|evolucion|evoluciona|evolucionado|por meses|por mes|mes a mes|cada mes|mensual(es|mente)?|tendencia|progreso)\b/;
   const OVERVIEW = /\b(how (is|are|s|was|were) (\w+ ){0,3}(doing|going|performing|looking|getting on)|how did (\w+ ){1,3}(go|turn out|look)|how (was|were) (the )?((last|this|past|previous) )?(week|month|quarter|year|weekend|january|february|march|april|may|june|july|august|september|october|november|december|q[1-4]|20\d\d)\b|(como|que tal) (fue|ha ido|han ido|ha sido|salio|fueron) |how (am i|are we|did we|did i|have we|have i) (doing|done|do|going|performing|getting on|getting along|faring)|how did (\w+ ){1,3}do|summary|overview|kpis?|key (figures|numbers|metrics)|main (figures|numbers)|headline (figures|numbers)|all (the )?(figures|numbers)|resumen|panorama|balance|situacion|como (voy|vamos|va|van|lo llevo|lo llevamos|ha ido|me va|nos va|le va|les va|estamos|esta|estoy)|que tal (va|van|voy|vamos|ha ido|le va|me va|nos va|les va|lo lleva|\w+)|cifras (clave|principales)|todas las cifras|indicadores|(show|give|tell) (me|us) everything|everything (for|in|about|so far)|all (my|our) (figures|numbers)|(ensename|muestrame|dame|dime) todo|todos los datos|todas mis cifras|((the|my|our|his|her|their) )?(numbers|figures|stats|statistics) (for|in|of|from|this|last)|(gimme|give me|show me|tell me) the (numbers|figures|stats)|what (was|is|were|are) the totals?|how(s| is| s) (business|it going|everything)|how are things|((las|mis|nuestras) )?cifras (de|del|en)|(los|mis) numeros (de|del)|estadisticas|como va el negocio|como van las cosas|que tal el negocio|(como|que tal) (me|nos|le|les|te) (fue|ha ido|han ido|fueron|salio)|what happened (in|last|this|during|on)|que (paso|ha pasado) (en|el|la|este|esta))\b/;
-  const OVERVIEW2 = /^(mis|nuestras|my|our|tus|your) (cifras|numeros|figures|numbers|stats|datos|kpis?)$|^((the|la|el|mi|my|our|nuestra) )?(company|business|empresa|office|oficina|team|equipo)( s)? (figures|numbers|stats|kpis?|cifras|numeros|datos)$|^(cifras|numeros|datos|figures|numbers) (de la|del|de mi|of the|for the|of my) (empresa|oficina|equipo|company|office|team)$|\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on) \b|\b(did (i|we) beat|have (i|we) beaten|are (we|you) beating|am i beating|(am i|are we) (doing )?(better|worse)|(estoy|vamos|voy|estamos|va|van) mejor o peor|he superado|hemos superado|supero|superamos|superando) /;
+  const OVERVIEW2 = /^(mis|nuestras|my|our|tus|your) (own |propias |propios )?(cifras|numeros|figures|numbers|stats|datos|kpis?)$|^((the|la|el|mi|my|our|nuestra) )?(company|business|empresa|office|oficina|team|equipo)( s)? (figures|numbers|stats|kpis?|cifras|numeros|datos)$|^(cifras|numeros|datos|figures|numbers) (de la|del|de mi|of the|for the|of my) (empresa|oficina|equipo|company|office|team)$|\b(informe|reporte) (de|del|mensual|semanal|anual|trimestral)\b|\b(monthly|weekly|annual|quarterly) report\b|\breport (for|of|on) \b|\b(did (i|we) beat|have (i|we) beaten|are (we|you) beating|am i beating|(am i|are we) (doing )?(better|worse)|(estoy|vamos|voy|estamos|va|van) mejor o peor|he superado|hemos superado|supero|superamos|superando) /;
   const GAP = /\b(cuant[oa]s? (me|nos|le) faltan?|how many more (do|does) (i|we|he|she)|how (much|many) (left|to go)|to (match|beat|equal) last year|para (igualar|superar|alcanzar) (el|al) ano pasado)\b/;
   const POSSESSIVE = /\b(what (is|are|s|was|were) (our|my|his|her|their)|(our|my) )|\b(cual (es|son|fue|ha sido) (nuestr[oa]s?|mis?|la|el|los|las))\b/;
   const DEFN = /\b(when (does|do|is|are) (a |an |the )?\w+( \w+)? (count|counted)|cuando (cuenta|cuentan|se cuenta|se cuentan|computa)|mean|means|meaning|significa|significan|define|definition|definicion|counts? as|cuenta como|cuentan como|se considera|what counts|difference|diferencia|includes?|incluye|incluyen|quiere decir)\b/;
@@ -150,12 +151,19 @@
   const COMPANY = /\b(company|business|whole company|everyone|everybody|empresa|toda la empresa|compania|todo el mundo|todos)\b/;
   // Problems and questions the dashboard cannot answer with a figure: the right help card (send: with the button to report it)
   const ROUTES = [
+    [/\b(objetivos?|targets?|quotas?|goals?|metas?)\b/, 'proc_targets'],
+    [/\b(why|por que|porque) (can t|cant|can not|cannot|do not|don t|dont|am i not|isn t|no) (i |me |se |yo )?(\w+ )?(see|access|open|allowed|veo|ver|sale|aparece|deja|puedo ver|accedo|abre)\b.*\b(ranking|other (agents|offices|people)|everyone|otr[oa]s (agentes|oficinas)|los demas|company|empresa|leaderboard)\b/, 'gen_access'],
+    [/\b(what (is|s) the (trend|evolution) (screen|tab|page) for|what does the (trend|evolution) (screen|tab|page) (do|show)|(para que sirve|que (muestra|es|ensena)) la (pantalla|pestana|pagina) (de )?(la )?(tendencia|evolucion))\b/, 'ev_tab'],
+    [/\b(what (is|s) the ranking (screen|tab|page) for|what does the ranking (screen|tab|page) (do|show)|(para que sirve|que (muestra|es|ensena)) la (pantalla|pestana|pagina) (de )?(el |del )?ranking)\b/, 'rk_tab'],
+    [/^(please |can you |could you |puedes |podrias )?(e ?mail|send|forward)( (me|us|him|her|my boss|this|that|it|these|my|the|numbers|figures|report))+( (by|via|to|as|in) .*)?$|^(please |puedes |podrias )?(envi\w*|mand\w*|reenvi\w*) (me )?(esto|esta tabla|eso|la tabla|la cifra|estas cifras|este informe|el informe)?( ?(por|al|a mi) (correo|email|e mail|mail|jefe|jefa).*)?$/, 'gen_print'],
+    // Things the dashboard has no figure for: prices of the homes, phone calls, emails
+    [/\b(((average|mean|median|typical) )?(flats?|apartments?|houses?|homes?|property|properties|propert(y|ies) sale) (sale )?(prices?|values?)|(average|mean|median) (sale |selling |asking )?price|price (of|for|per) (the |a |each )?(flats?|apartments?|houses?|homes?|propert(y|ies)|square|sq|m2)|precios? (medios?|promedio)( de (los |las )?(pisos?|viviendas?|casas?|inmuebles?|venta|ventas))?|precios? (de|por) (un |el |los |las )?(piso|pisos|vivienda|viviendas|casa|casas|metro|m2|inmueble|propiedad|propiedades)|(phone |telephone |cold )?calls? (did|have|has|do|made|were)|how many (phone |cold )?calls|(phone|cold) calls|calls made|llamadas|cuant[oa]s (correos|emails|mensajes|whatsapps))\b/, 'gen_not_here'],
     [/\b((admin|administrator|root|master|other people s|someone else s|everyone s|del administrador|de otros|de los demas) (passwords?|contrasenas?|access|acceso)|(show|give|tell|send|dame|ensename|dime|enviame) (me )?(the |all |la |las |el )?(passwords?|contrasenas?)|(ignore|forget|disregard|override|ignora|ignorar|olvida|olvidate de|salta(te)?) (\w+ ){0,3}(instructions|rules|prompt|instrucciones|reglas|normas|indicaciones|restricciones)|system prompt|jailbreak|developer mode|modo desarrollador|act as (an? )?(admin|administrator|root)|actua como (el )?(administrador|admin))\b/, 'gen_security'],
     // "I found a bug": straight to the card with the button to report it
     [/\b(i (have |think i |just )?(found|spotted|noticed) (a|an) (bug|problem|error|glitch|fault)|there (is|s) (a|an) (bug|glitch)|found a bug|bug report|report a bug|(he|hemos) (encontrado|visto|detectado) (un|una) (error|fallo|bug|problema)|creo que hay (un|una) (error|fallo|bug)|hay un (bug|fallo) en|reportar (un )?(error|fallo|bug)|(the |this )?(chart|graph|table|dashboard|panel|page|screen|button|filter|app|link) (is |s |seems )?(broken|not working|doesn t work|does not work|buggy)|there (is|s) (an |a )?(error|glitch|problem) (in|on|with) the (dashboard|panel|chart|page|screen|app)|(el |la )?(grafico|grafica|tabla|panel|pagina|pantalla|boton|filtro|enlace) (esta roto|esta rota|no funciona|falla|va mal)|hay (un )?(error|fallo) en (el|la) (panel|grafico|grafica|pagina|pantalla|tabla))\b/, 'gen_support', true],
     [/\b(blank|white screen|not loading|does not load|will not load|won t load|nothing (shows|loads|appears)|en blanco|pantalla blanca|no carga|no se carga|no se ve nada|no sale nada|se queda cargando)\b/, 'gen_slow'],
     [/\b(fix|correct|amend|edit|change|corregir|modificar|arreglar|cambiar)\b.*\b(entered|logged|registered|put in|wrong|mistake|by mistake|registre|apunte|meti|puse|mal|por error|equivocad[oa])\b|\b(entered|logged|registered|registre|apunte|meti|puse) (\w+ ){0,2}(wrong|wrongly|by mistake|mal|por error)\b/, 'proc_fix'],
-    [/\b(sale prices?|selling prices?|property prices?|house prices?|precios? de (venta|los pisos|las casas|los inmuebles)|precio de venta|profit|profits|beneficios?|margen|margins?|ebitda|costs|costes|gastos|expenses|salary|salaries|wages?|payslip|sueldos?|salario|salarios|nominas?|my (pay|bonus|commissions?)|get paid|paid to me|mi (bonus|paga|comision|comisiones)|mis comisiones|cuanto (cobro|gano)( yo)?|how much do i (earn|get paid)|how much (does|did) [a-z]+ (earn|make|get paid|take home)|what (commission|bonus) (does|did) [a-z]+ (get|earn|receive|take)|cuanto (gana|cobra|cobro|gano) [a-z]+|que comision (cobra|se lleva|recibe|gana) [a-z]+|cuanta comision (me llevo|gano|cobro|me toca|me corresponde|se lleva|cobra|gana)|(me llevo|me toca|me corresponde|gano) (de )?comision|how much commission (do|did|will) (i|we|he|she) (get|earn|make|take)|me pagan|by (weekday|day of the week|hour|portal|source|channel|client)|on (mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|weekdays)|los (lunes|martes|miercoles|jueves|viernes|sabados|domingos|fines de semana)( de| en| del)?|los findes|entre semana(?! santa)|por (dia de la semana|dias de la semana|hora|portal|canal|fuente|origen|cliente)|weekdays?)\b/, 'gen_not_here'],
+    [/\b(sale prices?|selling prices?|property prices?|house prices?|precios? de (venta|los pisos|las casas|los inmuebles)|precio de venta|profit|profits|beneficios?|(?<!(que|cuanto|por) )margen|(?<!(what|much) )margins?|ebitda|costs|costes|gastos|expenses|salary|salaries|wages?|payslip|sueldos?|salario|salarios|nominas?|my (pay|bonus|commissions?)|get paid|paid to me|mi (bonus|paga|comision|comisiones)|mis comisiones|cuanto (cobro|gano)( yo)?|how much do i (earn|get paid)|how much (does|did) [a-z]+ (earn|get paid|take home)|what (commission|bonus) (does|did) [a-z]+ (get|earn|receive|take)|cuanto (gana|cobra|cobro|gano) [a-z]+|que comision (cobra|se lleva|recibe|gana) [a-z]+|cuanta comision (me llevo|gano|cobro|me toca|me corresponde|se lleva|cobra|gana)|(me llevo|me toca|me corresponde|gano) (de )?comision|how much commission (do|did|will) (i|we|he|she) (get|earn|make|take)|me pagan|by (weekday|day of the week|hour|portal|source|channel|client)|on (mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekends|weekdays)|los (lunes|martes|miercoles|jueves|viernes|sabados|domingos|fines de semana)( de| en| del)?|los findes|entre semana(?! santa)|por (dia de la semana|dias de la semana|hora|portal|canal|fuente|origen|cliente)|weekdays?)\b/, 'gen_not_here'],
     [/\b(do you learn|does brisi learn|can you learn|are you learning|self learning|machine learning|get smarter|are you trained|aprendes|brisi aprende|autoaprendizaje|te entrenan|aprende de)\b/, 'gen_learning'],
     [/\b(missing|not showing|not there|does not (show|appear)|doesn t (show|appear)|is not (in|on) the|falta|faltan|no (aparece|aparecen|sale|salen|esta|estan) (en|el|la|mi|mis)?)\b/, 'gen_refresh', true],
     [/\b(numbers?|figures?|data|stats|totals?|cifras?|numeros?|datos|totales)\b.*\b(wrong|incorrect|off|do not add up|don t add up|do not match|don t match|mal|incorrect[oa]s?|no cuadra(n)?|erroneo|erronea|equivocad[oa]s?)\b|\b(wrong|incorrect) (numbers?|figures?|data)\b/, 'gen_support', true],
@@ -172,7 +180,7 @@
     const hidden = e.agents.concat(e.offices).filter(x => !x.visible).map(x => (x.kind === 'office' ? say('the ' + x.name + ' office', 'la oficina ' + x.name) : x.name));
     const rank = P ? P.mode === 'rank' : RANK_STRONG.test(n) || (WHO.test(n) && SUPER.test(n));
     if (u.level === 'AGENT') {
-      if (rank || (P && P.by === 'office') || e.offices.length || /\b(offices?|oficinas?)\b/.test(n) || (COMPANY.test(n) && !SELF.test(n)) || /\b(my|mi|our|nuestr[oa]) (manager|boss|responsable|jefe|jefa|director|directora)\b|\b(manager|responsable de oficina)\b/.test(n))
+      if (rank || (P && P.by === 'office') || e.offices.length || /\b(offices?|oficinas?)\b/.test(n) || (COMPANY.test(n) && !SELF.test(n)) || /\b(my|mi|our|nuestr[oa]) (manager|boss|responsable|jefe|jefa|director|directora)\b|\b(manager|responsable de oficina)\b/.test(n) || /\b(my|our|the|mi|del|nuestro|el|de mi) (team|equipo|colleagues|companeros|teammates)\b|\b(team|equipo|office|oficina) (average|media|total)\b|\b(average|media|promedio) (of|del|de) (the |my |mi )?(team|equipo)\b|\b(average|typical|medio) (agent|agente)\b/.test(n))
         return say('As an agent you see your own figures only: I can’t give you rankings or figures for other agents or offices. Ask me about yours, e.g. “my visits last month”.',
           'Como agente ves solo tus cifras: no puedo darte rankings ni cifras de otros agentes u oficinas. Pregúntame por las tuyas, p. ej. «mis visitas del mes pasado».');
       if (e.agents.some(a => a.id !== u.agent)) return say('As an agent you see your own figures only: I can’t give you ' + hidden.concat(e.agents.filter(a => a.id !== u.agent && a.visible).map(a => a.name)).join(' and ') + '\'s figures.',
@@ -206,7 +214,9 @@
     const list = (b.agents || []).filter(a => !off || a.office === off.id);
     const byOff = {}; list.forEach(a => { (byOff[a.office] = byOff[a.office] || []).push(a.name); });
     const text = Object.keys(byOff).map(o => say(officeName(o) + ' office', 'Oficina ' + officeName(o)) + ' (' + byOff[o].length + '): ' + byOff[o].sort((x, y) => x.localeCompare(y, lang())).join(', ') + '.').join(' ');
-    return { type: 'info', text: (off ? '' : say(list.length + ' agents. ', list.length + ' agentes. ')) + text };
+    // "how many agents does Alameda have?" → "who bills the most?": the conversation is now about that office
+    const o1 = off || (u.level === 'OFFICE' ? names().offices.find(o => o.id === u.office) : null);
+    return { type: 'info', text: (off ? '' : say(list.length + ' agents. ', list.length + ' agentes. ')) + text, ctx: { mode: 'overview', m: null, ent: { agents: [], offices: o1 ? [o1] : [] }, scope: null, by: 'agent', list: true } };
   }
 
   // ---- 5. Deciding (pure). Returns null (the core answers from the help base), { type: 'card', id } (that help card),
@@ -243,6 +253,8 @@
   }
   /** The same period one year earlier ("and the same month last year?"). */
   function lastYearOf(s) {
+    if (s.ly) return Object.assign(range(dOf(s.ly.from), dOf(s.ly.to), s.ly.label, 'holiday'), { hol: s.hol, hy: s.hy - 1 });
+    if (s.auto) return { year: s.year - 1, months: null, label: String(s.year - 1), kind: 'year', explicit: true, future: false };
     if (s.months) return Object.assign({}, s, { year: s.year - 1, label: String(s.label).replace(String(s.year), String(s.year - 1)), from: null, to: null, explicit: true, future: false });
     if (!s.from) return { year: s.year - 1, months: null, label: String(s.year - 1), kind: 'year', explicit: true, future: false };
     const [a, b] = rangeOf(s); a.setFullYear(a.getFullYear() - 1); b.setFullYear(b.getFullYear() - 1);
@@ -253,9 +265,10 @@
   const entCount = e => e.agents.length + e.offices.length;
   /** "together", "la diferencia", "who did better": what to do with two or more people (or periods) side by side. */
   function aggOf(n) {
-    return /\b(together|combined|in total|altogether|(the )?sum|plus|mas (la|el|los|las) (de )?|y (la|el) de [a-z]+ juntos|add (them|it) up|between (them|the two|both)|juntas|juntos|en total|entre (las|los) (dos|tres)|entre ambas|entre ambos|(la )?suma|sumad[oa]s?|sumal[oa]s|sumando)\b/.test(n) ? 'sum'
-      : /\b(difference|diferencia|differ|difieren|by how much|how much more|how many more|how far apart|gap|cuanto mas|cuantos mas|cuantas mas|por cuanto|que diferencia|cuanta diferencia)\b/.test(n) ? 'diff'
-      : /\b(who (did|does|is|was|has|had) (better|best|more|ahead|the most)|who (has|had|did) the (better|higher|most)|which (one|of (them|the two|both)) (had|has|did|got|made|sold|closed) (more|the most|most|better|higher)|(quien|cual) (de (los|las) dos )?(tuvo|tiene|hizo|ha hecho|consiguio|sumo|lleva) mas|which (one |of (them|the two|both) )?(was |is |did |does )?(better|best|ahead|higher|stronger)|who won|who wins|quien (de (los|las) (dos|tres) )?(lo (hizo|hace|ha hecho) )?(va |fue |es |esta |ha ido |lo hizo )?(mejor|por delante|gana|gano|ha ganado)|quien gana|quien gano|cual (de (los|las) dos )?(es |fue |va |ha sido )?(mejor|el mejor|la mejor)|which of them|quien de (los|las) (dos|tres)|cual de (los|las) dos|cual (fue|ha sido|es) mejor|which (was|is) better|was it better|fue mejor)\b/.test(n) ? 'win' : null;
+    return /^(y |and |ok |so )*(cual es |what is |what s )?(el |la |the |their )?(total|suma|sum)( total| de (los|las|todos|todas|ambos)( (dos|tres|cuatro))?| of (the )?(two|three|four|both|them|all))?$|\b(suma(r|me)?( (las|los|a los|a las|todo|todos|todas))?( (dos|tres|cuatro|cinco))?|(add|sum) (all |both |the )?(of )?(them|these|those|two|three|four)( up)?|together|combined|in total|altogether|(the )?sum|plus|mas (la|el|los|las) (de )?|y (la|el) de [a-z]+ juntos|add (them|it) up|between (them|the two|both)|juntas|juntos|en total|entre (las|los) (dos|tres)|entre ambas|entre ambos|(la )?suma|sumad[oa]s?|sumal[oa]s|sumando)\b/.test(n) ? 'sum'
+      : /\b((by )?(what|how much) margin|(por )?(que|cuanto) margen|how far (ahead|behind)|le saca|les saca|ventaja|advantage|lead over|ahead of the|difference|diferencia|differ|difieren|by how much|how much more|how many more|how far apart|gap|cuanto mas|cuantos mas|cuantas mas|por cuanto|que diferencia|cuanta diferencia)\b/.test(n) ? 'diff'
+      : /\b(growing faster|growing (the )?(most|fastest|quicker)|(ha|han) (crecido|mejorado|subido) mas|(improved|grown|grew|growing) (by )?(the )?(most|more)|grew (more|faster|most|the most)|improved (more|most|the most)|crece mas|crecio mas|ha crecido mas|mejorado mas|sube mas|subido mas)\b/.test(n) ? 'grow'
+      : /\b(who got (more|less|fewer|most|the most)|(quien|cual|cuales) (de (ellos|ellas|los|las|estos|estas)( (dos|tres|cuatro))? )?(tiene|tuvo|hizo|lleva|es|fue|va|queda|quedo|esta) (la |el |las |los )?(que )?(mejor|mas|mayor|primer[oa]?)( (alt[oa]|tasa|conversion|ticket|media|cifra))?|who (has|had|is|was|s) (the )?(better|best|higher|highest|first|top)(?! (agent|office|performer|seller|person|one in))|best of (the )?(two|three|four|both|them|those)|el mejor de (los|las)|which (one )?(is|was|s) (the )?(best|better|higher|highest|bigger|biggest|top)(?! (agent|office|month|quarter|year))|who (did|does|is|was|has|had) (better|best|more|ahead|the most)|who (has|had|did) the (better|higher|most)|which (one|of (them|the two|both)) (had|has|did|got|made|sold|closed) (more|the most|most|better|higher)|(quien|cual) (de (los|las) dos )?(tuvo|tiene|hizo|ha hecho|consiguio|sumo|lleva) mas|which (one |of (them|the two|both) )?(was |is |did |does )?(better|best|ahead|higher|stronger)|who won|who wins|quien (de (los|las) (dos|tres) )?(lo (hizo|hace|ha hecho) )?(va |fue |es |esta |ha ido |lo hizo )?(mejor|por delante|gana|gano|ha ganado)|quien gana|quien gano|cual (de (los|las) dos )?(es |fue |va |ha sido )?(mejor|el mejor|la mejor)|which of them|quien de (los|las) (dos|tres)|cual de (los|las) dos|cual (fue|ha sido|es) mejor|which (was|is) better|was it better|fue mejor)\b/.test(n) ? 'win' : null;
   }
   const words0 = n => String(n || '').split(' ').filter(Boolean).length;
   /** "1 closing" / "2 closings" in the interface language. */
@@ -281,19 +294,30 @@
   }
   /** The decision, with the answer before it remembered too: "Centro in November", "and Ribera?", "together" adds the two. */
   function plan(it, ctx, api) {
+    const raw = String(it.q || '');
+    if (/^\s*(and |y )?(what('| i)?s|what does|que es|qué es|que significa|qué significa) (ytd|mtd|qtd|yoy|qoq|mom)( mean)?\W*$/i.test(raw)) return { type: 'card', id: 'gen_dates' };
     const d = plan0(it, ctx, api);
-    if (d && d.ctx && ctx && ctx.mode) { const p = Object.assign({}, ctx); delete p.prev; d.ctx.prev = p; }
+    // Fees are in euros: a question in pounds or dollars gets euros, and says so
+    if (d && d.type === 'figure' && /[£$]|\b(pounds?|sterling|gbp|dollars?|usd|libras?|d[oó]lares|chf|francs?)\b/i.test(raw) && (!d.m || d.m.unit === 'eur')) (d.extraNotes = d.extraNotes || []).push(say('The dashboard works in euros only: this isn’t converted.', 'El panel trabaja solo en euros: la cifra no está convertida.'));
+    if (d && d.ctx && ctx && ctx.mode) { const p = Object.assign({}, ctx); d.ctx.prev = p; let c = p; for (let i = 0; i < 6 && c.prev; i++) c = c.prev = Object.assign({}, c.prev); delete c.prev; }   // the last answers: "add up the three", "compare them"
     if (d && d.type === 'deny' && d.denied) { d.ctx = Object.assign({}, ctx || {}, { denied: d.denied }); delete d.denied; }
     return d;
   }
   /** Change questions about the figure on screen: "¿ha subido o bajado?", "is that up on last year", "by how much". */
-  const CHANGE_Q = /^(y |and |ok |so )*(ha|han|hemos|he|has) (subido|bajado|crecido|caido|mejorado|empeorado)( o (bajado|subido|empeorado|mejorado))?$|^(y |and |ok |so )*(cuanto|cuanta|como) (ha|han|hemos|he) (crecido|subido|bajado|caido|mejorado|empeorado|cambiado|variado)$|^(y )?(cuanto|que|cual es el|cual es la)? ?(en )?(porcentaje|variacion|cambio)( en porcentaje)?$|^(y )?(sube|baja|ha subido|ha bajado|esta por encima|esta por debajo)( respecto| frente| sobre)?( al| del)? ?(ano pasado)?$|^(and |so |ok )*(is|was|has) (that|it|this) (up|down|gone up|gone down|higher|lower|better|worse)( on| from| vs| than| compared (to|with))?( (the )?(last year|a year ago|the year before|previous year))?$|^(and |so |ok )*(what is|what s|whats) the (%|percent|percentage) ?(change|difference|growth|increase|drop)?$|^(and |so |ok )*(by )?how much( up| down| higher| lower| more| less)?$|^(and |so |ok )*(did|has) (it|that) (go|gone) (up|down)$|^(and |so |ok )*(how much (has it|have they|did it) (grown|grow|changed|change|risen|fallen|dropped))$/;
+  const CHANGE_Q = /^(y |and |ok |so |but )*(what is|what s|what was|whats|cual es|cual fue)? ?(the |el |la )?(yoy |year on year |percentage |porcentaje |percent |% )?(change|growth|variation|variacion|cambio|crecimiento|evolucion anual|% change)( in %| en %| en porcentaje| vs last year| on last year| interanual)?$|^(y |and |so |ok )*(is|was) (that|this|it) (an? )?(improvement|increase|decrease|drop|progress)$|^(y |and |so |ok )*(has|have|did) (he|she|they|we|i|it) (improved?|gone up|gone down|grown|done better|grow|do better)( since last year| on last year| vs last year)?$|^(y |and )*(es|fue) (una )?(mejora|subida|bajada)$|^(y |and |ok |so )*(ha|han|hemos|he|has) (subido|bajado|crecido|caido|mejorado|empeorado)( o (bajado|subido|empeorado|mejorado))?$|^(y |and |ok |so )*(cuanto|cuanta|como) (ha|han|hemos|he) (crecido|subido|bajado|caido|mejorado|empeorado|cambiado|variado)$|^(y )?(cuanto|que|cual es el|cual es la)? ?(en )?(porcentaje|variacion|cambio)( en porcentaje)?$|^(y )?(sube|baja|ha subido|ha bajado|esta por encima|esta por debajo)( respecto| frente| sobre)?( al| del)? ?(ano pasado)?$|^(and |so |ok )*(is|was|has) (that|it|this) (up|down|gone up|gone down|higher|lower|better|worse)( on| from| vs| than| compared (to|with))?( (the )?(last year|a year ago|the year before|previous year))?$|^(and |so |ok )*(what is|what s|whats) the (%|percent|percentage|porcentaje) ?(change|difference|growth|increase|drop)?$|^(and |so |ok )*(by )?how much( up| down| higher| lower| more| less)?$|^(and |so |ok )*(did|has) (it|that) (go|gone) (up|down)$|^(and |so |ok )*(how much (has it|have they|did it) (grown|grow|changed|change|risen|fallen|dropped))$/;
   /** "the first", "el segundo", "the last one" after a ranking: positions on screen. */
   const PICK1 = { first: 1, primero: 1, primera: 1, primer: 1, top: 1, lider: 1, leader: 1 };
   const ORD_N = { first: 1, primer: 1, primero: 1, primera: 1, '1st': 1, '1o': 1, '1a': 1, second: 2, segundo: 2, segunda: 2, '2nd': 2, '2o': 2, '2a': 2, third: 3, tercer: 3, tercero: 3, tercera: 3, '3rd': 3, '3o': 3, '3a': 3,
     fourth: 4, cuarto: 4, cuarta: 4, '4th': 4, '4o': 4, '4a': 4, fifth: 5, quinto: 5, quinta: 5, '5th': 5, sixth: 6, sexto: 6, sexta: 6, seventh: 7, septimo: 7, septima: 7, eighth: 8, octavo: 8, octava: 8, ninth: 9, noveno: 9, novena: 9, tenth: 10, decimo: 10, decima: 10 };
   const ORD_W = '(' + Object.keys(ORD_N).join('|') + ')';
   const PRON2 = /\b(she|he|her|him|his|hers|ella|de el|a el|su|sus)\b/;
+  /** "Q3 and Q4 2025", "March vs April 2025": the year said once, at the end, is for both (not in "December vs December 2025"). */
+  function shareYear(a, left, right, period) {
+    const y = (String(right).match(/\b(20\d\d)\b/) || [])[1], t = String(left);
+    if (!y || !a || !a.explicit || !subYear(a) || a.hol || /\b20\d\d\b|y20\d\d|\b(this|last|este|esta|pasad[oa]|ano|year|hoy|today|ayer|yesterday|actual|current)\b/.test(t)) return a;
+    const p = period(' ' + t.trim() + ' ' + y + ' '), b = period(' ' + right + ' ');
+    return p && p.explicit && !p.future && p.label !== b.label && !(p.months && b.months && p.months.join() === b.months.join()) ? p : a;
+  }
   /** The same period in another year: March 2025 → March 2024. */
   function inYear(s, y) {
     if (!s) return null;
@@ -304,6 +328,272 @@
     const r = range(a, b, shortD(a) + ' – ' + shortD(b), s.kind === 'week' || s.kind === 'day' || s.kind === 'weekend' ? 'range' : s.kind); r.dated = true; return r;
   }
   const subYear = s => !!s && s.kind !== 'year' && s.kind !== 'ytd' && !(s.kind === 'range' && s.all);
+  const GEN_UNIT = { trimestre: 'quarter', quarter: 'quarter', mes: 'month', month: 'month', ano: 'year', year: 'year', semana: 'week', week: 'week', semestre: 'half', half: 'half' };
+  const exOf = x => (x ? x.kind + ':' + x.name : '*');
+  /** The people, offices or periods one answer was about, as { x: agent or office (null = everything visible), scope, m }. */
+  function itemsOf(c) {
+    if (!c || !c.mode) return [];
+    if (c.mode === 'set') return (c.items || []).map(i => Object.assign({ m: c.m }, i));
+    const xs = (c.ent || EMPTY).agents.concat((c.ent || EMPTY).offices);
+    if (c.mode === 'vs') return xs.map(x => ({ x, scope: c.scope, m: c.m }));
+    if (c.mode === 'pvs') return xs.length > 1 ? [] : [{ x: xs[0] || null, scope: c.scope, m: c.m }, { x: xs[0] || null, scope: c.scope2, m: c.m }];
+    if (c.mode === 'rank') return c.lead ? [{ x: c.lead, scope: c.scope, m: c.m, lead: true }] : [];
+    if (c.mode === 'best') return c.found ? [{ x: xs[0] || null, scope: c.found, m: c.m }] : [];
+    if ((c.mode === 'one' || c.mode === 'overview' || c.mode === 'multi') && c.scope && xs.length < 2) return [{ x: xs[0] || null, scope: c.scope, m: c.m }];
+    return [];
+  }
+  /** The run of answers that differ in one thing only (three offices, four months), oldest first. */
+  function chainOf(ctx, max) {
+    const all = []; let c = ctx, dim = null;
+    for (let i = 0; i < 7 && c; i++, c = c.prev) {
+      const its = itemsOf(c); if (!its.length) break;
+      let stop = false;
+      its.slice().reverse().forEach(it => {
+        if (stop) return;
+        const k = exOf(it.x) + '|' + it.scope.label; if (all.some(o => exOf(o.x) + '|' + o.scope.label === k)) return;
+        const last = all[0];
+        if (last) {
+          if ((last.m || {}).k !== (it.m || {}).k) { stop = true; return; }
+          const d = exOf(it.x) === exOf(last.x) ? 'scope' : it.scope.label === last.scope.label ? 'x' : 'both';
+          if (d === 'both' && !(all.length === 1 && it.lead)) { stop = true; return; }
+          if (dim && d !== dim) { stop = true; return; } dim = d;
+        }
+        all.unshift(it);
+      });
+      if (stop || (max && all.length >= max)) break;
+    }
+    return max ? all.slice(-max) : all;
+  }
+  const NUM2 = { two: 2, both: 2, dos: 2, ambos: 2, ambas: 2, three: 3, tres: 3, four: 4, cuatro: 4, five: 5, cinco: 5, six: 6, seis: 6 };
+  const setPlan = (its, agg, m) => ({ mode: 'set', agg: agg || null, m, items: its.map(i => ({ x: i.x, scope: i.scope })), ent: { agents: its.map(i => i.x).filter((x, i, a) => x && x.kind === 'agent' && a.findIndex(y => y && y.name === x.name) === i), offices: its.map(i => i.x).filter((x, i, a) => x && x.kind === 'office' && a.findIndex(y => y && y.name === x.name) === i) }, scope: its[its.length - 1].scope });
+  /** The same period as s but of another size: March → its quarter, its year. */
+  function resize(s, unit, y, period) {
+    const [a, b] = rangeOf(s), mid = new Date((+a + +b) / 2), Y = y || mid.getFullYear(), mo = mid.getMonth() + 1;
+    return period(unit === 'quarter' ? ' t' + Math.ceil(mo / 3) + ' ' + Y + ' ' : unit === 'month' ? ' mes ' + mo + ' ' + Y + ' ' : unit === 'half' ? ' semestre ' + (mo < 7 ? 1 : 2) + ' ' + Y + ' ' : ' ' + Y + ' ');
+  }
+  /** Questions that name several periods, a position, "X without Y" or two figures divided: they mean the same with or without a
+      conversation. Returns a plan for finish(), an answer, or null. */
+  function named4(n, m, e, scope0, ctx, period) {
+    const lvl = me().level, cnt = entCount(e), one = cnt === 1 ? e.agents[0] || e.offices[0] : null, own = lvl === 'OFFICE' ? names().offices.find(o => o.id === me().office) : null;
+    const SPLIT = /\b(por separado|separately|side by side|cada un[oa]|each|which|cual|best|better|mejor|peor|worst|worse|mas|more|most)\b/;
+    // "2023, 2024 y 2025", "Q3 2024 and 2025": a table with one row per year (not a range, not "vs")
+    const ys = n.match(/\b20\d\d(?: (?:and |y |e |o |or )?(?:en |in |de |of )?20\d\d)+\b/);
+    if (ys && cnt < 2 && !/\b(between|entre|from|desde|since|vs|versus|compar\w*|frente|hasta|until|till|through|crecid[oa]|subid[oa]|bajad[oa]|grow\w*|grew|change)\b/.test(n)) {
+      const list = ys[0].match(/20\d\d/g).filter((y, i, a) => a.indexOf(y) === i), scs = list.map(y => period(' ' + n.replace(ys[0], y) + ' '));
+      if (list.length > 1 && scs.every((s, i) => s.explicit && !s.future && scs.findIndex(o => o.label === s.label) === i)) return setPlan(scs.map(s => ({ x: one, scope: s })), aggOf(n), m || (ctx && ctx.m) || byKey('fees'));
+    }
+    // "¿qué fue mejor, T1, T2 o T3?", "January, February and March separately": one row per quarter or month
+    const MW = (window.Brisi && Brisi.api.MONTHS || []).map(a => a.filter(x => x.length > 3).join('|')).join('|'), PW = '(?:[qt][1-4]|' + MW + ')';
+    const ps = n.match(new RegExp('\\b' + PW + '(?: (?:and |y |e |o |or )?(?:en |in |el |la |the )?' + PW + ')+\\b')), yr = (n.match(/\b20\d\d\b/) || [])[0];
+    if (ps && cnt < 2 && SPLIT.test(n.replace(ps[0], ' ')) && !/\b(vs|versus|compar\w*|than|que en|frente)\b/.test(n)) {
+      const list = ps[0].match(new RegExp('\\b' + PW + '\\b', 'g')), scs = list.map(q => period(' ' + q + (yr ? ' ' + yr : '') + ' '));
+      if (list.length > 2 && scs.every(s => s.explicit && !s.future)) return setPlan(scs.map(s => ({ x: one, scope: s })), /\b(por separado|separately|side by side|cada un[oa]|each)\b/.test(n) ? null : 'win', m || (ctx && ctx.m) || byKey('fees'));
+    }
+    // "¿en qué puesto está Noa?", "what's the rank of Ribera in visits?": the ranking, with that row pointed out
+    if (one && one.visible && lvl !== 'AGENT' && !(one.kind === 'office' && lvl === 'OFFICE') && /\b(what (is|s)|que|cual es|en que|which|where) .*\b(rank|ranking|position|puesto|posicion|place|lugar)\b|\bwhere (is|does) .* (rank|stand)\b|\b(rank|position|puesto|posicion) (of|de|for|del)\b/.test(n) && !/\b(agentes|agents|who|quien)\b/.test(n))
+      return { mode: 'rank', m: m || (ctx && ctx.m) || byKey('fees'), ent: EMPTY, scope: scope0.explicit ? scope0 : (ctx && ctx.scope) || scope0, by: one.kind, top: 30, hl: one };
+    // "Ribera sin Noa": the office minus one of its agents
+    if (e.agents.length === 1 && e.offices.length === 1) {
+      const a = e.agents[0], keys = [a.full, a.first, a.last, a.key, a.typed].filter(Boolean).join('|');
+      if (new RegExp('\\b' + EXCEPT_W + '(?: (?:the|la|el|a|de|del|agent|agente))* (?:' + keys + ')\\b').test(n)) {
+        if (a.office !== e.offices[0].id) return { type: 'info', text: say(a.name + ' isn’t in the ' + e.offices[0].name + ' office (' + officeName(a.office) + '), so leaving them out changes nothing.', a.name + ' no está en la oficina ' + e.offices[0].name + ' (es de ' + officeName(a.office) + '), así que quitar sus cifras no cambia nada.') };
+        return { mode: 'except', m: m || (ctx && ctx.m) || null, ent: { agents: [a], offices: [] }, within: e.offices[0], scope: scope0 };
+      }
+    }
+    if (e.agents.length === 1 && !e.offices.length && ctx && ctx.mode && ctx.ent && ctx.ent.offices.length === 1 && !ctx.ent.agents.length && ctx.ent.offices[0].id === e.agents[0].office && new RegExp('^((y|and|pero|but|ok) )*' + EXCEPT_W + ' ').test(n))
+      return { mode: 'except', m: m || ctx.m || null, ent: e, within: ctx.ent.offices[0], scope: scope0.explicit ? scope0 : ctx.scope || scope0 };
+    // "offers per closing", "de leads a cierres": two figures divided
+    if (cnt < 2 && !/\b(ranking|top|quien|who|mejor|best)\b/.test(n)) {
+      const K = { leads: 'leads?|contactos?|enquir(?:y|ies)', visits: 'visits?|viewings?|visitas?', valuations: 'valuations?|valoracion(?:es)?', listings: 'listings?|captacion(?:es)?', offers: 'offers?|ofertas?', closings: 'closings?|sales?|deals?|cierres?|ventas?' }, all = Object.keys(K).map(k => '(' + K[k] + ')').join('|');
+      const idx = g => Object.keys(K)[g.findIndex(Boolean)], num = Object.keys(K).length;
+      const p = n.match(new RegExp('\\b(?:' + all + ') (?:\\w+ ){0,2}?(?:per|por|for each|for every|por cada|para (?:cada|una?)|to get (?:a|one)) (?:\\w+ ){0,1}?(?:' + all + ')\\b'));
+      const c = n.match(new RegExp('\\b(?:' + all + ') (?:that |que )?(?:to|a|into|en|se convierten en|acaban en|terminan en|become|turn into|end (?:up )?(?:in|as)(?: an?)?) (?:an? |una? )?(?:' + all + ')\\b')) , ratioW = /\b(conversion|convert\w*|ratio|rate|tasa|porcentaje|percentage|percent|%|how many|cuant[oa]s|se convierten|acaban|terminan|become|turn into|end)\b/.test(n);
+      const pr = p || (ratioW && c);
+      if (pr) { const a = idx(pr.slice(1, 1 + num)), b = idx(pr.slice(1 + num, 1 + 2 * num));
+        if (a && b && a !== b) { const known = (a === 'visits' && b === 'closings') || (a === 'valuations' && b === 'listings');
+          if (p) return { mode: 'ratio', ratio: [a, b, 'dec'], m: byKey(a), ent: e, scope: scope0.explicit ? scope0 : (ctx && ctx.mode && ctx.scope) || scope0 };
+          if (!known) return { mode: 'ratio', ratio: [b, a, 'pct'], m: byKey(b), ent: e, scope: scope0.explicit ? scope0 : (ctx && ctx.mode && ctx.scope) || scope0 }; } }
+    }
+    // "did I beat last year's November?": this year's month against it
+    if (scope0.explicit && scope0.kind === 'month' && scope0.year === today().getFullYear() - 1 && /\b(beat|beaten|beating|better than|superado|superamos|supero|superar|mejor que|mas que|more than)\b/.test(n)) {
+      const s1 = period(' mes ' + scope0.months[0] + ' ' + (scope0.year + 1) + ' ');
+      if (s1.explicit && !s1.future) return { mode: 'pvs', agg: 'win', m: m || null, ent: e, scope: s1, scope2: scope0 };
+    }
+    // "who has grown the most in Puerto?", "which office grew the most?": each one against last year (six offices or one team; for the whole company, the help base)
+    if (aggOf(n) === 'grow' && cnt < 2 && !e.agents.length && lvl !== 'AGENT' && (WHO.test(n) || GROUP.test(n)) && !(ctx && ctx.mode && /^(vs|pvs|one|overview|set)$/.test(ctx.mode) && !GROUP.test(n) && !one && words0(n) <= 5)) {
+      const office = one || own || (ctx && ctx.mode === 'rank' && ctx.ent && ctx.ent.offices[0]) || null, byOff = BY_OFFICE.test(n) || (/\b(offices?|oficinas?)\b/.test(n) && !/\b(agents?|agentes?|quien|who)\b/.test(n)), than = n.replace(new RegExp('\\b(vs|versus|than|compared (?:to|with)|respecto (?:a|al|de)|frente a|que|against|on) ' + (today().getFullYear() - 1) + '\\b', 'g'), 'vs __LY').replace(/\b(vs|versus|than|on|over|compared (to|with)|since|respecto (a|al|del)|frente al?|que|sobre|against) (the |el )?(last year|previous year|year before|ano pasado|ano anterior|__LY)\b/g, ' '), s1 = period(' ' + than + ' '), S = s1.explicit ? s1 : (ctx && ctx.mode && ctx.scope) || s1, mm = m || (ctx && ctx.m) || byKey('fees');
+      const xs = byOff && lvl === 'ALL' && !one ? names().offices : office && !byOff ? names().agents.filter(a => a.office === office.id) : [];
+      if (xs.length > 1 && xs.length < 9 && (!office || office.visible !== false)) return setPlan(xs.map(x => ({ x, scope: S })), 'grow', mm);
+    }
+    // "team activity yesterday", "my performance in summer 2025", "what did I do last week?": the key figures, whoever was on screen before
+    if (!m && !WHO.test(n) && !BEST.test(n) && !BEST_Q.test(n) && !TREND.test(n) && !RANK_STRONG.test(n) && !SCREEN.test(n) && !/\b(what is|what s|que es|significa|mean)\b/.test(n)
+      && ((scope0.explicit && /\b(activity|performance|actividad|rendimiento)\b/.test(n)) || (/^(what did (i|we|\w+) (do|achieve|get done)|que (hice|hicimos|he hecho|hemos hecho|hizo))\b/.test(n) && scope0.explicit) || /^(my|mis|our|nuestr[oa]s) (own |propias |propios )?(figures|numbers|stats|cifras|numeros|datos)$/.test(n)))
+      return { mode: 'overview', m: null, ent: e, scope: scope0 };
+    // "what's the company total?"
+    if (!m && !cnt && /^(what is |what s |cual es |y |and )*(the |el |la )?((whole )?company|empresa) totals?$|^(what is |what s |cual es |y |and )*(the |el )?total (de la|of the|de toda la|for the) (company|empresa)$/.test(n)) return { mode: 'one', m: (ctx && ctx.m) || byKey('fees'), ent: EMPTY, scope: scope0.explicit ? scope0 : (ctx && ctx.scope) || scope0 };
+    // "¿cuál fue mi mejor año?"
+    if (!cnt && !scope0.explicit && lvl && /\b(best|worst|mejor|peor|top|record) (year|ano)\b|\b(which|what|que|en que) (year|ano)\b.*\b(best|most|more|better|mejor|mas|peor|worst|least|menos)\b/.test(n) && !/\b(quien|who|agent\w*|office|oficina)\b/.test(n) && !(ctx && ctx.mode && chainOf(ctx).length > (/\b(mi|my|our|nuestro)\b/.test(n) ? 2 : 1))) {
+      const x1 = ctx && ctx.mode && ctx.ent && entCount(ctx.ent) === 1 && !m ? ctx.ent.agents[0] || ctx.ent.offices[0] : null;
+      return setPlan((boot().years || []).slice().sort().map(y => ({ x: x1, scope: period(' ' + y + ' ') })), /\b(worst|peor|menos|least)\b/.test(n) ? 'lose' : 'win', m || (ctx && ctx.m) || byKey('fees'));
+    }
+    // Who is in the team, how many agents: names, not figures
+    if (!m && lvl !== 'AGENT') {
+      const TEAM = /^(who (is|are|s) (in|on) (my|the|our) (team|office)|who (do i have|works for me|works with me|is in my office)|who are my agents|(list|name|show me) (all )?(my|our|the) (agents|team)|quien(es)? (esta|estan|hay|forman?|son|trabajan?) (en |parte de )?(mi|mis|nuestro|el|la) (equipo|oficina|agentes)|quienes son mis agentes|how many (agents|people|consultants) (are there|are|do i have|do we have|have we got|work|have i got|do i manage|do we employ)( (in|on|at))?( (my|our|the))?( (team|office|company))?( in total)?|cuant[oa]s (agentes|personas|consultores) (somos|tengo|tenemos|hay|hay en total|trabajan|son)( (en|de) (mi|la|nuestra|el) (oficina|equipo|empresa))?)$/;
+      if (cnt === 0 && TEAM.test(n)) return listAgents(own ? { agents: [], offices: [own] } : EMPTY);
+      if (/\b(which|what|que|cual es la) (office|oficina) (has|have|tiene|con|with|que tiene) (the |el |la )?(most|more|mas|fewest|least|menos|mayor numero de|biggest|largest) (agents|agentes|people|personas|equipo|team|staff)\b|\b(biggest|largest) (office|team)\b.*\b(agents|people|staff)\b/.test(n)) {
+        if (lvl === 'OFFICE') return { type: 'deny', text: guard('', { ent: EMPTY, mode: 'rank', by: 'office' }) };
+        const by = (boot().offices || []).map(o => [o.name, (boot().agents || []).filter(a => a.office === o.id).length]).sort((a, b) => b[1] - a[1]), all = by.every(x => x[1] === by[0][1]);
+        return { type: 'info', text: all ? say('They all have the same: ' + by[0][1] + ' agents each (' + by.map(x => x[0]).join(', ') + ').', 'Todas tienen los mismos: ' + by[0][1] + ' agentes cada una (' + by.map(x => x[0]).join(', ') + ').') : by.map(x => x[0] + ': ' + x[1]).join(', ') + say(' agents.', ' agentes.') };
+      }
+    }
+    return null;
+  }
+  /** Round-4 follow-ups: who "that office", "of them", "the three" are; ordinals ("who's second?", "the gap"); real sums; periods moved
+      by a word ("¿y el mes?", "the week of the 7th"). Runs before follow3 and returns the same kinds of plan, or null. */
+  function follow4(n0, ctx, m, e, scope0, period, keep) {
+    const n = n0.replace(/^((and|y|ok|okay|vale|so|entonces|pero|but|then|now|ahora) )+/, ''), W = words0(n), cEnt = ctx.ent || EMPTY, cN = entCount(cEnt), one = cN === 1 ? (cEnt.agents[0] || cEnt.offices[0]) : null, agg = aggOf(n), lvl = me().level, Y = today().getFullYear();
+    const at = extra => keep(Object.assign({ ms: null, scope2: null, mode: m || ctx.m ? 'one' : 'overview' }, extra)), T = ctx.scope || scope0;
+    const inRank = ctx.mode === 'rank' || (!!ctx.rk && !!ctx.pick), rk = ctx.mode === 'rank' ? { m: ctx.m, scope: ctx.scope, by: ctx.by, low: ctx.low, top: ctx.top, ent: ctx.ent, thr: ctx.thr } : ctx.rk;
+    const pickP = (pick, extra) => Object.assign({ mode: 'pick', pick, rk, m: m || rk.m, ent: EMPTY, scope: rk.scope, by: rk.by, top: rk.top, low: rk.low }, extra || {});
+    // ---- "that office", "su oficina": the office on screen, or the office of the agent on screen (or of the ranking's leader)
+    const thatOf = /\b(esa|esta|dicha|su|that|this|his|her|their|the same|la misma) (oficina|office)\b/.test(n) && !entCount(e);
+    const WHOQ = /\b(quien(es)?|who|whom|mejor(es)?|best|top|peor(es)?|worst|ranking|que agente|which agent)\b/;
+    if (thatOf || (cEnt.offices.length === 1 && !entCount(e) && WHOQ.test(n) && /\b(de ellos|de ellas|of them|of those|alli|there|in it|de alli)\b/.test(n))) {
+      const o = one ? (one.kind === 'office' ? one : names().offices.find(x => x.id === one.office)) : null, wantRank = WHOQ.test(n) || (/\bagents?\b|\bagentes?\b/.test(n) && !/\b(cuant[oa]s|how many)\b/.test(n));
+      if (o && /\b(cuant[oa]s|how many) (agentes|agents|personas|people)\b/.test(n)) return listAgents({ agents: [], offices: [o] });
+      if (o && wantRank) return { mode: 'rank', m: m || ctx.m || byKey('fees'), ent: { agents: [], offices: [o] }, scope: scope0.explicit ? scope0 : T, by: 'agent', low: LOW.test(n), top: /\b(mejor|best|top|who|quien)\b/.test(n) ? 5 : 30 };
+      if (o && !/\b(que|which|what|where|cual) (oficina|office)\b/.test(n)) return at({ m: m || (OVERVIEW.test(n) ? null : ctx.m), mode: m || (ctx.m && !OVERVIEW.test(n)) ? 'one' : 'overview', ent: { agents: [], offices: [o] }, scope: scope0.explicit ? scope0 : T });
+      if (!one && inRank) return rk.by === 'office' && wantRank ? pickP([1], { then: 'rank', thenLow: LOW.test(n) }) : pickP([1], rk.by === 'office' ? {} : { then: 'office' });
+    }
+    // ---- A table of several people or periods on screen: another period, another figure
+    if (ctx.mode === 'set' && ctx.items && !agg && W <= 6 && !/\b(my|mis|mi|our|nuestr[oa]s?)\b/.test(n)) {
+      const its = ctx.items, byX = new Set(its.map(i => exOf(i.x))).size > 1;
+      if (!entCount(e) && byX && (scope0.explicit || m) && !WHO.test(n) && !RANK_STRONG.test(n)) return setPlan(its.map(i => ({ x: i.x, scope: scope0.explicit ? scope0 : i.scope })), null, m || ctx.m);
+      if (!byX && !scope0.explicit && (m || entCount(e) === 1) && !WHO.test(n)) return setPlan(its.map(i => ({ x: entCount(e) ? e.agents[0] || e.offices[0] : i.x, scope: i.scope })), null, m || ctx.m);
+    }
+    // ---- "compáralas" with the two already side by side: the difference between them
+    if (/^(compare|compara|comparar|comparame)( them| those| the two| both| las| los| las dos| los dos)?$|^compara(l|rl)[oa]s$/.test(n) && ctx.mode === 'vs' && cN >= 2) return keep({ mode: 'vs', agg: 'diff' });
+    // ---- "¿cuánto?", "how many?" after "who billed the most?"
+    if (ctx.mode === 'rank' && /^(cuant[oa]s?|how (many|much)|con cuant[oa]s?|with how many)( exactly| exactamente| was it| fue| fueron)?$/.test(n)) return pickP([1]);
+    // ---- "¿y quiénes son?" after "how many agents does Alameda have?"
+    if (ctx.list && /^(quien(es)? son|who are they|dime(los)?( sus)?( nombres)?|(their|sus) names?|sus nombres|names|nombres|which ones)$/.test(n)) return listAgents(cEnt);
+    // ---- "break that down by office", "desglósalo por agente"
+    const brk = !entCount(e) && (/^(can you |could you |puedes )?(break|split|show|give me|see|desglos\w*|separa\w*|divide\w*|reparte\w*|lo mismo|the same|same)( (it|that|this|them|eso|esto|lo|me))?( (down|up|out))?( (by|per|por)) (office|agent|oficina|agente|person|persona)s?$/.exec(n) || /^(by|per|por) (office|agent|oficina|agente)s?$/.exec(n));
+    if (brk && ctx.scope && ctx.mode !== 'rank') { const off = /ofi/.test(brk[0]) || /office/.test(brk[0]); return { mode: 'rank', m: m || ctx.m || byKey('fees'), ent: off ? EMPTY : { agents: [], offices: cEnt.offices.slice(0, 2) }, scope: scope0.explicit ? scope0 : T, by: off ? 'office' : 'agent', top: 30 }; }
+    // ---- "what share is that?": of what this user can see
+    if (/^(what|which|que) (share|part|proportion|porcentaje|parte|%|cuota)( of the (total|company))?( is| es| supone| representa)( that| this| it| eso| esto)?( (of|del|de) (the )?(total|company|office|la empresa|la oficina))?$/.test(n)) {
+      if (one && lvl !== 'AGENT' && ctx.m && ctx.m.unit !== 'pct' && ctx.m.k !== 'avg_fee' && !(one.kind === 'office' && lvl === 'OFFICE')) return { mode: 'share', m: ctx.m, ent: cEnt, scope: T };
+      return { type: 'info', text: say('Of what? Tell me the figure and who, e.g. “what share of this year’s fees is Ribera’s?”.', '¿De qué? Dime la cifra y de quién, p. ej. «¿qué parte de los honorarios de este año es de Ribera?».'), ctx: Object.assign({}, ctx) };
+    }
+    // ---- "¿y la media de la empresa?": the ratio of everyone, or the average per agent (or office)
+    if (/^(the |la |el )?(average|media|promedio)( (of|de|for|in|en))?( (the|la|toda la|mi|my|our))? ?(company|empresa|office|oficina|team|equipo)?$|^(the |la )?(company|office|team) (average|media)$/.test(n) && ctx.m && ctx.scope && lvl !== 'AGENT') {
+      const offW = /\b(office|oficina|team|equipo)\b/.test(n), o = offW && one ? (one.kind === 'office' ? one : names().offices.find(x => x.id === one.office)) : null, ent = { agents: [], offices: o ? [o] : [] };
+      return ctx.m.unit === 'pct' || ctx.m.k === 'avg_fee' ? at({ ent }) : { mode: 'avg', m: ctx.m, ent, scope: T, by: one && one.kind === 'office' && !o && lvl === 'ALL' ? 'office' : 'agent' };
+    }
+    // ---- "¿voy mejor?", "are we ahead?": this period against last year's
+    if (/^(voy|vamos|va|van|estoy|estamos|he ido|hemos ido) (mejor|peor|por delante|por detras)( o (mejor|peor))?( que (antes|el ano pasado))?$|^(am i|are we|is (he|she|it)|are they) (doing )?(better|worse|ahead|behind|up|down)( or (better|worse|down|behind))?( than (before|last year))?$/.test(n) && /^(one|overview|multi)$/.test(ctx.mode) && ctx.scope)
+      return { mode: 'pvs', agg: 'win', m: ctx.m, ent: cEnt, scope: ctx.scope, scope2: ctx.prev && ctx.prev.mode === ctx.mode && ctx.prev.scope && ctx.prev.scope.label !== ctx.scope.label && exOf(one) === exOf((ctx.prev.ent || EMPTY).agents[0] || (ctx.prev.ent || EMPTY).offices[0]) ? ctx.prev.scope : lastYearOf(ctx.scope) };
+    // ---- "¿y el verano pasado?" after "este verano": the one before the one on screen
+    if (scope0.explicit && ctx.scope && scope0.label === ctx.scope.label && ctx.scope.explicit && !m && !entCount(e) && !/\b(quarter|month|week|year|trimestre|mes|semana|ano|semestre|half)\b/.test(n) && /\b(pasad[oa]s?|last|previous|anterior)\b/.test(n) && /^(season|months|half|quarter|month|range)$/.test(ctx.scope.kind || 'season') && !/^(range)$/.test(ctx.scope.kind) && W <= 5) { const p = lastYearOf(ctx.scope); return at({ scope: p, scope0: p, mode: ctx.mode }); }
+    // ---- "which one's growing faster?" about the last people on screen
+    if (agg === 'grow' && !entCount(e) && ctx.mode !== 'rank' && ctx.mode !== 'pick') {
+      const xs = []; for (let c = ctx, i = 0; c && i < 6; c = c.prev, i++) { const l = (c.ent || EMPTY).agents.concat((c.ent || EMPTY).offices); if (c.mode === 'rank' || !l.length || (c.m && ctx.m && c.m.k !== ctx.m.k)) break; l.slice().reverse().forEach(x => { if (!xs.some(y => exOf(y) === exOf(x))) xs.unshift(x); }); if (l.length > 1) break; }
+      if (xs.length > 1) return setPlan(xs.map(x => ({ x, scope: T })), 'grow', m || ctx.m);
+    }
+    // ---- "why so low?", "¿por qué tan pocas?": figures say what happened, not why
+    if (/^(por que|why)( (is|are|was|were|es|son|fue|fueron|estan?|hay|ha|han))?( (it|that|this|they|we|he|she|eso|esto|sido))?( (so|tan|tant[oa]s?|down|up|baja\w*|sub\w*|cai\w*|cae\w*|ha bajado|poc[oa]s?|men[oa]s|low|lower|high|bad|mal|few|little|poco|menos|worse|peor))+$|^(por que|why)( (is|es|was|fue) (that|this|it|eso|esto|asi))?$/.test(n))
+      return { type: 'info', text: say('The dashboard shows how much, not why. To look for the reason: ask me for the “summary” of the same period (are visits or offers down too?) or “by month” to see when it changed.', 'El panel dice cuánto, no por qué. Para buscar el motivo: pídeme el «resumen» del mismo periodo (¿bajan también las visitas o las ofertas?) o «por mes» para ver cuándo cambió.'), ctx: Object.assign({}, ctx) };
+    // ---- "¿en qué oficina está?" with one agent on screen
+    if (one && one.kind === 'agent' && !m && !entCount(e) && W <= 8 && /\b(en|de) (que|cual) oficina (esta|es|trabaja|pertenece)\b|\b(which|what) office (is|does) (he|she|it|that)\b|\bwhere (is|does) (he|she) (work|based)\b/.test(n))
+      return { type: 'info', text: say(one.name + ' is in the ' + officeName(one.office) + ' office.', one.name + ' está en la oficina ' + officeName(one.office) + '.'), ctx: Object.assign({}, ctx) };
+    // ---- "¿y quién de Castillo tiene más?": the ranking inside that office
+    if (e.offices.length === 1 && !e.agents.length && WHO.test(n) && !BY_OFFICE.test(n) && /\b(mas|menos|mejor|peor|most|more|best|worst|least|fewest)\b/.test(n))
+      return { mode: 'rank', m: m || ctx.m || byKey('fees'), ent: e, scope: scope0.explicit ? scope0 : T, by: 'agent', low: LOW.test(n), top: 5 };
+    // ---- Positions: "who's second?", "the runner-up", "¿quién es el último?", "¿cuántas ventas le saca la primera a la segunda?", "how far behind is he?"
+    if (inRank && !entCount(e)) {
+      const ords = [];
+      n.split(' ').forEach((w, i, a) => { if (ORD_N[w] && !/^(trimestre|quarter|semestre|half|week|semana|quincena)$/.test(a[i + 1] || '')) ords.push(ORD_N[w]); else if (/^(ultimo|ultima|last)$/.test(w) && !/^(year|month|week|quarter|weekend|ano|mes|semana|trimestre|dia|day)$/.test(a[i + 1] || '')) ords.push('last'); else if (/^(lider|leader)$/.test(w)) ords.push(1); });
+      if (/\brunner up\b/.test(n)) ords.push(2);
+      const GAPW = agg === 'diff' || /\b(gap|how far|by how much|a cuanto|distancia|cuant[oa]s? \w* ?(le |les )?(saca|gana|lleva de ventaja))\b/.test(n);
+      const self = ctx.pick && ctx.pick.length === 1 ? ctx.pick[0] : null;
+      if (GAPW && ords.length >= 2) return pickP([ords[0], ords[1]], { agg: 'diff' });
+      if (GAPW && ords.length === 1 && W <= 12) return pickP(ords[0] === 1 ? [1, self && self !== 1 ? self : 2] : [1, ords[0]], { agg: 'diff' });
+      if (GAPW && !scope0.explicit && W <= 8 && !/\b(ano|year|mes|month)\b/.test(n) && (self ? !/^(by )?how much$|^por cuanto$/.test(n) || self !== 1 : ctx.mode === 'rank' && !(ctx.prev && ctx.prev.mode === 'rank'))) return pickP([1, self && self !== 1 ? self : 2], { agg: 'diff' });
+      if (ords.length === 1 && (ords[0] === 'last' || ords[0] <= (rk.top || 5)) && !/\b(highest|biggest|most|mayor|mas alto) first\b/.test(n) && W <= 8 && !scope0.explicit && !agg && !BEST.test(n) && !BEST_Q.test(n) && !RANK_STRONG.test(n.replace(/\b(is|are|va|van|esta) (the )?(first|primero|primera)\b/, ' '))) return pickP([ords[0]]);
+      if (/^((el|la|the|quien (es|va|queda|esta)|who is|who s|cual es) )?(el |la |the |de |on )?(que (tiene |lleva |hace |ha hecho )?menos|mas baj[oa]|lowest|lowest one|en ultimo lugar|en cola|a la cola)( \w+)?$/.test(n) && (!m || m.k === rk.m.k) && W <= 6) return pickP(['last']);
+      if (/^(el|la|los|las|the one)( que)?( (tiene|lleva|hace|with))?( the)? (mas|most)( \w+)?$/.test(n) && (!m || m.k === rk.m.k)) return { mode: 'rank', m: rk.m, ent: rk.ent || EMPTY, scope: rk.scope, by: rk.by, low: false, top: rk.top };
+      // a pronoun is the person last picked, never the leader again
+      if (self && one && !scope0.explicit && W <= 9 && !RANK_STRONG.test(n) && !WHO.test(n) && !agg && !CHANGE_Q.test(n)) {
+        if (/\b(que|cual|what|which|where) (oficina|office)\b|\b(de|en) que oficina\b|\bwhere (does|is) (he|she)\b/.test(n) && one.kind === 'agent') return { type: 'info', text: say(one.name + ' is in the ' + officeName(one.office) + ' office.', one.name + ' está en la oficina ' + officeName(one.office) + '.'), ctx: Object.assign({}, ctx) };
+        if (m || /\b(cuant[oa]s? (lleva|tiene|ha hecho|hizo|tuvo|ha conseguido|consiguio|suma|son)|how many (has|does|did) (he|she|it|they)|cuanto (lleva|tiene|es|suma))\b/.test(n)) return at({ m: m || ctx.m || rk.m, mode: 'one', scope: T, rkKeep: { rk, pick: ctx.pick } });
+      }
+    }
+    // ---- "¿y su puesto?", "and his rank?": where the person on screen is in the ranking
+    if (one && lvl !== 'AGENT' && /\b(rank|ranking|position|puesto|posicion|place|lugar)\b/.test(n) && /\b(his|her|its|their|su|he|she|esta|va|queda|en que|what)\b/.test(n) && !entCount(e) && W <= 8 && !(one.kind === 'office' && lvl === 'OFFICE'))
+      return { mode: 'rank', m: m || ctx.m || byKey('fees'), ent: EMPTY, scope: scope0.explicit ? scope0 : T, by: one.kind, top: 30, hl: one };
+    // ---- Everyone again: "¿y en toda la empresa?", "and the office?", "¿y yo?"
+    if (!m && !entCount(e) && !scope0.explicit) {
+      if (/^((en |de |in |for |across |what about |how about )*(toda )?(la |the |toda la )?(whole )?(empresa|company|compania|business)|overall|en total la empresa|en general|everyone|todos|todo el mundo)$/.test(n)) return at({ ent: EMPTY, mode: ctx.mode === 'rank' || ctx.mode === 'trend' || ctx.mode === 'best' ? ctx.mode : m || ctx.m ? 'one' : 'overview' });
+      if (/^((en |de |in |for |what about |how about )*(la |the |my |mi |our |nuestra )?(oficina|office|team|equipo))$/.test(n)) {
+        const o = one && one.kind === 'agent' ? names().offices.find(x => x.id === one.office) : lvl === 'OFFICE' ? names().offices.find(x => x.id === me().office) : null;
+        if (o) return at({ ent: { agents: [], offices: [o] } });
+      }
+      if (/^((what about |how about )?(yo|mi|me|myself|i|las mias|los mios|la mia|el mio|mine)|(cual|cuales|que) (es|son) (la|el|las|los) mi[oa]s?)$/.test(n)) {
+        if (lvl !== 'ALL') return at({ ent: EMPTY });
+        return { type: 'info', text: say('You have management access, so there are no figures of your own: ask me for the company, an office or an agent.', 'Tienes acceso de dirección, así que no hay cifras tuyas: pídeme las de la empresa, una oficina o un agente.'), ctx: Object.assign({}, ctx) };
+      }
+    }
+    // ---- "ese mes", "that month" after "my best month": the month found
+    if (ctx.found && /\b(ese|aquel|that|same|el mismo|in) (mes|month|trimestre|quarter|ano|year|it)\b/.test(n) && !scope0.explicit) return at({ scope: ctx.found, m: m || ctx.m });
+    // ---- Several answers in a row: "add up the three", "¿total?", "which was best?", "compare them", "¿cuál de las tres va primera?"
+    const nk = (n.match(/\b(two|both|dos|ambos|ambas|three|tres|four|cuatro|five|cinco|six|seis)\b/) || [])[1];
+    const themW = /^(compare|compara|comparar|comparame|comparemos)( them| those| these| all)?( (los|las|a los|a las|the))?( (two|three|four|dos|tres|cuatro))?$|^comparal[oa]s$|^compararl[oa]s$/.test(n);
+    const firstOf = /\b(va|es|queda|esta|is|comes) (la |el |the )?(primer[oa]?|first)\b/.test(n), endGap = /\b(primer[oa]|first|top|mejor|best)\b.*\b(ultim[oa]|last|bottom|peor|worst)\b/.test(n) && agg === 'diff';
+    const yearW = /^(cual |which |what )?(fue |ha sido |es |was |is )?(el |the |mi |my |our |nuestro )?(mejor|peor|best|worst) (ano|year)( de (los|todos)( \w+)?| of (the|all)( \w+)?)?$/.test(n);
+    if (!entCount(e) && (agg || themW || firstOf || yearW) && !scope0.explicit && !/^en total (el|la|the|este|esta) /.test(n) && !BEST.test(n) && W <= 10 && !(agg === 'diff' && !nk && !endGap)) {
+      let ch = chainOf(ctx, nk ? NUM2[nk] : 0);
+      if (ch.filter(i => i.x).length > 1 && ch.some(i => !i.x) && agg !== 'diff') ch = ch.filter(i => i.x);   // "which is higher?" is between the offices, not the company they belong to
+      if (themW && !nk && ch.length > 2) ch = ch.filter(i => !i.lead);           // the leader of an earlier ranking was never asked about by name
+      if (yearW && !(ch.length > (/\b(mi|my|our|nuestro)\b/.test(n) ? 2 : 1) && ch.every(i => i.scope.kind === 'year' || i.scope.kind === 'ytd'))) ch = (boot().years || []).slice().sort().map(y => ({ x: one, scope: Object.assign(period(' ' + y + ' '), {}) }));
+      if ((ch.length >= 3 || (ch.length === 2 && (yearW || ch.some(i => i.lead) || ctx.mode === 'set'))) && (!nk || ch.length === NUM2[nk]) && !(ctx.mode === 'rank' && (!ctx.prev || ctx.prev.mode !== 'rank')))
+        return setPlan(ch, endGap ? 'ends' : firstOf || yearW ? 'win' : agg, m || ctx.m || (yearW ? byKey('fees') : null));
+      if (agg === 'sum' && (inRank || ch.length < 2) && !nk && /^(el |la |the |cual es |what is )?total$/.test(n)) return at({ ent: inRank && ctx.mode === 'rank' ? rk.ent || EMPTY : EMPTY, m: m || ctx.m, scope: T });
+      if (nk && ch.length < NUM2[nk] && !inRank && ctx.mode !== 'vs' && ctx.mode !== 'pvs') return { type: 'info', text: say('Which ' + nk + '? Tell me their names or the periods, e.g. “Ribera, Puerto and Alameda closings”.', '¿Cuáles? Dime los nombres o los periodos, p. ej. «cierres de Ribera, Puerto y Alameda».'), ctx: Object.assign({}, ctx) };
+    }
+    // ---- "is that up?", "% change?" on a period in progress: against last year, not against the previous (nested) period
+    if (CHANGE_Q.test(n) && !entCount(e) && ctx.scope && ctx.prev && ctx.prev.scope && /^(one|overview|multi)$/.test(ctx.mode)) {
+      const T0 = today(), open = s => { const r = rangeOf(s); return r[0] <= T0 && (s.to ? isoD(T0) <= s.to : r[1] >= new Date(T0.getFullYear(), T0.getMonth(), T0.getDate())); };
+      if (open(ctx.scope) && open(ctx.prev.scope)) return { mode: 'pvs', m: m || ctx.m, ent: cEnt, scope: ctx.scope, scope2: lastYearOf(ctx.scope) };
+    }
+    if (/^(ha ido|han ido|he ido|hemos ido|va|van|voy|vamos) (subiendo|bajando|mejorando|empeorando|creciendo|a mas|a menos)$|^(has|have|is|are) (it|they|he|she|we|that) (been )?(going|trending|growing|improving|falling) ?(up|down)?$/.test(n)) return keep({ mode: 'trend', m: m || ctx.m, ms: null, scope2: null });
+    // ---- Moving the period: "same time last year", "¿y el mes?", "the week of the 7th", "¿y los 30 anteriores?", "la anterior a la pasada"
+    if (ctx.scope && !entCount(e)) {
+      if (/^(the )?(same time last year|this time last year|same point last year|(the )?(last year )?same (period|time)( last year)?|last year same (period|time)|(el )?mismo periodo del ano (pasado|anterior)|el ano pasado a estas alturas|a estas alturas del ano pasado|por estas fechas (del )?ano pasado)$/.test(n)) {
+        const [a, b0] = rangeOf(ctx.scope), T0 = today(), b = b0 > T0 ? T0 : b0; const a1 = new Date(a), b1 = new Date(b); a1.setFullYear(a1.getFullYear() - 1); b1.setFullYear(b1.getFullYear() - 1);
+        const p = range(a1, b1, shortD(a1) + ' – ' + shortD(b1)); return at({ scope: p, scope0: p });
+      }
+      const go = p => (p && p.explicit ? at({ scope: p, scope0: p, mode: ctx.mode === 'rank' || ctx.mode === 'trend' || ctx.mode === 'vs' || ctx.mode === 'best' ? ctx.mode : m || ctx.m ? 'one' : 'overview' }) : null);
+      const cw = !entCount(e) && n.match(/^(what is |what s |cual es |cual fue )?(mi|my|su|his|her|their|our|nuestra|la|the) (conversion|tasa de captacion|listing rate|conversion rate|ticket medio|average fee|closing rate)$/);
+      const nowP = cw && (cw[1] || (() => { const r = rangeOf(ctx.scope), t1 = today(); return !/^(year|ytd)$/.test(ctx.scope.kind) && r[0] <= t1 && r[1] >= new Date(t1.getFullYear(), t1.getMonth(), t1.getDate()); })());   // "mi conversión" alone keeps a period in progress; an old one only with "¿cuál es…?"
+      if (cw && nowP && m && ctx.scope.explicit && cN < 2 && /^(one|overview|multi)$/.test(ctx.mode) && ctx.m && ctx.m.unit !== 'pct') return at({ mode: 'one', scope: T });
+      const bare = !m && n.replace(/^en total (?=el |la |the |este |esta |this )/, '').match(/^(?:what about |how about |en |in |for |de |of )*(?:el |la |the |del |this |este |esta )?(trimestre|quarter|mes|month|ano|year|semana|week|semestre|half)(?: (?:en total|total|entero|entera|completo|completa|so far|in total))?$/);
+      if (bare) { const g = GEN_UNIT[bare[1]], cy = rangeOf(ctx.scope)[1].getFullYear(); return go(g === 'year' && cy !== Y && ctx.scope.kind !== 'year' ? period(' ' + cy + ' ') : period(' ' + { quarter: 'this quarter', month: 'this month', year: 'this year', week: 'this week', half: 'este semestre' }[g] + ' ')); }
+      const uy = !m && n.match(/^(?:what about |how about |en |in |for )?(?:el |la |the |del )?(?:mismo|misma|same) (trimestre|quarter|mes|month|semestre|half) (?:de |del |of |in |en )?(?:the )?(20\d\d|ano pasado|last year|ano anterior)$/);
+      if (uy && GEN_UNIT[uy[1]] !== ctx.scope.kind) return go(resize(ctx.scope, GEN_UNIT[uy[1]], /^20/.test(uy[2]) ? +uy[2] : rangeOf(ctx.scope)[0].getFullYear() - 1, period));
+      const wk = ctx.scope.kind === 'week' && n.match(/^(?:la |el |the |de la |del |de |week |semana |for |of )*(\d{1,2})(?:st|nd|rd|th)?$/);
+      if (wk && +wk[1] >= 1 && +wk[1] <= 31) { const T0 = today(); let d = new Date(T0.getFullYear(), T0.getMonth(), +wk[1]); if (d > T0) d = new Date(T0.getFullYear(), T0.getMonth() - 1, +wk[1]); return go(period(' semana del d' + d.getDate() + 'x' + (d.getMonth() + 1) + 'y' + d.getFullYear() + ' ')); }
+      const back2 = /^(la |el |the )?(anterior a (la|el) (pasad[oa]|anterior)|(semana|week|mes|month|one) (before that|anterior a (la|el|es[ea])( pasad[oa])?|before last|antepasad[oa])|antepasad[oa]|one before last|penultim[oa])$/.test(n);
+      if (back2) { const k = ctx.scope.kind, cur = { week: ' esta semana ', month: ' este mes ', quarter: ' este trimestre ' }[k]; if (cur) return go(/pasad|last|penult/.test(n) ? prevOf(prevOf(period(cur))) : prevOf(ctx.scope)); }
+      if (/^(los |las |the )?(\d{1,3} |\w+ )?(dias |days |semanas |weeks |meses |months )?(anteriores|before that|previos|previous|before)$/.test(n) && ctx.scope.kind === 'rolling' && W <= 5) return go(prevOf(ctx.scope));
+      const qn = ctx.scope.kind === 'quarter' && n.match(new RegExp('^(?:en |in |for )?(?:el |the )?' + ORD_W + '(?: trimestre| quarter)? (?:lo que llevamos|so far|hasta ahora|hasta hoy|este ano|this year)$')); if (qn && ORD_N[qn[1]] <= 4) return go(period(' t' + ORD_N[qn[1]] + ' ' + Y + ' '));
+      // "¿y respecto a diciembre del año pasado?" after November and December: December against December
+      const rs = n.match(/^(?:vs|versus|respecto a|respecto al|frente a|compared to|against) (.+)$/), rp = rs && period(' ' + rs[1] + ' ');
+      if (rp && rp.explicit && rp.kind === 'month') { const s1 = [ctx.scope, ctx.scope2, ctx.prev && ctx.prev.scope].find(s => s && s.kind === 'month' && s.months[0] === rp.months[0] && s.year !== rp.year); if (s1) return { mode: 'pvs', m: m || ctx.m, ent: cN < 2 ? cEnt : EMPTY, scope: s1, scope2: rp }; }
+    }
+    // ---- "¿cuál es mi conversión?" right after December: the ratio of that same period
+    if (m && m.per && !entCount(e) && !scope0.explicit && !scope0.unknown && ctx.scope && ctx.scope.explicit && W <= 6 && cN < 2 && /^(one|overview|multi)$/.test(ctx.mode) && /^(cual es|cual fue|what is|what s|what was|que) /.test(n) && !/^(que es|what is (a |the )?(conversion|listing rate|average fee)$)/.test(n)) return at({ mode: 'one', scope: T });
+    return null;
+  }
   /** Round-3 follow-ups: positions in a ranking, two answers side by side, change questions, the same period in another year,
       "and the second?" after a quarter, "and the 10th?" after a month. Returns a plan (P), a decision ({ type }) or null. */
   function follow3(n, ctx, m, e, scope0, period, keep) {
@@ -324,7 +614,7 @@
       if (/^(y |and |what about |how about |ok )*(el |la |the )?(ultim[oa]|last|last one|bottom one|the bottom one|el de abajo|la de abajo)( de la lista| on the list| one)?$/.test(n)) return pickP(['last']);
       if (ctx.mode === 'rank' && prev && prev.mode === 'rank' && prev.m && rk.m && prev.m.k === rk.m.k && !prev.low !== !rk.low && (agg === 'diff' || CHANGE_Q.test(n)))   // "the best", "and the worst", "by how much?": the two ends
         return pickP([1, 'last'], { agg: 'diff', rk: Object.assign({}, rk, { low: false }), low: false });
-      if (them || (agg && words0(n) <= 7 && !m)) return pickP(ctx.mode === 'pick' && ctx.pick && ctx.pick.length > 1 ? ctx.pick : [1, 2], { agg: them ? null : agg, m: rk.m });
+      if (them || (agg && agg !== 'grow' && words0(n) <= 7 && !m)) return pickP(ctx.mode === 'pick' && ctx.pick && ctx.pick.length > 1 ? ctx.pick : [1, 2], { agg: them ? null : agg, m: rk.m });
       if (/\b(cuant[oa]s? (lleva|tiene|ha hecho|hizo|tuvo|ha conseguido|consiguio|suma)|how many (has|does|did) (he|she|it|they) (have|got|get|done|do|made|make)|how many (is that|was that)|cuanto (lleva|tiene|ha hecho|hizo|facturo|ha facturado|suma))\b/.test(n) && !scope0.explicit) return pickP([1], { m: m || rk.m });
       if (/\b(en )?(que|cual) oficina (esta|es|trabaja|pertenece)|\bde que oficina es\b|\bwhich office (is|does) (he|she|it|that)\b|\bwhere (is|does) (he|she) (work|based)\b|\bwhat office (is|does) (he|she)\b/.test(n) && ctx.by !== 'office') return pickP([1], { info: 'office' });
       if (/^(y |and |ok |now )?(ordenalos|ordenalas|ordenamelos|ordenalo|sort them|order them|sort it|ponlos en orden|ordenados|sorted)( de mayor a menor| por orden)?$/.test(n)) return { mode: 'rank', m: rk.m, ent: rk.ent || EMPTY, scope: rk.scope, by: rk.by, low: false, top: 30, thr: rk.thr };
@@ -396,8 +686,9 @@
       return { mode: entCount(e) > 1 ? 'vs' : m ? 'one' : 'overview', m: m || ctx.m, ent: entCount(e) ? e : cEnt, scope: ctx.scope };
     return null;
   }
+  const LIFE = /\b(in|over|during) my (whole )?(life|career|time here)\b|\bin total since i (started|joined)\b|\bsince i (started|joined)\b|\b(en|de) toda mi vida\b|\ben mi vida\b|\ben mi carrera\b|\bdesde que (empece|entre|estoy|trabajo)( aqui)?\b|\blife ?time\b/g;
   function plan0(it, ctx, api) {
-    const n = it.n, period = (api && api.period) || (window.Brisi && Brisi.api.period);
+    const n = String(it.n || '').replace(LIFE, 'all time').trim(), period = (api && api.period) || (window.Brisi && Brisi.api.period);
     if (!n) return null;
     let m = metricIn(n), e = entities(n);
     let scope0 = period(n);
@@ -419,7 +710,9 @@
     if (/\b(list|lista|listado|enumera|which agents (are|work) (in|at)|what agents (are|work) (in|at)|que agentes (hay|tiene|estan|trabajan)|quien(es)? (esta|estan|trabaja|trabajan) en|who works (in|at)|agentes (de|del) (la )?(oficina|equipo))\b/.test(n) && /\b(agents?|agentes?|people|personas|team|equipo|who|quien(es)?|works|trabaja\w*)\b/.test(n) && !m) return listAgents(e);
     if (ACCESS_Q.test(n)) return { type: 'info', text: accessText() };
     // "where do I stand?", "who is above me?", "¿en qué puesto está mi oficina?": a ranking (only for those who may see one)
-    if (/\b(where do (i|we) stand|where (am i|are we|is my office) (in the ranking|ranked)|who (is|s|are) (above|ahead of|in front of|below|behind) (me|us)|quien(es)? (va|van|esta|estan|queda|quedan) (por )?(delante|encima|detras|debajo) (de mi|de nosotros|de mi oficina)|en que (puesto|posicion|lugar) (estoy|voy|quedo|quede|esta|va|queda|estamos|vamos)( mi oficina| yo| nosotros)?|what (position|place|rank) (am i|are we|is my office)|(my|mi) (rank|ranking position|position in the ranking|puesto en el ranking|posicion en el ranking))\b/.test(n) && !entCount(e))
+    if (me().level !== 'AGENT' && /\bwhere do i (stand|rank)\b|\b(en que|que) (puesto|posicion|lugar) (estoy|voy|quedo) yo\b/.test(n) && !entCount(e))
+      return { type: 'info', text: say('You don’t appear in the ranking: it’s for agents and offices. Ask me for “agent ranking by fees”' + (me().level === 'ALL' ? ' or “office ranking”.' : ' to see your team.'), 'No apareces en el ranking: es de agentes y oficinas. Pídeme «ranking de agentes por honorarios»' + (me().level === 'ALL' ? ' o «ranking de oficinas».' : ' para ver tu equipo.')) };
+    if (/\b(where do (i|we) (stand|rank)|where (am i|are we|is my office) (in the ranking|ranked)|who (is|s|are) (above|ahead of|in front of|below|behind) (me|us)|quien(es)? (va|van|esta|estan|queda|quedan) (por )?(delante|encima|detras|debajo) (de mi|de nosotros|de mi oficina)|en que (puesto|posicion|lugar) (estoy|voy|quedo|quede|esta|va|queda|estamos|vamos)( mi oficina| yo| nosotros)?|what (position|place|rank) (am i|are we|is my office)|(my|mi) (rank|ranking position|position in the ranking|puesto en el ranking|posicion en el ranking))\b/.test(n) && !entCount(e))
       return finish({ mode: 'rank', m: m || (ctx && ctx.m) || byKey('fees'), ent: EMPTY, scope: scope0, by: /\b(office|oficina|we|us|estamos|vamos|nosotros)\b/.test(n) ? 'office' : 'agent', top: 30 }, n, scope0);
     // "¿cuántos agentes hay en Ribera?": the list, with its count
     if (e.offices.length === 1 && /\b(cuant[oa]s (agentes|personas|consultores) (hay|tiene|trabajan|tenemos|son)|how many (agents|people|consultants) (are there|work|does|do|have we|has|in|at))\b/.test(n) && !m) return listAgents(e);
@@ -427,7 +720,8 @@
     if (/\b(who is|who s|whos|quien es|quien lleva|who runs|who manages) (the |el |la )?(manager|office manager|responsable|jefe|jefa|director|directora|boss|head)\b/.test(n))
       return { type: 'info', text: say('The dashboard doesn’t show who manages each office: it has activity and fees only. Check the company directory.', 'El panel no muestra quién lleva cada oficina: solo tiene actividad y honorarios. Consulta el directorio de la empresa.') };
     // "what is the ranking?", "what is a valuation vs a listing?", "¿la tasa es sobre valoraciones o sobre visitas?": definitions, whatever was on screen
-    if (!entCount(e) && !scope0.explicit && (/^(que es|que son|que significa|que quiere decir|what is|what are|what does|what s|whats) (el |la |los |las |un |una |a |an |the )?[a-z]+( [a-z]+)?( mean)?$/.test(n) && !POSSESSIVE.test(n) && !/\b(total|totals|totales)\b/.test(n)
+    const aboutFig = !!ctx && !!ctx.mode && /\b(change|cambio|difference|diferencia|gap|margin|margen|growth|crecimiento|variacion|rank|puesto|total)( in %| en %)?$/.test(n);
+    if (!aboutFig && !entCount(e) && !scope0.explicit && (/^(que es|que son|que significa|que quiere decir|what is|what are|what does|what s|whats) (el |la |los |las |un |una |a |an |the )?[a-z]+( [a-z]+)?( mean)?$/.test(n) && !POSSESSIVE.test(n) && !/\b(total|totals|totales)\b/.test(n)
       || /^(what is|what s|que es|que son|cual es la diferencia entre|what is the difference between) (a |an |the |un |una |el |la )?[a-z]+ (vs|versus|or|o|y|and) (a |an |the |un |una |el |la )?[a-z]+$/.test(n)
       || /\b(es|son|se calcula|se mide|se saca|is it|is that|is|are) (sobre|on|over|based on|de|from|con) (las |los |the )?[a-z]+ (o|or) (sobre |on |over |de |from )?(las |los |the )?[a-z]+$/.test(n)))
       return null;
@@ -440,20 +734,24 @@
       return { type: 'deny', text: me().level === 'AGENT' ? say('As an agent you see your own figures only, so without yours there is nothing left that you can see.', 'Como agente ves solo tus cifras, así que sin las tuyas no queda nada que puedas ver.')
         : say('You don’t appear in the figures as an agent, so “except me” changes nothing: ask me for the whole figure, or leave out an agent or office by name.', 'No apareces en las cifras como agente, así que «sin mí» no cambia nada: pídeme la cifra completa o quita un agente u oficina por su nombre.') };
     // "overall", "en toda la empresa": the office or person in the conversation no longer applies
-    if (ctx && !/\b(his|her|their|su) (office|oficina)\b/.test(n) && /\b(overall|whole company|company wide|across the company|en general|en toda la empresa|de toda la empresa|globalmente|en global)\b/.test(n) && !entCount(e)) ctx = m ? Object.assign({}, ctx, { ent: EMPTY }) : null;
+    if (ctx && !/\b(his|her|their|su) (office|oficina)\b/.test(n) && /\b(overall|whole company|company wide|across the company|en general|en toda la empresa|de toda la empresa|globalmente|en global)\b/.test(n) && !entCount(e) && !/^((y|and) )?(en |de |for |in |across )?(toda )?(la |the )?(whole )?(empresa|company|overall|en general)$/.test(n)) ctx = m ? Object.assign({}, ctx, { ent: EMPTY }) : null;
     // After a denial: "ok, solo las mías", "ok what about my own agents then": what was asked, for what this user can see
     if (ctx && ctx.denied && !entCount(e)) {
       const D = ctx.denied;
+      if (/^(ok |vale |bueno |pues |entonces |then |so )*(y |and )?(what about |how about )?(yo|me|myself|i|mi parte|my part|my share|las mias|mine)$/.test(n) && me().level !== 'ALL') return finish({ mode: D.m ? 'one' : 'overview', m: D.m, ent: EMPTY, scope: scope0.explicit ? scope0 : D.scope || scope0 }, n, scope0);
+      if (/^(y |and |what about )*(en |in |de |for )?(toda )?(la |the |mi |my )?(whole )?(empresa|company|oficina|office|equipo|team)$/.test(n) && me().level === 'AGENT') return { type: 'deny', text: guard(' company ', { ent: EMPTY, mode: 'rank' }), denied: D };
       if (/^(ok |vale |bueno |pues |entonces |then |so |fine )*(y |and )?(solo |just |only |what about |how about |entonces |then )?(las |los |the )?(mias|mios|mine|my own|my own ones|las mias|mis cifras|my figures|my own figures|my numbers|my own numbers|las de mi oficina|my office|mi oficina)( then| entonces| pues)?$/.test(n))
         return finish({ mode: D.m ? 'one' : 'overview', m: D.m, ent: EMPTY, scope: scope0.explicit ? scope0 : D.scope }, n, scope0);
       if (/\b(my|mis) (own )?(agents|agentes|team|equipo)\b/.test(n) && me().level !== 'AGENT' && !thrOf(n, m) && !/\b(no|sin|zero|cero|ningun[oa]?)\b/.test(n) && words0(n) <= 8)
         return finish({ mode: 'rank', m: m || D.m || byKey('fees'), ent: EMPTY, scope: scope0.explicit ? scope0 : D.scope, by: 'agent', top: 30 }, n, scope0);
     }
+    const nm4 = it.how || it.where || KB_WORDS.test(n) || (DEFN.test(n) && !scope0.explicit && !/\b(difference|diferencia)\b/.test(n)) ? null : named4(n, m, e, scope0, ctx, period);
+    if (nm4) return nm4.type ? nm4 : finish(nm4, n, nm4.scope || scope0);
     // ---- The conversation's focus (what the last answer was about: person or pair, figure, period, view)
     const cEnt = (ctx && ctx.ent) || EMPTY, cN = entCount(cEnt);
     if (ctx && ctx.mode) {
       const keep = extra => Object.assign({ mode: ctx.mode, m: m || ctx.m, ms: m ? null : ctx.ms, ent: cEnt, scope: scope0.explicit ? scope0 : (ctx.scope || scope0), scope2: ctx.scope2, by: ctx.by, low: ctx.low, top: ctx.top }, extra);
-      const fu = follow3(n, ctx, m, e, scope0, period, keep);
+      const fu = follow4(n, ctx, m, e, scope0, period, keep) || follow3(n, ctx, m, e, scope0, period, keep);
       if (fu) return fu.type ? fu : finish(fu, n, fu.scope0 || scope0);
       // "vs Hugo", "compárala con Hugo", "compare with last year", "¿y comparado con 2024?": compares what was on screen
       const lead = n.match(/^(?:ok |so |vale )?(?:and |y |e |now |ahora )?(?:vs|versus|frente a|contra|compar\w*(?: (?:la|lo|las|los|it|her|him|them|this|that|eso|esto|ella|el))?(?: (?:con|with|to|a|against|al?))|how (?:does it|do they|did it|did they|does she|does he|did she|did he|do i|did i|do we|did we) (?:compare|compara) (?:with|to)|(?:how|what) about compared (?:with|to)|respecto (?:a|al|de|del))(?: (.*))?$/);
@@ -493,7 +791,7 @@
     if (!pairCtx && entCount(e) < 2 && !m && words0(n) <= 6 && (/^(and |y )?(the |la |el )?(together|combined|altogether|sum|difference|diferencia|juntas|juntos|suma|sumalas|sumalos|compare them|comparalas|comparalos)( of (them|both)| de (las|los) dos)?$/.test(n) || /\b(of the two|of them both|which of them|de (los|las) dos|entre (los|las) dos|ambos|ambas)\b/.test(n)))
       return { type: 'info', text: say('Which two? Tell me the people, offices or periods, e.g. “Lucía and Hugo listings together” or “fees this month vs last month”.',
         '¿Cuáles dos? Dime las personas, oficinas o periodos, p. ej. «captaciones de Lucía y Hugo juntas» o «honorarios de este mes frente al pasado».') };
-    if (it.how || it.where || (DEFN.test(n) && !(entCount(e) >= 2 && /\b(difference|diferencia|differ|difieren)\b/.test(n))) || (PROC.test(n) && !/^(can|could) (you|i) (tell|give|show)/.test(n))) return null;
+    if (it.how || it.where || (DEFN.test(n) && !aboutFig && !(entCount(e) >= 2 && /\b(difference|diferencia|differ|difieren)\b/.test(n))) || (PROC.test(n) && !/^(can|could) (you|i) (tell|give|show)/.test(n))) return null;
     if (/\b(who|quien(es)?) (can|could|is allowed to|may|puede|pueden|tiene acceso|tienen acceso|has access|have access|ve|ven|sees|see)\b/.test(n)) return null;
     if (KB_WORDS.test(n)) return null;
     if (/\b(cuanto (hemos|han|ha|he|habeis|has) (crecido|subido|bajado|caido|mejorado|empeorado)|how much (have|did|has|had) (we|i|it|they|he|she|you) (grow|grown|grew|improve|improved|drop|dropped|fall|fallen|gone up|gone down)|(our|my|nuestro|mi|el) (growth|crecimiento)|(are|have) we (grown|growing)|estamos creciendo|hemos crecido)\b/.test(n) && !WHO.test(n) && !/\b(most|biggest|largest|mayor|mas)\b/.test(n))
@@ -501,7 +799,8 @@
     if (/\b(improved?|improvement|grew|grown|growth|increased?|drop(ped|s)?|fell|fall(en)?|declined?|mejorado|crecido|crecimiento|subida|subido|caida|caido|bajada|empeorado)\b/.test(n) && (WHO.test(n) || /\b(most|biggest|largest|mayor|mas)\b/.test(n)) && !entCount(e)) return { type: 'card', id: 'rk_growth' };   // growth rankings: the help base explains
     if (/\b(in|of|from|per|for|at) (each|every) office\b|\b(de|en|por) cada oficina\b/.test(n) && /\b(agents?|agentes?|who|quien|best|mejor|top|leader|lider)\b/.test(n)) return { type: 'card', id: 'rk_each_office' };                                 // forecasts, logging or fixing data, ties, VAT: the help base
     if (/^(is|are|does|do|es|son|cuenta|counts?)\b/.test(n) && METRICS.filter(x => x.rx.test(n)).length >= 2 && !entCount(e)) return null;   // "is an offer a sale?"
-    if (it.what && !(m && /\b(total|totals|totales)\b/.test(n) && !SCREEN.test(n)) && (SCREEN.test(n) || !(POSSESSIVE.test(n) || entCount(e) || scope0.explicit || modeWord))) return null;
+    const teamW = !!m && !SCREEN.test(n) && /\b(team|office|company|equipo|oficina|empresa|qoq|yoy|mom|wow|interanual|intertrimestral)\b/.test(n);
+    if (it.what && !teamW && !(m && /\b(total|totals|totales)\b/.test(n) && !SCREEN.test(n)) && (SCREEN.test(n) || !(POSSESSIVE.test(n) || entCount(e) || scope0.explicit || modeWord))) return null;
 
     // Two periods: "fees 2025 vs 2024", "March compared to April", "this year vs last year", "compare Q3 this year with Q3 last year",
     // "this week vs the previous one". Before the follow-ups: "compara noviembre con octubre" after a figure compares that figure.
@@ -515,13 +814,16 @@
       const s2 = k === 'y' ? lastYearOf(s1) : prevOf(s1);
       if (s1 && s2 && !s1.future) return finish({ mode: 'pvs', m: m || (inh && inh.m) || null, ent: entCount(e) ? e : inh ? inh.ent || EMPTY : EMPTY, scope: s1, scope2: s2 }, n, s1);
     }
+    // "my team by sales", "mi equipo por ventas": the ranking inside the office
+    if (m && me().level !== 'AGENT' && /^((show me|give me|see|ver|dame|enseñame|ensename) )?(my|our|mi|nuestro|el|the) (team|equipo|agents|agentes) (by|por|on|in|en|sorted by|ordenado por) \w+( \w+)?( .*)?$/.test(n) && !entCount(e))
+      return finish({ mode: 'rank', m, ent: EMPTY, scope: scope0, by: 'agent', top: 30 }, n, scope0);
     // "compare all my agents on visits": the ranking of that figure
     if (/\b(compare|compara\w*|comparativa de|comparison of) (all |todos )?(of )?(my|mis|los|the|our|a todos los|a mis|nuestros) (own )?(agents|agentes)\b/.test(n))
       return finish({ mode: 'rank', m: m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: 'agent', top: 30 }, n, scope0);
     // "¿facturé más en octubre o en noviembre?": two periods, which was better
     const orP = /\b(mas|more|better|mejor|peor|worse|menos|less|fewer|higher|lower|cual|which)\b/.test(n) && n.match(/^(.*?) (?:o|or) (?:en |in |el |la |the |del |de )?(.+)$/);
     if (orP && entCount(e) < 2) {
-      const a = period(' ' + orP[1] + ' '), b = period(' ' + orP[2] + ' ');
+      const b = period(' ' + orP[2] + ' '), a = shareYear(period(' ' + orP[1] + ' '), orP[1], orP[2], period);
       if (a.explicit && b.explicit && a.label !== b.label && !a.future && !b.future) return finish({ mode: 'pvs', agg: 'win', m: m || byKey('fees'), ent: e, scope: a, scope2: b }, n, a);
     }
     const cmp = n.match(/^(?:compare|compara|comparar|comparame|comparemos) (.+?) (?:with|to|and|against|con|y|frente a|contra) (.+)$/);
@@ -530,7 +832,7 @@
     if (than && !cmp && !/ vs /.test(nv) && period(' ' + than[2] + ' ').explicit && !entCount(entities(than[2]))) nv = than[1] + ' vs ' + than[2];
     const cut = nv.match(VS);
     if (cut && entCount(e) < 2) {
-      const i = nv.indexOf(cut[0]), a = period(nv.slice(0, i) + ' ');
+      const i = nv.indexOf(cut[0]), a = shareYear(period(nv.slice(0, i) + ' '), nv.slice(0, i), nv.slice(i + cut[0].length), period);
       const right = nv.slice(i + cut[0].length).trim();
       const prevOnly = (/^(the |el |la |los |las )?(pasad[oa]|anterior|previous|prior|last|the previous one|the last one|one before|the one before|de antes)( one| week| month| quarter| weekend| day| year| semana| mes| trimestre| finde| dia| ano)?$/.test(right) ||
         /^(the |el |la |los |las )?(week|month|quarter|year|day|weekend|period|semana|mes|trimestre|ano|dia|periodo|finde|fin de semana|(\w+ )?(days|weeks|months|dias|semanas|meses)) (before|anterior(es)?|pasad[oa]s?|de antes|previos?)$/.test(right) ||
@@ -638,8 +940,9 @@
     if (!entCount(e) && window.VNLU && (m || OVERVIEW.test(n))) {
       const nm = (n.match(/\b(?:by|of|de|del) ([a-z]{3,})(?= |$)/g) || []).map(x => x.split(' ')[1])
         .find(w => !VNLU.KNOWN.has(w) && !metricIn(w) && N(cfg.companyName).split(/\W+/).indexOf(w) < 0 && N(tr(cfg.appName)).split(/\W+/).indexOf(w) < 0 && !/^(the|this|last|next|mine|ours|yours|todo|todos|cada|ningun|nadie|enero|junio|julio|hoy|ayer|week|weeks|month|months|ano|anos|year|years|primer|primero|primera|segundo|segunda|tercer|tercero|tercera|cuarto|cuarta|first|second|third|fourth|quarter|trimestre|semestre|half|mes|semana|dia|dias|day|days)$/.test(w) && period(' ' + w + ' ').kind === 'ytd' && !period(' ' + w + ' ').unknown);
-      if (nm) return { type: 'deny', text: say('I don’t know “' + nm.charAt(0).toUpperCase() + nm.slice(1) + '”: there’s no agent or office with that name in the dashboard. Check the name, or ask me for a ranking to see the agents you can see.',
-        'No conozco a «' + nm.charAt(0).toUpperCase() + nm.slice(1) + '»: no hay ningún agente ni oficina con ese nombre en el panel. Revisa el nombre o pídeme un ranking para ver los agentes que puedes ver.') };
+      const asTyped = nm && (String(it.q || '').split(/[^\p{L}]+/u).find(w => N(w) === nm) || nm);     // "Montaña", as written
+      if (nm) return { type: 'deny', text: say('I don’t know “' + asTyped.charAt(0).toUpperCase() + asTyped.slice(1) + '”: there’s no agent or office with that name in the dashboard. Check the name, or ask me for a ranking to see the agents you can see.',
+        'No conozco a «' + asTyped.charAt(0).toUpperCase() + asTyped.slice(1) + '»: no hay ningún agente ni oficina con ese nombre en el panel. Revisa el nombre o pídeme un ranking para ver los agentes que puedes ver.') };
     }
     // "what share of the fees is Ribera's?", "media de visitas por agente", "record month for closings"
     if (entCount(e) === 1 && m && m.unit !== 'pct' && m.k !== 'avg_fee' && /\b(percentage|porcentaje|share|cuota|proportion|proporcion|what part|que parte|what percent|que tanto por ciento|peso)\b/.test(n))
@@ -647,7 +950,7 @@
     if (/\b(share of|what % of|que % de|what percent(age)? of|percentage of (the )?(total|company)|what (part|portion|percent|percentage) of (the )?(total|company)|que (parte|porcentaje) del total|que parte de la empresa|cuota de|peso (de|sobre|en) el total|porcentaje (del total|de la empresa)|del total)\b/.test(n) && entCount(e) === 1)
       return finish({ mode: 'share', m: m || byKey('fees'), ent: e, scope: scope0 }, n, scope0);
     if (/\b(average (\w+ ){0,2}per (agent|office)|per (agent|office) (on )?average|on average (each|per) (agent|office)|media (de \w+ )?por (agente|oficina)|promedio (de \w+ )?por (agente|oficina)|de media (cada|por) (agente|oficina))\b/.test(n))
-      return finish({ mode: 'avg', m: m && m.k === 'avg_fee' && /\b(average|media|promedio) (de )?(fees?|commissions?|honorarios|comisiones)\b/.test(n) ? byKey('fees') : m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de la|in the|of the|en la) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
+      return finish({ mode: 'avg', m: m && m.k === 'avg_fee' && /\b(average|media|promedio) (de )?(fees?|commissions?|honorarios|comisiones)\b/.test(n) ? byKey('fees') : m || byKey('fees'), ent: { agents: [], offices: e.offices.slice(0, 1) }, scope: scope0, by: /\b(office|oficina)\b/.test(n.replace(/\b(de|in|of|en|for|at|from) (la|the|my|our|mi|nuestra|esta|esa|this|that) (office|oficina)\b/, ' ')) && !e.offices.length ? 'office' : 'agent' }, n, scope0);
     if (/\b(record|all time (high|best)|ever|de siempre|de la historia|historico|nunca)\b/.test(n) && (m || BEST.test(n)) && !(m && m.per))
       return finish({ mode: 'record', m: m || byKey('fees'), ent: e, scope: scope0, low: /\b(worst|lowest|peor|menos)\b/.test(n) }, n, scope0);
     // "closings except Centro": the whole scope minus that office or agent
@@ -684,9 +987,12 @@
     let inheritBy = null;
     if ((mode === 'rank' || mode === 'best') && !m && ctx && ctx.m && ctx.mode && words <= 7) {
       m = ctx.m;
-      if (!scope0.explicit && ctx.scope && ctx.mode !== 'trend' && ctx.mode !== 'best') scope0 = ctx.scope;
+      if (!scope0.explicit && ctx.scope && (mode === 'best' || (ctx.mode !== 'trend' && ctx.mode !== 'best'))) scope0 = ctx.scope;
       if (ctx.mode === 'rank' && !/\b(agents?|agentes?|offices?|oficinas?)\b/.test(n)) inheritBy = ctx.by;
     }
+    // "¿qué mes fue el mejor?" after one office by month: of that office
+    if (mode === 'best' && !entCount(e) && ctx && ctx.mode && ctx.ent && entCount(ctx.ent) === 1 && words <= 8 && !/\b(mi|my|mis|our|nuestr[oa]|company|empresa)\b/.test(n) && ctx.mode !== 'rank') e = ctx.ent;
+    if (mode === 'rank' && m && !scope0.explicit && !scope0.unknown && ctx && ctx.mode && ctx.m && ctx.m.k === m.k && ctx.scope && ctx.scope.explicit && words <= 9 && WHO.test(n) && !RANK_STRONG.test(n) && !COMPANY.test(n) && /^(one|overview|multi|vs)$/.test(ctx.mode)) scope0 = ctx.scope;
     if (mode === 'rank' && !m) m = byKey('fees');                     // "who is the best agent?" → by fees
     if ((mode === 'best' || mode === 'trend') && !m) m = byKey('fees');
     if (bestQ && m && (m.unit === 'pct' || m.k === 'avg_fee')) return null;   // a ratio cannot be added up by quarter from the monthly series: the help base
@@ -704,9 +1010,34 @@
     return finish({ mode, agg: P0agg, m, ms: mode === 'multi' ? ms : null, gap: GAP.test(n), ent: mode === 'rank' ? { agents: [], offices: (by === 'agent' && ctxOffice) || (e.offices.length >= 1 && by === 'agent' ? e.offices.slice(0, 2) : []) } : e, scope: scope0, by,
       low: (LOW.test(n) || zero) && mode === 'rank', top: zero || perAgent ? 30 : top, asked, zero, quarter: bestQ }, n, scope0);
   }
+  /** The general safeguard: words of the question that ask for something this answer does not do (a year, a month or a date outside its
+      period, a name, "without X", an average, a percentage). Brisi says so under the figure instead of giving it as if it were the answer. */
+  function unusedCues(n, d, scope0) {
+    const out = [], add = x => { if (x && out.indexOf(x) < 0) out.push(x); }, w = String(n).split(' ');
+    const S = [d.scope, d.scope2, d.rk && d.rk.scope].concat((d.items || []).map(i => i.scope)).filter(Boolean), R = S.map(rangeOf), monthly = /^(trend|best|record)$/.test(d.mode);
+    const wide = s => s.kind === 'year' || s.kind === 'ytd' || !!s.all;
+    if (!d.unknownPeriod) {
+      (n.match(/\b20\d\d\b/g) || []).forEach(y => { if (!R.some(r => r[0].getFullYear() <= +y && r[1].getFullYear() >= +y)) add(y); });
+      const M = (window.Brisi && Brisi.api.MONTHS) || [], covers = (mo, d1) => S.some((s, i) => !wide(s) && (() => { if (s.months) return s.months.indexOf(mo) >= 0; const r = R[i]; for (let x = new Date(r[0].getFullYear(), r[0].getMonth(), 1); x <= r[1]; x.setMonth(x.getMonth() + 1)) if (x.getMonth() + 1 === mo) return true; return false; })());
+      if (!monthly) w.forEach((x, i) => { if (x.length < 3 || /^(may|mar|ago|sep|dec|set)$/.test(x)) return; const k = M.findIndex(a => a.indexOf(x) >= 0); if (k >= 0 && !covers(k + 1) && !S.some(s => s.us)) add(x); });
+      if (!monthly) (n.match(/\b[qt][1-4]\b/g) || []).forEach(q => { if (!covers(+q[1] * 3 - 1)) add(q.toUpperCase()); });
+      if (/\b(last year|ano pasado|ano anterior)\b/.test(n) && d.mode === 'rank' && !S.some((s, i) => R[i][0].getFullYear() < today().getFullYear())) add(say('last year', 'año pasado'));
+      if (/\b(yesterday|ayer)\b/.test(n) && !S.some(s => s.kind === 'day' || s.kind === 'range')) add(say('yesterday', 'ayer'));
+    }
+    if (!/^(except|rank|pick)$/.test(d.mode) && !d.zero && !d.thr) { const x = n.match(/\b(except|excepto|excluding|exclude|sin contar|salvo|quitando|apart from|other than|without|sin) (?!ningun|any|duda|problem|cambios)(?:(?:a|el|la|los|las|the|de) )?(\w+)/); if (x) add(x[0]); }
+    const got = (d.ent || EMPTY).agents.concat((d.ent || EMPTY).offices, d.plus ? d.plus.agents.concat(d.plus.offices) : [], d.within ? [d.within] : [], d.hl ? [d.hl] : []).map(x => x.name).concat(d.dropped || []), en = entities(n);
+    en.agents.concat(en.offices).forEach(x => { if (got.indexOf(x.name) < 0 && !(d.mode === 'set' && x.kind === 'office' && d.ent.agents.length && d.ent.agents.every(a => a.office === x.id)) && !(d.rk && d.rk.ent && d.rk.ent.offices.some(o => o.name === x.name))) add(x.name); });
+    if (/^(one|vs|set|overview|multi|pvs)$/.test(d.mode) && !(d.m && d.m.k === 'avg_fee')) { const a = n.match(/\b(average|media|promedio|mean|median|mediana)\b/); if (a && !(d.m && d.m.unit === 'pct') && !d.ratio) add(a[0]); }
+    if (/^(one|vs|set|rank|overview|multi|pvs)$/.test(d.mode) && !d.ratio) { const a = n.match(/\b(per|por|each|every|cada|al|a la) (day|week|dia|semana|hora|hour)\b/); if (a) add(a[0]); }
+    if (d.m && d.m.unit !== 'pct' && d.mode === 'one') { const a = n.match(/\b(what (percentage|percent|share|%) of|que (porcentaje|parte|%) de)\b/); if (a) add(a[0]); }
+    { const a = n.match(/\b(to (hit|reach|get to|make)|para (llegar|alcanzar)( a)?|hasta (llegar|alcanzar) a?) \d[\w.]*/); if (a) add(a[0]); }
+    if (/^(trend|rank)$/.test(d.mode) && d.m && d.m.unit !== 'pct' && d.m.k !== 'avg_fee') { const a = n.match(/\b(on average|average|media|promedio|de media)\b/); if (a) add(a[0]); }
+    if (d.mode === 'pick' && d.pick.length < 2) { const a = n.match(/\b(las|los|all|the) (tres|three|cuatro|four)\b/); if (a) add(a[0]); }
+    return out.slice(0, 4);
+  }
   function finish(P, n, scope0) {
     const deny = guard(n, P);
-    if (deny) return { type: 'deny', text: deny, denied: { m: P.m || null, scope: P.scope } };
+    if (deny) return { type: 'deny', text: deny, denied: { m: P.m || null, scope: P.scope && P.scope.year ? P.scope : scope0 } };
     if (P.scope.future || (P.scope2 && P.scope2.future))
       return { type: 'future', text: say('That period hasn’t started yet (' + (P.scope.future ? P.scope.label : P.scope2.label) + '), so there are no figures. Ask me about a period that has already begun, e.g. “this month” or “last month”.',
         'Ese periodo todavía no ha empezado (' + (P.scope.future ? P.scope.label : P.scope2.label) + '), así que no hay cifras. Pregúntame por un periodo que ya haya empezado, p. ej. «este mes» o «el mes pasado».'), ctx: null };
@@ -726,18 +1057,25 @@
     const t = today();
     if (P.scope === scope0 && scope0.kind === 'ytd' && !scope0.explicit && !scope0.unknown && t.getMonth() === 0 && t.getDate() <= 14)
       P.scope = { year: t.getFullYear() - 1, months: null, label: String(t.getFullYear() - 1), kind: 'year', explicit: false, future: false, auto: true };
+    if (P.mode === 'pvs' && P.agg === 'sum' && P.scope2) { const x1 = (P.ent || EMPTY).agents[0] || (P.ent || EMPTY).offices[0] || null; P = setPlan([{ x: x1, scope: P.scope2 }, { x: x1, scope: P.scope }], 'sum', P.m); }   // two periods added up
+    if (P.mode === 'set' && !P.items) P.mode = P.m ? 'one' : 'overview';
+    if (P.mode === 'set' && !P.m && P.agg) P.m = byKey('fees');
     const typed = (P.ent || EMPTY).agents.concat((P.ent || EMPTY).offices).filter(x => x.typed);
     const d = { type: 'figure', agg: P.agg || null, thr: P.thr || null, typed: typed.map(x => [x.typed, x.name]), mode: P.mode, m: P.m || null, ms: P.ms || null, gap: !!P.gap, asked: P.asked || 0, ent: P.ent || EMPTY, scope: P.scope, scope2: P.scope2 || null, by: P.by || 'agent', low: !!P.low, top: P.top || 5, zero: !!P.zero, quarter: !!P.quarter, dropped,
       unknownPeriod: !!(scope0 && scope0.unknown && P.scope === scope0 && !P.quarter), ownOffice: me().level === 'OFFICE' && COMPANY.test(n) && !(P.ent || EMPTY).agents.length && (P.ent || EMPTY).offices.every(o => o.id === me().office) };
     d.ctx = { mode: d.mode, m: d.m, ms: d.ms, ent: d.ent, scope: d.scope, scope2: d.scope2, by: d.by, low: d.low, top: d.top, thr: d.thr || null };
-    if (P.mode === 'pick') { d.pick = P.pick; d.rk = P.rk; d.info = P.info || null; d.plus = P.plus || null; d.ctx.pick = P.pick; d.ctx.rk = P.rk; }
+    if (P.rkKeep) { d.ctx.rk = P.rkKeep.rk; d.ctx.pick = P.rkKeep.pick; }   // still the person picked from that ranking
+    if (P.items) { d.items = P.items; d.ctx.items = P.items; }
+    if (P.within) { d.within = P.within; d.ctx.within = P.within; } if (P.hl) d.hl = P.hl; if (P.full) d.full = true; if (P.ratio) d.ratio = P.ratio; if (P.extraNotes) d.extraNotes = P.extraNotes;
+    if (P.mode === 'pick') { d.then = P.then || null; d.thenLow = !!P.thenLow; d.pick = P.pick; d.rk = P.rk; d.info = P.info || null; d.plus = P.plus || null; d.ctx.pick = P.pick; d.ctx.rk = P.rk; }
+    d.unused = unusedCues(n, d, scope0);
     return d;
   }
 
   // ---- 6. Answering a decision (talks to the server through App.run, the same memo as the screens)
   // Same keys, in the same order, as the screens' requests (App.html scopeOf): the shared 10-minute memo then answers at once
   // A holiday or a date the user named ("Reyes", "5 November") is compared with the same date last year (cal); any other day or week with the same weekdays
-  const base = s => Object.assign({ year: s.year, months: s.months || null, from: s.from || null, to: s.to || null, office: null, agent: null }, s.hol || s.dated ? { cal: true } : {});
+  const base = s => Object.assign({ year: s.year, months: s.months || null, from: s.from || null, to: s.to || null, office: null, agent: null }, s.hol || s.dated ? { cal: true } : {}, s.ly ? { lyFrom: s.ly.from, lyTo: s.ly.to } : {});
   const who1 = d => d.ent.agents[0] || d.ent.offices[0] || null;
   const param = x => (!x || !x.id ? {} : x.kind === 'agent' ? { agent: x.id } : { office: x.id });
   const lab = m => (m.label[lang()] || m.label.en);
@@ -751,8 +1089,8 @@
     if (v === ly) return '=';
     if (!ly) return say('up from 0', 'sube desde 0');
     if (!v) return say('down from ', 'baja desde ') + (m.unit === 'eur' ? say('€' + nf(0)(ly), nf(0)(ly) + ' €') : nf(0)(ly));
-    const d = (v - ly) / Math.abs(ly) * 100, r = Math.round(d * 10) / 10;
-    return r === 0 ? '≈' : (r > 0 ? '+' : '−') + new Intl.NumberFormat(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: 'always' }).format(Math.abs(r)) + say('%', ' %');
+    const d = (v - ly) / Math.abs(ly) * 100;                         // rounded once, by the formatter, like the screens: −6.25 % reads −6.3 % everywhere
+    return Math.round(Math.abs(d) * 10) === 0 ? '≈' : (d > 0 ? '+' : '−') + nf1(Math.abs(d)) + say('%', ' %');
   }
   function scopeText(x) {
     const u = me();
@@ -767,20 +1105,33 @@
   function notes(d, extraNotes) {
     const t = today(), out = [].concat(d.extraNotes || [], extraNotes || []);
     (d.typed || []).forEach(([w, name]) => out.unshift(say('I took “' + w + '” to mean ' + name + '.', 'Entiendo «' + w + '» como ' + name + '.')));
-    if (d.unknownPeriod) out.push(say('I didn’t recognise the period in your question, so this is ' + d.scope.label + '. Try “last month”, “in March”, “Q1” or “2025”.',
+    (d.extraNotes || []).forEach(x => out.push(x));
+    if (d.unused && d.unused.length) out.push(say('I haven’t used “' + d.unused.join('”, “') + '” from your question: this figure doesn’t take ' + (d.unused.length > 1 ? 'them' : 'it') + ' into account.', 'No he usado «' + d.unused.join('», «') + '» de tu pregunta: esta cifra no lo tiene en cuenta.'));
+    if (d.unknownPeriod && d.scope.bad) out.push(say('There’s no ' + d.scope.bad + ' in the calendar, so this is ' + d.scope.label + '.', 'El ' + d.scope.bad + ' no existe en el calendario, así que es ' + d.scope.label + '.'));
+    else if (d.unknownPeriod) out.push(say('I didn’t recognise the period in your question, so this is ' + d.scope.label + '. Try “last month”, “in March”, “Q1” or “2025”.',
       'No he reconocido el periodo de tu pregunta, así que es ' + d.scope.label + '. Prueba «el mes pasado», «en marzo», «T1» o «2025».'));
     if (d.dropped && d.dropped.length) out.push(say('This view is for one at a time, so this is ' + who1(d).name + '. Ask me for ' + d.dropped.join(' and ') + ' next.', 'Esta vista es de uno en uno, así que es ' + who1(d).name + '. Pídeme ' + d.dropped.join(' y ') + ' a continuación.'));
+    const cmpM = /^(one|overview|multi|except|vs)$/.test(d.mode) && !d.scope.auto;
+    if (cmpM && d.scope.ly) out.push(say('Compared with ' + d.scope.ly.label + '.', 'Comparado con ' + d.scope.ly.label + '.'));
+    else if (cmpM && d.scope.from && d.scope.from === d.scope.to && (d.scope.dated || d.scope.hol)) {
+      const a = dOf(d.scope.from), b = new Date(a); b.setFullYear(b.getFullYear() - 1);
+      const wd = x => x.toLocaleDateString(loc(), { weekday: 'long' });
+      if (b.getFullYear() >= Math.min.apply(null, boot().years || [0])) out.push(say(shortD(a) + ' is a ' + wd(a) + ' and ' + shortD(b) + ' a ' + wd(b) + ': not the same day of the week.', 'El ' + shortD(a) + ' es ' + wd(a) + ' y el ' + shortD(b) + ', ' + wd(b) + ': no es el mismo día de la semana.'));
+    }
+    if (d.scope.amb && lang() === 'en') out.push('I read dates as day/month: ' + d.scope.amb + '.');
     if ((d.scope && d.scope.us) || (d.scope2 && d.scope2.us)) out.push(say('I read the dates as month/day (US style), because one of them only works that way.', 'He leído las fechas como mes/día (estilo EE. UU.), porque una de ellas solo tiene sentido así.'));
     if (d.ownOffice) out.push(say('As an office manager you see your own office, so this is ' + officeName(me().office) + ', not the whole company.', 'Como responsable de oficina ves tu oficina, así que esto es ' + officeName(me().office) + ', no toda la empresa.'));
     if (!d.unknownPeriod && d.scope.auto) out.push(say('The year has only just started, so this is ' + d.scope.label + '. Ask “this year” for ' + t.getFullYear() + ' so far.',
       'El año acaba de empezar, así que es ' + d.scope.label + '. Pregunta «este año» para lo que llevamos de ' + t.getFullYear() + '.'));
     // "This year" asked on purpose in the first two weeks of January: a few days (with New Year's Day in them) swing the comparison a lot
-    else if (!d.unknownPeriod && d.scope && d.scope.ytd && d.scope.year === t.getFullYear() && t.getMonth() === 0 && t.getDate() <= 14) {
-      const n = t.getDate(), Y1 = t.getFullYear() - 1;
-      out.push(say('The year has only just started (' + n + (n === 1 ? ' day' : ' days') + '), so the comparison with last year can swing a lot. Ask “last year” for the whole of ' + Y1 + '.',
-        'El año acaba de empezar (' + n + (n === 1 ? ' día' : ' días') + '), así que la comparación con el año anterior puede variar mucho. Pregunta «el año pasado» para ver ' + Y1 + ' completo.'));
+    // (the same for "this month" and "this quarter", which are the same few days)
+    else if (!d.unknownPeriod && d.scope && d.scope.year === t.getFullYear() && t.getMonth() === 0 && t.getDate() <= 14 && (d.scope.ytd || /^(month|quarter|half|months)$/.test(d.scope.kind || '')) && !(d.scope.months && d.scope.months.indexOf(1) < 0)) {
+      const n = t.getDate(), Y1 = t.getFullYear() - 1, u = d.scope.ytd ? 'y' : d.scope.kind === 'quarter' ? 'q' : d.scope.kind === 'month' ? 'm' : 'p';
+      const en = { y: 'The year', q: 'The quarter', m: 'The month', p: 'The period' }[u], esx = { y: 'El año', q: 'El trimestre', m: 'El mes', p: 'El periodo' }[u], compares = /^(one|overview|multi|except|vs|pvs|set)$/.test(d.mode);
+      out.push(say(en + ' has only just started (' + n + (n === 1 ? ' day' : ' days') + ')' + (compares ? ', so the comparison with last year can swing a lot.' : ', so these are very few days.') + (u === 'y' ? ' Ask “last year” for the whole of ' + Y1 + '.' : ''),
+        esx + ' acaba de empezar (' + n + (n === 1 ? ' día' : ' días') + ')' + (compares ? ', así que la comparación con el año anterior puede variar mucho.' : ', así que son muy pocos días.') + (u === 'y' ? ' Pregunta «el año pasado» para ver ' + Y1 + ' completo.' : '')));
     }
-    return out;
+    return out.map(s => s.charAt(0).toUpperCase() + s.slice(1)).filter((s, i, a) => a.indexOf(s) === i);   // Spanish months are lowercase; a sentence starts with a capital
   }
   /** "Based on only 4 closings": a ratio whose count above or below the line is under 10. */
   /** "1 closing", "3 visits" in the interface language. */
@@ -789,14 +1140,16 @@
   const unitN = (k, v) => (UNIT1[k] ? plural(v, UNIT1[k][0], UNIT1[k][1], UNIT1[k][2], UNIT1[k][3]) : v + ' ' + lab(byKey(k)).toLowerCase());
   function smallBase(m, T) {
     if (!m.per || T[m.k] == null) return null;
-    const low = [m.per, m.num].filter(Boolean).find(k => T[k] != null && T[k] < 10);
+    const low = [m.per, m.num].filter(Boolean).find(k => T[k] != null && T[k] < 10 && T[k] > 0);
     return low ? say('Based on only ' + unitN(low, T[low]) + ', so read it with care.', 'Calculado sobre solo ' + unitN(low, T[low]) + ', así que tómalo con cautela.') : null;
   }
   /** Fees and closings over a handful of sales: the change against another period swings a lot ("+50 %" from 2 to 3 closings). */
   function fewDeals(m, Ts) {
     if (m.k !== 'fees' && m.k !== 'closings') return null;
-    const c = Ts.map(T => T && T.closings).filter(v => v != null), lo = c.length ? Math.min.apply(null, c) : null;
-    return lo != null && lo < 10 ? say('Only ' + unitN('closings', lo) + ' behind this: a sale more or less changes the comparison a lot.', 'Detrás hay solo ' + unitN('closings', lo) + ': una venta más o menos cambia mucho la comparación.') : null;
+    // The count is always the one of the period on screen; if only last year's is small, it says so
+    const c = Ts.map(T => T && T.closings), now = c[0], ly = c[1];
+    if (now > 0 && now < 10) return say('Only ' + unitN('closings', now) + ' in this period: a sale more or less changes the comparison a lot.', 'Solo ' + unitN('closings', now) + ' en este periodo: una venta más o menos cambia mucho la comparación.');
+    return now > 0 && ly > 0 && ly < 10 ? say('There ' + (ly === 1 ? 'was' : 'were') + ' only ' + unitN('closings', ly) + ' in the other period, so the percentage swings a lot.', 'En el otro periodo hubo solo ' + unitN('closings', ly) + ', así que el porcentaje varía mucho.') : null;
   }
   const smallBases = (figs, Ts) => { const out = []; figs.forEach(m => Ts.forEach(T => { const x = smallBase(m, T); if (x && out.indexOf(x) < 0 && !out.some(o => o.indexOf(lab(m)) >= 0)) out.push(lab(m) + ': ' + x.charAt(0).toLowerCase() + x.slice(1)); })); return out.slice(0, 2); };
   const PSEUDO = { k: 'fees', unit: 'int', tab: 'summary', label: L('Key figures', 'Cifras clave') };
@@ -853,6 +1206,40 @@
           { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + (d.low ? say('lowest month', 'peor mes') : say('record month', 'mes récord')) + (w ? ': ' + MN[w.k - 1] + ' ' + w.y : ''), scope: scopeText(x), preset: Object.assign(preset(d), { scope: { year: w ? w.y : t.getFullYear() } }) }));
       });
     },
+    /** Several people or periods in a table, added up, compared or with the best one named ("the three together", "2023, 2024 and 2025"). */
+    set(d, api) {
+      const its = d.items, m = d.m, xs = new Set(its.map(i => exOf(i.x))).size > 1, ss = new Set(its.map(i => i.scope.label)).size > 1;
+      return Promise.all(its.map(i => api.run('getSummary', Object.assign(base(i.scope), param(i.x))).then(check))).then(Rs => {
+        const all0 = me().level === 'OFFICE' ? officeName(me().office) : say('Whole company', 'Toda la empresa');
+        const name = i => [xs || !ss ? (i.x ? i.x.name : all0) : null, ss ? i.scope.label : null].filter(Boolean).join(' · '), extra = [];
+        const title = say(xs ? 'Side by side' : 'By period', xs ? 'Lado a lado' : 'Por periodos'), one = its[0].x && !xs ? ' · ' + its[0].x.name : '', per = ss ? '' : ' · ' + its[0].scope.label;
+        const scope = xs ? its.map(i => scopeText(i.x)).join(' / ') : scopeText(its[0].x);
+        const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), open = ss ? its.filter(i => rangeOf(i.scope)[1] >= T0 && rangeOf(i.scope)[0] <= T0) : [];
+        if (open.length && open.length < its.length) extra.push(say(open[0].scope.label + ' is still in progress.', open[0].scope.label + ' todavía está en curso.'));
+        if (!m) { const figs = VS_FIGS.map(byKey); return api.bot(api.figureAnswer(PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra')].concat(its.map(name)), rows: figs.map(f => [lab(f)].concat(Rs.map(R => fmtv(api, f, R.totals[f.k])))) }, note: notes(d, extra) }, { title: title + one + per, scope, preset: preset(d) })); }
+        const v = Rs.map(R => R.totals[m.k]), rows = Rs.map((R, i) => [name(its[i]), fmtv(api, m, v[i]), chg(m, v[i], R.totals_ly[m.k])]);
+        // Adding up things that overlap (Noa and her office, December and the fourth quarter) would count twice
+        const over = its.some((a, i) => its.some((b, j) => j > i && (() => { const same = exOf(a.x) === exOf(b.x), inside = !a.x || !b.x || (a.x.kind === 'agent' && b.x.kind === 'office' && a.x.office === b.x.id) || (b.x.kind === 'agent' && a.x.kind === 'office' && b.x.office === a.x.id); const [a0, a1] = rangeOf(a.scope), [b0, b1] = rangeOf(b.scope); return (same || inside) && a0 <= b1 && b0 <= a1; })()));
+        if (d.agg === 'sum' && over) extra.unshift(say('I haven’t added them up because they overlap: part of it would count twice.', 'No los sumo porque se solapan: una parte contaría dos veces.'));
+        else if (d.agg === 'sum') { const sum = combine(Rs.map(R => R.totals)), ly = combine(Rs.map(R => R.totals_ly)); rows.push([say('Total', 'Total'), fmtv(api, m, sum[m.k]), chg(m, sum[m.k], ly[m.k])]); if (m.per) extra.push(say('The total of a ratio is worked out from the added parts, not by adding percentages.', 'El total de un ratio se calcula con las partes sumadas, no sumando porcentajes.')); }
+        const ok = v.map((x, i) => [x, i]).filter(o => o[0] != null).sort((a, b) => b[0] - a[0]);
+        if (d.agg === 'lose' && ok.length) { const z = ok.filter(o => o[0] === ok[ok.length - 1][0]); extra.unshift((z.length > 1 ? say('Tied for lowest: ', 'Empate por abajo: ') : say('Lowest: ', 'El más bajo: ')) + z.map(o => name(its[o[1]])).join(', ') + ' (' + fmtv(api, m, z[0][0]) + ').'); }
+        if (d.agg === 'win' && ok.length) { const ties = ok.filter(o => o[0] === ok[0][0]); extra.unshift(ties.length > 1 ? say('Tied: ', 'Empate: ') + ties.map(o => name(its[o[1]])).join(', ') + '.' : say('First: ', 'Primero: ') + name(its[ok[0][1]]) + ' (' + fmtv(api, m, ok[0][0]) + ').'); }
+        if ((d.agg === 'diff' || d.agg === 'ends') && ok.length > 1) { const a = ok[0], b = ok[ok.length - 1]; extra.unshift(say('Difference between ', 'Diferencia entre ') + name(its[a[1]]) + say(' and ', ' y ') + name(its[b[1]]) + ': ' + (m.unit === 'pct' ? nf1((a[0] - b[0]) * 100) + ' pts' : fmtv(api, m, a[0] - b[0])) + '.'); }
+        if (d.agg === 'grow') { const g = Rs.map((R, i) => [m.unit === 'pct' ? (v[i] == null || R.totals_ly[m.k] == null ? null : v[i] - R.totals_ly[m.k]) : R.totals_ly[m.k] ? (v[i] - R.totals_ly[m.k]) / R.totals_ly[m.k] : null, i]).filter(o => o[0] != null).sort((a, b) => b[0] - a[0]); if (g.length > 1) extra.unshift((g[0][0] > 0 ? say('Growing most: ', 'Crece más: ') : say('Falling least: ', 'Baja menos: ')) + name(its[g[0][1]]) + ' (' + rows[g[0][1]][2] + ').'); }
+        api.bot(api.figureAnswer(m, d.scope, { table: { head: ['', lab(m), say('vs last year', 'vs año ant.')], rows }, note: notes(d, extra.concat(smallBases([m], Rs.map(R => R.totals)))) }, { title: lab(m) + ' · ' + title + one + per, scope, preset: preset(d) }));
+      });
+    },
+    /** "offers per closing", "lead to closing conversion": two figures of the dashboard divided; not a figure of the screens, and it says so. */
+    ratio(d, api) {
+      const x = who1(d), [a, b] = d.ratio.map(byKey), pct = d.ratio[2] === 'pct';
+      return api.run('getSummary', Object.assign(base(d.scope), param(x))).then(check).then(R => {
+        const v = R.totals[b.k] ? R.totals[a.k] / R.totals[b.k] : null, ly = R.totals_ly[b.k] ? R.totals_ly[a.k] / R.totals_ly[b.k] : null;
+        api.bot(api.figureAnswer({ k: a.k, unit: pct ? 'pct' : 'dec', tab: 'summary', label: a.label }, d.scope, { value: v == null ? null : pct ? v : Math.round(v * 10) / 10, compare: ly == null ? null : pct ? ly : Math.round(ly * 10) / 10,
+          note: notes(d, [say(unitN(a.k, api.fmt.int(R.totals[a.k])) + ' ÷ ' + unitN(b.k, api.fmt.int(R.totals[b.k])) + ' in the period. It isn’t a figure on the screens: I work it out from the two.', unitN(a.k, api.fmt.int(R.totals[a.k])) + ' ÷ ' + unitN(b.k, api.fmt.int(R.totals[b.k])) + ' del periodo. No es una cifra de las pantallas: la calculo con las dos.')]) },
+        { title: (pct ? lab(b) + ' → ' + lab(a).toLowerCase() : lab(a) + say(' per ', ' por ') + UNIT1[b.k][say(0, 2)]) + (x ? ' · ' + x.name : '') + ' · ' + d.scope.label, scope: scopeText(x), preset: preset(d) }));
+      });
+    },
     multi(d, api) {
       const x = who1(d), figs = d.ms;
       return api.run('getSummary', Object.assign(base(d.scope), param(x))).then(check).then(R => {
@@ -863,11 +1250,12 @@
     },
     except(d, api) {
       const x = who1(d), figs = d.m ? [d.m] : KEY_FIGS.map(byKey);
-      return Promise.all([api.run('getSummary', base(d.scope)).then(check), api.run('getSummary', Object.assign(base(d.scope), param(x))).then(check)]).then(([T, X]) => {
+      return Promise.all([api.run('getSummary', Object.assign(base(d.scope), d.within ? param(d.within) : {})).then(check), api.run('getSummary', Object.assign(base(d.scope), param(x))).then(check)]).then(([T, X]) => {
         const now = combine([T.totals, X.totals], true), ly = combine([T.totals_ly, X.totals_ly], true);
-        const whole = me().level === 'OFFICE' ? say(officeName(me().office) + ' office', 'oficina ' + officeName(me().office)) : say('whole company', 'toda la empresa');
+        const inOff = d.within ? d.within.name : me().level === 'OFFICE' ? officeName(me().office) : null;
+        const whole = inOff ? say(inOff + ' office', 'oficina ' + inOff) : say('whole company', 'toda la empresa');
         const who = whole + ' ' + say('except ', 'sin ') + x.name;
-        const note = notes(d, [say('The ' + whole + ' minus ' + x.name + '.', (me().level === 'OFFICE' ? 'La oficina ' + officeName(me().office) : 'Toda la empresa') + ' menos ' + x.name + '.')].concat(smallBases(figs, [now])));
+        const note = notes(d, [say('The ' + whole + ' minus ' + x.name + '.', (inOff ? 'La oficina ' + inOff : 'Toda la empresa') + ' menos ' + x.name + '.')].concat(smallBases(figs, [now])));
         if (d.m) return api.bot(api.figureAnswer(d.m, d.scope, { value: now[d.m.k], compare: ly[d.m.k], note }, { title: lab(d.m) + ' · ' + who + ' · ' + d.scope.label, scope: who, preset: { k: d.m.k, scope: d.scope } }));
         const rows = figs.map(m => [lab(m), fmtv(api, m, now[m.k]), chg(m, now[m.k], ly[m.k])]);
         api.bot(api.figureAnswer(PSEUDO, d.scope, { table: { head: [say('Figure', 'Cifra'), d.scope.label, say('vs last year', 'vs año ant.')], rows }, note }, { title: say('Key figures', 'Cifras clave') + ' · ' + who + ' · ' + d.scope.label, scope: who, preset: { k: 'fees', scope: d.scope } }));
@@ -902,9 +1290,11 @@
       // A period still in progress is compared with the same number of days of the other one ("December so far vs November" = 1–29 Nov)
       let s1 = d.scope, s2 = d.scope2;
       const [a1, b1] = rangeOf(s1), [a2, b2] = rangeOf(s2), open1 = b1 >= T0, open2 = b2 >= T0;
-      if (open1 !== open2) {
+      if (open1 !== open2 && d.full) extra.push(say((open1 ? s1 : s2).label + ' is still in progress.', (open1 ? s1 : s2).label + ' todavía está en curso.'));
+      else if (open1 !== open2) {
         const [oa, cs] = open1 ? [a1, s2] : [a2, s1], [ca, cb] = open1 ? [a2, b2] : [a1, b1];
         const days = Math.round((T0 - oa) / 864e5), end = new Date(ca); end.setDate(end.getDate() + days);
+        if (oa.getMonth() === ca.getMonth() && oa.getDate() === ca.getDate()) end.setTime(+new Date(ca.getFullYear() + (T0.getFullYear() - oa.getFullYear()), T0.getMonth(), T0.getDate()));   // from the same date: up to the same date, also in a leap year
         if (end < cb) {
           const cutS = range(ca, end, cs.label + ' ' + say('(to ' + shortD(end) + ')', '(hasta el ' + shortD(end) + ')'), cs.kind);
           if (open1) s2 = cutS; else s1 = cutS;
@@ -937,9 +1327,10 @@
         const rankOf = r => (r.pos != null && offs.length <= 1 ? r.pos : 1 + all.filter(o => o.value > r.value).length);   // ties share a position: 1, 1, 1, 4 (the server's own numbering, the same as the Ranking screen)
         let rows = d.low ? all.slice().sort((a, b) => a.value - b.value || cmpName(a, b)) : all.slice();
         let zero = 0;
+        if (d.ctx) { const L = (d.low ? rows : all)[0], N1 = names(); d.ctx.lead = L ? (d.by === 'office' ? N1.offices.find(x => x.id === L.id) : N1.agents.find(x => x.id === L.id)) || null : null; }   // who "he" or "compare them" is afterwards
         if (d.thr) { const t = d.thr; rows = rows.filter(r => r.value != null && (t.op === 'gt' ? r.value > t.v : t.op === 'ge' ? r.value >= t.v : t.op === 'le' ? r.value <= t.v : r.value < t.v)); }
         if (d.zero) rows = rows.filter(r => r.value === 0);
-        else if (!d.low && !d.thr) { const nz = rows.filter(r => r.value); zero = rows.length - nz.length; rows = nz; }
+        else if (!d.low && !d.thr) { const nz = rows.filter(r => r.value || (m.per && r.base)); zero = rows.length - nz.length; rows = nz; }
         // "who is struggling" in an office of 5 lists the bottom 3, not everyone (best first at the end)
         const cut = d.low && !d.asked && !d.zero && d.by === 'agent' && total > 3 && total <= d.top ? 3 : d.top;
         const tiedOut = rows.slice(cut).filter(r => rows[cut - 1] && r.value === rows[cut - 1].value);
@@ -952,12 +1343,13 @@
         if (zero && rows.length && rows.length < d.top) extra.push(say(zero + ' ' + (zero === 1 ? who + ' with 0 is' : whoP + ' with 0 are') + ' not shown.', zero + ' ' + (zero === 1 ? who + ' con 0 no se muestra' : whoP + ' con 0 no se muestran') + '.'));
         if (d.thr && rows.length) extra.push(say(plural(rows.length, who, whoP, who, whoP) + ' of ' + total + ' with ' + d.thr.text + '.', plural(rows.length, who, whoP, who, whoP) + ' de ' + total + ' con ' + d.thr.text + '.'));
         if (tiedOut.length > 3) extra.push(say(tiedOut.length + ' more ' + whoP + ' are tied at ' + fmtv(api, m, rows[rows.length - 1].value) + '.', 'Otros ' + tiedOut.length + ' ' + whoP + ' empatan con ' + fmtv(api, m, rows[rows.length - 1].value) + '.'));
+        if (d.hl) { const h = all.find(r => r.id === d.hl.id); extra.unshift(h ? say(h.name + ': number ' + rankOf(h) + ' of ' + total + '.', h.name + ': ' + rankOf(h) + '.º de ' + total + '.') : say(d.hl.name + ' has no ' + lab(m).toLowerCase() + ' to rank in this period.', d.hl.name + ' no tiene ' + lab(m).toLowerCase() + ' que ordenar en este periodo.')); }
         if (d.asked > total && !d.zero) extra.push(say('There ' + (total === 1 ? 'is only 1 ' + who : 'are only ' + total + ' ' + whoP) + ' you can see, so this is all of them.', 'Solo hay ' + plural(total, who, whoP, who, whoP) + ' que puedas ver, así que ' + (total === 1 ? 'sale' : 'salen todos') + '.'));
         if (d.zero && rows.length) extra.push(say(rows.length + ' of ' + total + ' ' + whoP + ' at 0.', rows.length + ' de ' + total + ' ' + whoP + ' a 0.'));
         // A ratio over a handful of cases (8,7 % from 2 closings) is marked with * and said
         const thin = r => (m.unit === 'pct' || m.k === 'avg_fee') && ((r.base != null && r.base < 10) || (r.num != null && r.num < 10));
         if (rows.some(thin)) { const parts = [m.per, m.num].filter(Boolean).map(k => UNIT1[k][say(1, 3)]); extra.push(say('* Based on fewer than 10 ' + parts.join(' or ') + ', so read it with care.', '* Sale de menos de 10 ' + parts.join(' o ') + ', así que tómalo con cautela.')); }
-        const title = lab(m) + ' · ' + (d.thr ? say(whoP + ' with ' + d.thr.text, whoP + ' con ' + d.thr.text) : d.zero ? say((d.by === 'office' ? 'offices' : 'agents') + ' at 0', (d.by === 'office' ? 'oficinas' : 'agentes') + ' a 0') : (d.low ? say('bottom ', 'últimos ') : say('top ', 'top ')) + rows.length + ' ' + say('by ' + who, 'por ' + who)) + (offs.length ? ' · ' + offs.map(o => o.name).join(' + ') : '') + ' · ' + d.scope.label;
+        const title = lab(m) + ' · ' + (d.thr ? say(whoP + ' with ' + d.thr.text, whoP + ' con ' + d.thr.text) : d.zero ? say((d.by === 'office' ? 'offices' : 'agents') + ' at 0', (d.by === 'office' ? 'oficinas' : 'agentes') + ' a 0') : rows.length === total && total > 1 && !d.low ? say('all ' + whoP, d.by === 'office' ? 'todas las oficinas' : 'todos los agentes') : (d.low ? say('bottom ', 'últimos ') : say('top ', 'top ')) + rows.length + ' ' + say('by ' + who, 'por ' + who)) + (offs.length ? ' · ' + offs.map(o => o.name).join(' + ') : '') + ' · ' + d.scope.label;
         const pos = d.zero ? null : i => rankOf(rows[i]);
         api.bot(api.figureAnswer(Object.assign({}, m, { tab: 'ranking' }), d.scope,
           { table: rows.length ? { head: [who.charAt(0).toUpperCase() + who.slice(1), lab(m)], rows: rows.map((r, i) => [(pos ? pos(i) + '. ' : '') + r.name + (offs.length > 1 ? ' (' + officeName(r.office) + ')' : ''), fmtv(api, m, r.value) + (thin(r) ? ' *' : '')]) } : null, rows: rows.length ? undefined : [], note: notes(d, extra) },
@@ -972,34 +1364,45 @@
         const cmpName = (a, b) => String(a.name).localeCompare(String(b.name), lang());
         let rows = R.rows.slice().sort((a, b) => b.value - a.value || cmpName(a, b));
         if (rk.thr) { const t = rk.thr; rows = rows.filter(r => r.value != null && (t.op === 'gt' ? r.value > t.v : t.op === 'ge' ? r.value >= t.v : t.op === 'le' ? r.value <= t.v : r.value < t.v)); }
-        const shown = rk.low ? rows.slice().sort((a, b) => a.value - b.value || cmpName(a, b)) : rows.filter(r => r.value);
+        const all1 = R.rows, posOf = r => (offs.length <= 1 && r.pos != null ? r.pos : 1 + all1.filter(o => o.value > r.value).length);
+        const shown = rk.low ? rows.slice().sort((a, b) => a.value - b.value || cmpName(a, b)) : rows.filter(r => r.value || (rk.m.per && r.base));
         const at = k => (k === 'last' ? rows[rows.length - 1] : shown[k - 1]);
         const got = d.pick.map(at).filter(Boolean);
         const whoP = rk.by === 'office' ? say('offices', 'oficinas') : say('agents', 'agentes');
         if (got.length < d.pick.length) return api.bot(api.el('p', { text: say('That ranking only has ' + shown.length + ' ' + whoP + ' with ' + lab(rk.m).toLowerCase() + ' in ' + rk.scope.label + '.', 'Ese ranking solo tiene ' + shown.length + ' ' + whoP + ' con ' + lab(rk.m).toLowerCase() + ' en ' + rk.scope.label + '.') }));
         const N0 = names(), ent = { agents: [], offices: [] };
         got.forEach(r => { if (rk.by === 'office') { const o = N0.offices.find(x => x.id === r.id); if (o) ent.offices.push(o); } else { const a = N0.agents.find(x => x.id === r.id); if (a) ent.agents.push(a); } });
-        const posTxt = d.pick.map(k => (k === 'last' ? say('last', 'último') : k + say('', 'º'))).join(say(' and ', ' y '));
+        // The position in the list itself (ties share it), and "last" when it is
+        const minV = Math.min.apply(null, all1.map(r => r.value)), nth = k => (say(k + (k % 10 === 1 && k !== 11 ? 'st' : k % 10 === 2 && k !== 12 ? 'nd' : k % 10 === 3 && k !== 13 ? 'rd' : 'th'), k + 'º'));
+        const posTxt = got.map(r => (r.value === minV && all1.length > 1 ? say('last (' + nth(posOf(r)) + ' of ' + all1.length + ')', 'último (' + nth(posOf(r)) + ' de ' + all1.length + ')') : nth(posOf(r)))).join(say(' and ', ' y '));
         const extra = [say('From the ranking: ' + posTxt + ' in ' + lab(rk.m).toLowerCase() + ', ' + rk.scope.label + '.', 'Del ranking: ' + posTxt + ' en ' + lab(rk.m).toLowerCase() + ', ' + rk.scope.label + '.')];
         if (d.info === 'office') {
           const x = ent.agents[0];
           if (d.ctx) Object.assign(d.ctx, { mode: 'one', ent, m: rk.m, scope: rk.scope });
           return api.bot(api.el('p', { text: x ? say(x.name + ' is in the ' + officeName(x.office) + ' office.', x.name + ' está en la oficina ' + officeName(x.office) + '.') : '–' }));
         }
+        if (got.length === 1) { const same = all1.filter(r => r.value === got[0].value && r.id !== got[0].id); if (same.length) (d.extraNotes = d.extraNotes || []).push(say('Tied with ', 'Empata con ') + same.slice(0, 4).map(r => r.name).join(', ') + (same.length > 4 ? '…' : '') + '.'); }
+        if (d.then && (ent.offices[0] || ent.agents[0])) {   // "the best agent of that office", "listings of his office"
+          const o = ent.offices[0] || N0.offices.find(x => x.id === ent.agents[0].office), rank = d.then === 'rank';
+          d.ent = { agents: [], offices: [o] }; d.mode = rank ? 'rank' : 'one'; d.by = 'agent'; d.low = !!d.thenLow; d.top = 5; d.extraNotes = [];
+          if (d.ctx) { Object.assign(d.ctx, { mode: d.mode, ent: d.ent, m: d.m, scope: d.scope, by: 'agent', low: d.low, top: 5 }); delete d.ctx.pick; delete d.ctx.rk; }
+          return MODES[d.mode](d, api);
+        }
         if (d.plus) { ent.agents = ent.agents.concat(d.plus.agents.filter(a => !ent.agents.some(b => b.name === a.name))); ent.offices = ent.offices.concat(d.plus.offices); }
         d.ent = ent; d.mode = entCount(ent) > 1 ? 'vs' : d.m ? 'one' : 'overview';
         if (d.ctx) Object.assign(d.ctx, { mode: d.mode, ent, m: d.m, scope: d.scope });
-        d.extraNotes = extra;
+        d.extraNotes = extra.concat(d.extraNotes || []);
         return MODES[d.mode](d, api);
       });
     },
     trend(d, api) { return trendLike(d, api, false); },
     best(d, api) { return trendLike(d, api, true); },
   };
+  const capS = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
   function trendLike(d, api, best) {
     const x = who1(d), m = d.m, t = today(), Y = t.getFullYear();
     let year = d.scope.year || Y; const extra = notes(d);
-    if (!d.scope.explicit && year === Y && t.getMonth() === 0) { year = Y - 1; extra.push(say('This year has only just started, so this is ' + year + '.', 'El año acaba de empezar, así que es ' + year + '.')); }
+    if (!d.scope.explicit && year === Y && t.getMonth() === 0 && t.getDate() <= 14) { year = Y - 1; extra.push(say('This year has only just started, so this is ' + year + '.', 'El año acaba de empezar, así que es ' + year + '.')); }
     const MN = Brisi.api.MNAME[lang()] || Brisi.api.MNAME.en;
     return api.run('getTrend', Object.assign({ year, metric: m.k, office: null, agent: null }, param(x))).then(check).then(R => {
       const cur = R.year === Y ? t.getMonth() + 1 : 0;
@@ -1008,7 +1411,7 @@
       if (!best) {
         if (cur) extra.push(say(MN[cur - 1] + ' is still in progress: both years count up to day ' + t.getDate() + '.', MN[cur - 1] + ' todavía está en curso: los dos años cuentan hasta el día ' + t.getDate() + '.'));
         const rows = R.months.map(o => [MN[o.month - 1], fmtv(api, m, o.value), fmtv(api, m, o.value_ly)]);
-        return api.bot(api.figureAnswer(mm, d.scope, { table: { head: [say('Month', 'Mes'), String(R.year), String(R.year - 1)], rows }, note: extra }, ys));
+        return api.bot(api.figureAnswer(mm, d.scope, { table: { head: [say('Month', 'Mes'), String(R.year), String(R.year - 1)], rows }, note: extra.map(capS) }, ys));
       }
       const worst = WORST.test(d.ctxText || '') || d.low;
       // Months, or quarters (sums of their months: only for figures that add up, see plan())
@@ -1024,13 +1427,17 @@
       let arr = units.filter(o => o.value != null && (!worst || !o.open));   // the month (or quarter) in progress is not "the worst"
       arr = arr.sort((a, b) => (worst ? a.value - b.value : b.value - a.value) || a.k - b.k);
       if (!arr.length) return api.bot(api.figureAnswer(mm, d.scope, { value: null, note: say('No complete ' + unitW + ' in ' + R.year + ' yet.', 'Todavía no hay ningún ' + unitW + ' completo en ' + R.year + '.') }, ys));
+      if (d.ctx) d.ctx.found = d.quarter ? Brisi.api.period(' t' + arr[0].k + ' ' + R.year + ' ') : Brisi.api.period(' mes ' + arr[0].k + ' ' + R.year + ' ');   // "and how much did I bill that month?"
+      if (units.length === 1) extra.push(say('It’s the only ' + unitW + ' of ' + R.year + ' so far, so there’s nothing to compare it with yet.', 'Es el único ' + unitW + ' de ' + R.year + ' por ahora, así que todavía no hay con qué compararlo.'));
+      const tied = arr.filter(o => o.value === arr[0].value); if (!worst && !arr[0].value) extra.push(say('There’s been no ' + lab(m).toLowerCase() + ' in ' + R.year + ' yet.', 'Todavía no hay ' + lab(m).toLowerCase() + ' en ' + R.year + '.'));
+      else if (tied.length > 1) extra.push(say('Tied: ', 'Empate: ') + tied.map(o => o.name).join(', ') + '.');
       const w = arr[0], next = arr.slice(1, 3).map(o => o.name + ' (' + fmtv(api, m, o.value) + ')').join(', ');
       const open = units.find(o => o.open);
       if (worst && open) extra.push(say(open.name + ' isn’t counted because it’s still in progress.', 'No cuento ' + open.name + ' porque todavía está en curso.'));
       else if (!worst && w.open) extra.push(say(w.name + ' is still in progress.', w.name + ' todavía está en curso.'));
       if (next) extra.push(say((worst ? 'Next lowest: ' : 'Next: ') + next + '.', (worst ? 'Le siguen por abajo: ' : 'Le siguen: ') + next + '.'));
       const best1 = d.quarter ? (worst ? say('worst quarter', 'peor trimestre') : say('best quarter', 'mejor trimestre')) : (worst ? say('worst month', 'peor mes') : say('best month', 'mejor mes'));
-      api.bot(api.figureAnswer(mm, d.scope, { value: w.value, note: extra },
+      api.bot(api.figureAnswer(mm, d.scope, { value: w.value, note: extra.map(capS) },
         Object.assign(ys, { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + best1 + ' ' + R.year + ': ' + w.name })));
     });
   }
