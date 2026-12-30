@@ -136,7 +136,7 @@ y con «Ejecutar como: yo» corre con los permisos de quien despliega. Antes de 
 
 ## 7. Probar
 
-1. Escribe un banco de pruebas como `tests/run.mjs`: pregunta → métrica, periodo, modo o ficha esperados. Cientos de preguntas (este repositorio tiene 2285), en todos los idiomas que admitas y para cada nivel de usuario, con faltas, jerga, seguimiento y preguntas que **no** debe responder.
+1. Escribe un banco de pruebas como `tests/run.mjs`: pregunta → métrica, periodo, modo o ficha esperados. Cientos de preguntas (este repositorio tiene 2336), en todos los idiomas que admitas y para cada nivel de usuario, con faltas, jerga, seguimiento y preguntas que **no** debe responder.
 2. En la consola del navegador: `Brisi.parse('pregunta')` enseña cómo la entiende.
 3. En una implementación de prueba: cada cifra coincide con su pantalla con los mismos filtros, cada nivel ve solo lo suyo, los errores se enseñan y el correo llega.
 

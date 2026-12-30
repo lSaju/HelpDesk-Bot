@@ -46,7 +46,7 @@ A **deterministic** assistant that plugs into the app with four `include`s and a
 | | Brisi | Generative-AI chatbot |
 |---|---|---|
 | Where the question is processed | In the user's browser | On the provider's servers |
-| Data leaving Google Workspace | None (with the optional nightly learning: only anonymised unanswered questions) | The question and its context |
+| Data leaving Google Workspace | None (with the optional nightly learning, off by default: only the questions it could not answer or whose answer was rejected, with the personal data it recognises removed) | The question and its context |
 | Cost | €0 (free Apps Script quotas) | Pay per use |
 | Figures | The same functions as the screens | Risk of making things up |
 | Maintenance | Readable articles and regular expressions | Prompts and evaluation |
@@ -57,7 +57,7 @@ It is less flexible than a language model, but it is **predictable, auditable an
 **Optional, not enabled: it could learn every night.** With `LEARN_ENABLED`, the questions Brisi could not answer are stored anonymised and,
 at night, one request to Claude proposes new words for things Brisi already knows ("pisos colocados" → closings). The AI gets
 no tools and no data; every proposal is validated in code and only applies on its own when it cannot change what already worked.
-Cost: one request a night with at most 40 short, anonymised questions (`LEARN_MAX_QUESTIONS`); with the default (smallest) model that is usually cents a month, and under about 20 USD even in the worst case with the largest model (check the current price list before enabling it). See [docs/LEARNING.md](docs/LEARNING.md).
+Cost: normally one request a night with at most 40 short, anonymised questions (`LEARN_MAX_QUESTIONS`); with the default (smallest) model that is usually cents a month, and under about 20 USD even in the worst case with an Opus model (check the current price list before enabling it). See [docs/LEARNING.md](docs/LEARNING.md).
 **Not enabled in this repository or in the demo: no API key or account is connected. It is included as a ready, documented option.**
 
 ---
@@ -129,8 +129,8 @@ sequenceDiagram
 | `src/BrisiMail.gs` | HTML email to the Analytics Team: fixed recipient, escaped and trimmed content, hourly limit |
 | `src/Index.html`, `src/App.html` | Sample host app ("Sales Dashboard": Summary, Ranking, Trend) with an EN/ES language switch |
 | `config.example.js` | All configuration (infrastructure, access, support, colours, default language), documented and with sample values |
-| `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (34,023 rows), on the real calendar. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
-| `tests/run.mjs`, `tests/cases.mjs` | 1483 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 2285 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
+| `src/SampleData.gs`, `data/sample/*.csv` | Deterministic synthetic data: 6 offices, 30 agents, three full years plus the current one, day by day (about 33,000 rows), on the real calendar: closed on Sundays and national public holidays. The demo generates it in the browser for the current year, so it never runs out of data on 1 January |
+| `tests/run.mjs`, `tests/cases.mjs`, `tests/round3.mjs`, `tests/round4.mjs` | 1542 tests: figures against an independent recalculation from the CSVs, fail-closed permissions, request cleaning, email, the "Go to" button, periods on awkward dates (1 January, 29 February, Sundays…), a regression suite of 2338 questions in English and Spanish for the three user levels, and every advertised example giving a non-zero answer |
 | `demo/index.html` | All of the above in a single HTML file, with the real server code running in the browser |
 
 More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -210,7 +210,7 @@ clasp open                                 # opens the Apps Script editor
 - On Google Workspace: "Execute as: Me" and "Who has access: anyone in the domain" (the values in `appsscript.json`). Users don't need access to the sheet.
 - With a personal account, Google doesn't provide the visitor's email: for a public demo use `DATA_SOURCE: 'sample'`, access "Anyone" and `DEMO_USER_EMAIL`.
 
-**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 1483 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
+**Test**: `node tests/run.mjs` (Node 18 or later, no dependencies; 1542 tests) and `node tools/build-demo.mjs` to rebuild the demo. `npm run screenshots` regenerates the screenshots (Node 22 or later and Edge or Chrome installed).
 
 ## Integrating it into another Apps Script tool
 

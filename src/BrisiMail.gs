@@ -19,7 +19,9 @@ function sendBrisiReport(rep) {
   try {
     var cfg = getConfig_(), user = requireUser_();
     checkUserScope_(user, loadData_(user));                         // the same access check as every figure
-    if (!cfg.SUPPORT_EMAIL) throw new Error('NOT_CONFIGURED');
+    // The shared demo user is any visitor: nobody may send e-mail in its name (or use up the deployer's quota)
+    var shared = cfg.DEMO_USER_EMAIL && user.email === String(cfg.DEMO_USER_EMAIL).toLowerCase();
+    if (!cfg.SUPPORT_EMAIL || shared) throw new Error('NOT_CONFIGURED');
     var R = sanitizeReport_(rep, user, Utilities.formatDate(new Date(), cfg.TIMEZONE, 'dd/MM/yyyy, HH:mm'));
     if (!R.q) throw new Error('EMPTY');
     var quotas = [['h', cfg.SUPPORT_MAX_PER_HOUR, 3600, user.email], ['d', cfg.SUPPORT_MAX_PER_DAY, 86400, user.email], ['all', cfg.SUPPORT_MAX_GLOBAL_PER_DAY, 86400, 'all']];
@@ -86,13 +88,16 @@ function sanitizeReport_(rep, user, when) {
   rep = rep || {};
   // Links are defanged, so nothing in the email is clickable by mistake: "https://x.com" → "hxxps://x[.]com", any domain
   // (whatever its ending) → "x[.]anything", IPs → "10[.]0[.]0[.]1", "mailto:" / "javascript:" → "mailto[:]", "//x" → "[//]x".
-  // Invisible characters (zero-width, bidirectional overrides) are removed first: they can hide or reverse what a link says.
+  // "scheme:x" of any app → "scheme[:]x", "\\server\x" → "[\\]server\x". Full-width and styled letters and the ideographic full
+  // stops that browsers read as "." are turned into plain ones first. Invisible characters (zero-width, bidirectional overrides) are removed first: they can hide or reverse what a link says.
   var dots = function (d) { return d.replace(/\./g, '[.]'); };
   var defang = function (s) {
     return s.replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/g, '')
+      .replace(/[\uff01-\uff5e\u2024\ufe52\u2460-\u24ff\u{1d400}-\u{1d7ff}]/gu, function (c) { return c.normalize('NFKC'); }).replace(/[\u3002\uff61]/g, '.')
       .replace(/\b(h)tt(ps?:\/\/)/gi, '$1xx$2').replace(/\b(f)t(p:\/\/)/gi, '$1x$2')
       .replace(/\b(mailto|javascript|vbscript|data|file|tel|sms):/gi, '$1[:]')
-      .replace(/(^|[^\w:\/])\/\/(?=[\w-])/g, '$1[//]')
+      .replace(/\b(?!hxxps?:\/\/|fxp:\/\/)([a-z][a-z0-9+.-]{1,30}):(?=[^\s\]])/gi, '$1[:]')
+      .replace(/(^|[^\w:\/])\/\/(?=[\w-])/g, '$1[//]').replace(/\\\\(?=\w)/g, '[\\\\]')
       .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, dots)
       .replace(/\b(?:[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?\.)+(?:xn--[a-z0-9-]{1,59}|[a-z][a-z0-9-]{0,22}[a-z0-9])\b/gi, dots);
   };

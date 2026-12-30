@@ -2,9 +2,9 @@
  * SYNTHETIC DATA of Brisa Homes (a fictitious company): 6 offices, 30 agents and daily activity.
  * Used when CONFIG.DATA_SOURCE = 'sample' (demo without a spreadsheet).
  *
- * The data is not stored: it is GENERATED, deterministically. Each (day, agent) cell has its own seed, so a given date
- * always has the same numbers whatever range is generated, and the calendar is always the real one (no activity on Sundays,
- * on 1 January or 25 December, 29 February only in leap years). With SHIFT_SAMPLE_TO_CURRENT_YEAR the demo always has
+ * The data is not stored: it is GENERATED, deterministically and in whole years. Each (day, agent) cell has its own seed, so a
+ * given date always has the same numbers whatever years are generated, and the calendar is always the real one (no activity on
+ * Sundays or on national public holidays, Good Friday included; 29 February only in leap years). With SHIFT_SAMPLE_TO_CURRENT_YEAR the demo always has
  * SAMPLE_PAST_YEARS full years behind the current one, so it never "runs out" of data on 1 January.
  * tools/generate-sample-data.mjs writes the same tables to data/sample/*.csv (a template to import into a Google Sheet).
  * Activity rows: [ISO date, agent, leads, visits, valuations, listings, offers, closings, fees €]
@@ -39,19 +39,30 @@ function agentTrend_(id) { return Object.prototype.hasOwnProperty.call(SAMPLE_RI
 function agentYear_(id, y) { return (1 + agentTrend_(id) * (y - 2024.5)) * (1 + 0.12 * (sampleRng_(sampleHash_(y + ':' + id))() - 0.5)); }
 /** Each office's own year (±5 %, seeded): offices do not all rise or fall together. */
 function officeYear_(id, y) { return 1 + 0.1 * (sampleRng_(sampleHash_('office' + y + id))() - 0.5); }
-/** A run of luck with deals for an agent in a year (±10 %, seeded): closings are few, so they swing more than visits. */
-function dealYear_(id, y) { return 1 + 0.2 * (sampleRng_(sampleHash_('deals' + y + id))() - 0.5); }
+/** A run of luck with deals for an agent in a year (±25 %, seeded): closings are few, so they swing more than visits. */
+function dealYear_(id, y) { return 1 + 0.5 * (sampleRng_(sampleHash_('swing' + y + id))() - 0.5); }
+
+// National public holidays in Spain with a fixed date (regional and local ones are left out)
+var SAMPLE_HOLIDAYS_ = ['01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25'];
+/** Good Friday of a year as "MM-DD" (Easter Sunday by the anonymous Gregorian algorithm, minus two days). */
+function sampleGoodFriday_(y) {
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+    l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  var d = new Date(y, Math.floor(n / 31) - 1, n % 31 + 1 - 2), p = function (x) { return (x < 10 ? '0' : '') + x; };
+  return p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
 
 /** Activity from 1 January of fromYear to 31 December of toYear (real calendar). */
 function sampleActivity_(fromYear, toYear) {
   var rows = [], pad = function (n) { return (n < 10 ? '0' : '') + n; };
   for (var y = fromYear; y <= toYear; y++) {
     var growth = 1 + 0.025 * (y - 2024);                               // the company grows gently (2,5 % a year); each office and agent adds its own swing
+    var goodFriday = sampleGoodFriday_(y), due = SAMPLE_AGENTS_.map(function () { return 0; });   // due: closings each agent should have had so far this year
     for (var m = 1; m <= 12; m++) {
       var days = new Date(y, m, 0).getDate();
       for (var d = 1; d <= days; d++) {
         var dow = new Date(y, m - 1, d).getDay(), md = pad(m) + '-' + pad(d);
-        if (dow === 0 || md === '01-01' || md === '12-25') continue;    // Sundays and bank holidays: no activity
+        if (dow === 0 || md === goodFriday || SAMPLE_HOLIDAYS_.indexOf(md) >= 0) continue;    // closed
         var date = y + '-' + md, s = SAMPLE_SEASON_[m - 1] * (dow === 6 ? 0.35 : 1) * growth;
         for (var a = 0; a < SAMPLE_AGENTS_.length; a++) {
           var ag = SAMPLE_AGENTS_[a], rnd = sampleRng_(sampleHash_(date + ag[0])), k = ag[3] * s * agentYear_(ag[0], y) * officeYear_(ag[2], y);
@@ -61,9 +72,13 @@ function sampleActivity_(fromYear, toYear) {
           var win = Math.max(0.25, Math.min(0.55, 0.4 + 0.12 * (ag[3] - 1))), listings = 0;
           for (var v = 0; v < valuations; v++) if (rnd() < win) listings++;
           var offers = poisson(0.12 * k);
-          var closings = rnd() < 0.045 * k * dealYear_(ag[0], y) ? 1 : 0;   // a closing is a chance on each working day, as in a real office: some months two, some none
+          // Closings: any working day can have one (some months two, some none), but over the year they add up to the agent's
+          // level: number n falls at a random moment around the day when n closings are due. Without this, chance alone took the same
+          // person from 15 in one year to 3 in the next.
+          var before = due[a], closings = 0; due[a] += 0.045 * k * dealYear_(ag[0], y);
+          for (var n = Math.max(1, Math.floor(before) - 1); n <= Math.floor(due[a]) + 2; n++) { var at = n - 1.4 + 1.8 * sampleRng_(sampleHash_('closing' + y + ag[0] + n))(); if (at >= before && at < due[a]) closings++; }
           if (offers < closings) offers = closings;                       // a closing always comes with its accepted offer
-          var fees = closings ? Math.round((5200 + rnd() * 9800 * ag[3]) / 50) * 50 : 0;
+          var fees = 0; for (var f = 0; f < closings; f++) fees += Math.round((5200 + rnd() * 9800 * ag[3]) / 50) * 50;
           if (leads + visits + valuations + listings + offers + closings === 0) continue;
           rows.push([date, ag[0], leads, visits, valuations, listings, offers, closings, fees]);
         }

@@ -83,10 +83,16 @@
 .hb-tip::after { content: ""; position: absolute; right: -6px; bottom: 14px; border: 6px solid transparent; border-right: 0; border-left-color: var(--ink, #303030); }
 .hb-tip.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .hb-panel, .hb-msg, .hb-av svg, .hb-av .v-eye, .hb-typing i, .hb-tip, .hb-fab .hb-dot, .hb-fab.ping .hb-dot, .v-ring, .hb-av.think svg { animation: none !important; transition: none !important; } .hb-log { scroll-behavior: auto; } }
-@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-fab { width: 64px; height: 80px; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } .hb-fab { right: 4px; bottom: 4px; } }
+@media (max-width: 600px) { .hb-form input, .hb-panel textarea { font-size: 16px !important; } .hb-panel { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-width: none; height: calc(100vh - 16px); height: calc(100dvh - 16px); } .hb-tip { display: none; } }
+/* On a phone the mascot lives in its own bar at the bottom (an opaque strip with its name): it never covers a value */
+.hb-lab { display: none; }
+@media (max-width: 600px) and (min-height: 501px), (max-width: 600px) and (pointer: fine) { .hb-fab { left: 0; right: 0; bottom: 0; width: 100%; height: 58px; background: var(--surface, #fff); border-top: 1px solid var(--hairline, #e5e5e5); display: flex; align-items: center; justify-content: flex-end; padding-right: 70px; }
+  .hb-fab[hidden] { display: none; } .hb-fab .hb-fig { inset: 2px 12px 2px auto; width: 44px; } .hb-fab .hb-dot { right: 10px; top: 8px; } .hb-lab { display: block; font: 700 15px/20px var(--font-text, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); color: var(--ink, #303030); } }
 /* Phones on their side (little height) get the phone layout too; touch screens get 44 px targets */
 @media (pointer: coarse) and (max-height: 500px) { .hb-form input { font-size: 16px !important; } .hb-panel { right: 0; bottom: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; } .hb-tip { display: none; } .hb-fab { width: 56px; height: 70px; right: 4px; bottom: 4px; } }
-@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x { min-width: 44px; } }
+@media (pointer: coarse) { .hb-chip, .hb-go, .hb-form button, .hb-x { min-height: 44px; } .hb-x, .hb-chip { min-width: 44px; } .hb-chip { text-align: center; } .hb-form input, .hb-panel textarea { font-size: 16px !important; } }
+/* Tablets: the chat is a sheet on the right, full height, over a dimmed screen (a floating box covered values without hiding them) */
+@media (min-width: 601px) and (max-width: 1100px) and (min-height: 501px) { .hb-panel { right: 0; top: 0; bottom: 0; width: min(440px, 60vw); max-width: none; height: 100vh; height: 100dvh; box-shadow: 0 0 0 100vmax rgba(0,0,0,.28); } }
 @media (max-width: 600px), (pointer: coarse) and (max-height: 500px) { html.hb-open, html.hb-open body { overflow: hidden; } }
 /* Up to 1280 px the tip goes above the mascot, not over the values on its left */
 @media (min-width: 601px) and (max-width: 1280px) { .hb-tip { right: 12px; bottom: 128px; } .hb-tip::after { right: 36px; bottom: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--ink, #303030); } }
@@ -149,7 +155,7 @@
     en: { sub: 'Your {app} assistant', close: 'Close assistant', open: 'Ask {bot}', open_sub: 'Help · what, how, where', ph: 'Ask me anything about the {app}…', ph_short: 'Ask me…', send: 'Send',
       hello: 'Hi{who}! I’m {bot}, your {app} assistant. Ask me what something means, how it’s calculated, where to find it, or ask me for a figure.',
       try: 'For example:', q_what: 'What is {x}?', q_how: 'How is {x} calculated?', q_where: 'Where do I find {x}?',
-      what: 'What it’s', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
+      no_tab: 'Your access level doesn’t include the {tab} screen.', what: 'What it is', how: 'How it’s calculated', where: 'Where to find it', g_what: 'In short', g_how: 'How it works', g_where: 'Where', go: 'Go to {tab}', also: 'You may also want:', data_note: 'You will find this figure here:',
       thanks: 'You are welcome! Anything else?', bye: 'See you! I will be waiting at the bottom right.', general: 'General',
       fb_q: 'Is this what you were looking for?', fb_yes: 'Yes', fb_no: 'Not this', fb_thanks: 'Great, thanks!', fb_sorry: 'Sorry. What would you like to do?',
       unsure: 'I’m not sure I can answer that correctly.', maybe: 'Maybe: {t}?', fb_rephrase: 'Rephrase the question', fb_rephrase_t: 'Go ahead: try other words, the period or the name.',
@@ -181,7 +187,7 @@
     es: { sub: 'Tu asistente de {app}', close: 'Cerrar asistente', open: 'Pregunta a {bot}', open_sub: 'Ayuda · qué es, cómo, dónde', ph: 'Pregúntame lo que quieras de {app}…', ph_short: 'Pregúntame…', send: 'Enviar',
       hello: '¡Hola{who}! Soy {bot}, tu asistente de {app}. Pregúntame qué significa algo, cómo se calcula, dónde encontrarlo o pídeme una cifra.',
       try: 'Por ejemplo:', q_what: '¿Qué es {x}?', q_how: '¿Cómo se calcula {x}?', q_where: '¿Dónde encuentro {x}?',
-      what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
+      no_tab: 'Tu nivel de acceso no incluye la pantalla {tab}.', what: 'Qué es', how: 'Cómo se calcula', where: 'Dónde está', g_what: 'En resumen', g_how: 'Cómo funciona', g_where: 'Dónde', go: 'Ir a {tab}', also: 'También te puede interesar:', data_note: 'Este dato lo tienes aquí:',
       thanks: '¡De nada! ¿Algo más?', bye: '¡Hasta luego! Me tienes abajo a la derecha.', general: 'General',
       fb_q: '¿Es lo que buscabas?', fb_yes: 'Sí', fb_no: 'No es esto', fb_thanks: '¡Genial, gracias!', fb_sorry: 'Perdona. ¿Qué quieres hacer?',
       unsure: 'No estoy seguro de poder responder bien a esto.', maybe: '¿Quizá: {t}?', fb_rephrase: 'Preguntarlo de otra forma', fb_rephrase_t: 'Adelante: prueba con otras palabras, el periodo o el nombre.',
@@ -258,7 +264,7 @@
   }
   function avatar(cls) { const w = el('span', { class: 'hb-av' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' }); w.innerHTML = mascotSvg(false); return w; }
 
-  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const REDUCED = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // read each time: the setting can change with the page open
   const MP = {
     waveA: { 16: [22, 132], 17: [44, 104], 18: [108, 60] }, waveB: { 16: [22, 132], 17: [52, 108], 18: [122, 72] },
     chin: { 16: [26, 130], 17: [126, 100], 18: [96, 44] }, idea: { 16: [24, 130], 17: [92, 112], 18: [112, 40] },
@@ -300,6 +306,7 @@
       const lift = Math.max(0, -S.ty);
       shadow.setAttribute('rx', 36 * (1 - lift / 60) * S.sx); shadow.setAttribute('opacity', .08 * (1 - lift / 40) * S.draw);
     }
+    let reduced = REDUCED();
     function loop(now) {
       tweens.forEach(tw => {
         const u = Math.min(1, (now - tw.t0) / tw.ms), e = tw.ease(u);
@@ -310,7 +317,7 @@
         });
         if (u >= 1) { tweens.delete(tw); tw.res(); }
       });
-      if (!lookLock && lastMouse && !REDUCED) {                          // the eyes follow the cursor
+      if (!lookLock && lastMouse && !reduced) {                          // the eyes follow the cursor
         const r = host.getBoundingClientRect(), over = host.parentNode.matches(':hover');
         const dx = over ? 0 : lastMouse.clientX - (r.left + r.width * .5), dy = over ? 0 : lastMouse.clientY - (r.top + r.height * .3);
         const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 260);
@@ -353,13 +360,13 @@
       get busy() { return busy; }, moves: Object.keys(A),
       async play(name) { const g = ++gen, ok = () => g === gen && !!raf; busy = true; try { await A[name](ok); } finally { if (ok()) { await rest(); lookLock = false; busy = false; } } },
       hover(on) { if (!busy) to(on ? { lBy: -2.5, rBy: -2.5 } : BROWS0, 220); },
-      start() { if (raf) return; raf = requestAnimationFrame(loop); blink(); },
+      start() { if (raf) return; reduced = REDUCED(); raf = requestAnimationFrame(loop); blink(); },
       stop() { cancelAnimationFrame(raf); raf = 0; clearTimeout(blinkT); gen++; tweens.forEach(t => t.res()); tweens.clear(); Object.assign(S, S_REST, { pts: BODY.slice() }); busy = false; lookLock = false; render(); },
     };
   }
 
   /* ---------- Floating Brisi ---------- */
-  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0;
+  let fab = null, tip = null, M = null, fabTimer = 0, tipTimer = 0, nudges = 0;
   const FAB_TX = {
     en: { aria: 'Open {bot}, the {app} assistant', intro: 'Hi{who}, I’m {bot}, your {app} assistant. Click me and ask me anything.', hover: 'Ask me!', back: 'I’m here if you need me', hi: 'Hi{who}! Need a figure?',
       search: ['Looks like you’re looking for a figure. Can I help?'], think: ['Idea! Ask me how a figure is calculated.'], point: ['If a figure doesn’t add up, ask me.'], tap: ['Knock knock… still there?'], stretch: ['So much data today…'], wave: ['Hi{who}! Need a figure?'] },
@@ -379,10 +386,10 @@
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   function buildFab() {
     fab = el('button', { class: 'hb-fab', type: 'button', hidden: true });
-    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span>';
+    fab.innerHTML = '<span class="hb-fig">' + mascotSvg(true) + '</span><span class="hb-dot"></span><span class="hb-lab"></span>';
     tip = el('div', { class: 'hb-tip', 'aria-hidden': 'true' });
     M = Mascot(fab.querySelector('.hb-fig'));
-    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); if (!REDUCED) M.play('hop'); setTimeout(() => open(), REDUCED ? 0 : 380); });
+    fab.addEventListener('click', () => { hideTip(); clearTimeout(fabTimer); const still = REDUCED(); if (!still) M.play('hop'); setTimeout(() => open(), still ? 0 : 380); });
     fab.addEventListener('mouseenter', () => { M.hover(true); if (!M.busy) say(fx('hover'), 0); });
     fab.addEventListener('mouseleave', () => { M.hover(false); hideTip(); });
     document.body.append(fab, tip);
@@ -391,21 +398,22 @@
   function showFab(greet) {
     if (!fab) return;
     fab.hidden = false; fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria');
-    M.start(); if (REDUCED) return;
-    M.play('appear');
+    M.start(); if (!REDUCED()) M.play('appear');
     // The greeting waits until the app has the user (it usually arrives from the server later), to say "¡Hola, Lucía!". 20 s at most.
-    setTimeout(() => whenUser(() => say(greet === 'intro' ? fx('intro') : greet ? fx('back') : fx('hi'), greet === 'intro' ? 6500 : 2600)), 1500);
-    schedule(9000);
+    if (greet === 'intro') setTimeout(() => whenUser(() => { if (!greeted) say(fx('intro'), 6500); }), 1500);
+    schedule(20000);
   }
   function hideFab() { if (!fab) return; fab.hidden = true; hideTip(); clearTimeout(fabTimer); M.stop(); }
   function say(text, ms) { if (!tip || !fab || fab.hidden) return; clearTimeout(tipTimer); tip.textContent = text; tip.classList.add('show'); if (ms) tipTimer = setTimeout(hideTip, ms); }
   function hideTip() { if (tip) tip.classList.remove('show'); }
-  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED) return; fabTimer = setTimeout(playIdle, ms || 9000 + Math.random() * 7000); }
+  function schedule(ms) { clearTimeout(fabTimer); if (REDUCED()) return; fabTimer = setTimeout(playIdle, ms || 25000 + Math.random() * 20000); }
   function playIdle() {
     if (!fab || fab.hidden) return;
     if (fab.matches(':hover') || document.hidden || M.busy) return schedule();
     const s = lastMouse && Date.now() - lastMove > 45000 ? 'tap' : pickOne(['search', 'search', 'think', 'think', 'wave', 'hop', 'point', 'stretch']);
-    const t = fx(s);
+    // It speaks on its own at most twice per visit, and never once the chat has been opened
+    const t = !greeted && nudges < 2 ? fx(s) : null;
+    if (t) nudges++;
     if (t) setTimeout(() => say(pickOne([].concat(t)), 3200), s === 'think' ? 1700 : 300);
     if (s === 'hop') { fab.classList.add('ping'); setTimeout(() => fab && fab.classList.remove('ping'), 2900); }
     M.play(s).then(() => schedule());
@@ -437,8 +445,8 @@
     ['whose', /^(and )?(de quien|whose|of who|for who|for whom|para quien|y de quien)$/],
     ['how', /^((hi|hello|hey|hola|buenas|ey) )?(how are you( doing)?|how r you|how is it going|hows it going|how are things|how do you do|whats up|what is up|sup|que tal estas|que tal|como estas|como te va|como andas|que pasa|todo bien|como vas)( brisi| today| hoy)?$/],
     ['hello', /^(hi|hello|hey|hiya|howdy|yo|good (morning|afternoon|evening|day)|morning|evening|hola|holi|buenas|buenos dias|buen dia|buenas (tardes|noches)|ey|ola|saludos|hey there|hi there)( brisi| there| everyone| a todos| de nuevo| again)?$/],
-    ['thanks', /^((ok|okay|vale|great|genial|perfect|perfecto|super|muy bien|nice) )?(thanks?|thx|thank you( so much| very much)?|thanks a lot|many thanks|cheers|ta|gracias|muchas gracias|mil gracias|muy amable|te lo agradezco|gracias brisi|thanks brisi)( brisi| so much| a lot| de nuevo| again)?$/],
-    ['bye', /^((ok|vale|thanks|gracias) )?(bye( bye)?|goodbye|see you( later| soon| tomorrow)?|see ya|cya|later|adios|hasta luego|hasta pronto|hasta manana|chao|ciao|nos vemos|me voy|good night|buenas noches)( brisi)?$/],
+    ['thanks', /^((ok|okay|vale|great|genial|perfect|perfecto|super|muy bien|nice) )?(thanks?|thx|thank you( so much| very much)?|thanks a lot|many thanks|cheers( (ta|mate|then))?|ta( (very )?much)?|ta very much|gracias|muchas gracias|mil gracias|muy amable|te lo agradezco|gracias brisi|thanks brisi)( brisi| so much| a lot| de nuevo| again)?$/],
+    ['bye', /^((ok|vale|thanks|gracias) )?(bye( bye)?|goodbye|see you( later| soon| tomorrow)?|see ya|cya|ta ra|tara|later|adios|hasta luego|hasta pronto|hasta manana|chao|ciao|nos vemos|me voy|good night|buenas noches)( brisi)?$/],
     ['ack', /^(ok|okay|k|vale|perfect|perfecto|great|genial|cool|nice|good|bien|muy bien|de acuerdo|entendido|got it|understood|fine|alright|all right|claro|guay|estupendo|excelente|excellent|awesome|super|yes|yeah|yep|yup|si|sip|sure|vale perfecto|ok perfect|ok vale|good to know|bueno|ah ok|ah vale|oki|okis|wow|interesting|interesante)$/],
     ['no', /^(no|nope|nah|no thanks|no thank you|no gracias|nada|nothing|nothing else|that s all|thats all|that is all|eso es todo|nada mas|ya esta|es todo|no es nada|de momento no|not now|ahora no)$/],
     ['compliment', /^(((ha|ja|je)+ )?(you re|you are|youre) (a star|great|amazing|awesome|the best|brilliant|a legend|a genius|so helpful|very helpful|funny|so funny|hilarious|cute|lovely|kind|so kind)|((ja|ha|je)+ )?eres (muy )?(graciosa|gracioso|un amor|maja|majo|un sol|encantadora)|you rock|great job|good job|well done|nice one|nice work|love you|i love you|good bot|best bot|eres (un |una )?(crack|maquina|sol|genio|estrella|lo mejor|la mejor|el mejor|genial|muy util)|que crack|que maquina|buen trabajo|bien hecho|me encantas|te quiero|muy util|que util)( brisi)?$/],
@@ -451,7 +459,8 @@
     ['human', /\b(hablar con (una persona|alguien|un humano|una persona real)|talk to (a )?(human|person|someone|real person|somebody)|speak (to|with) (a )?(human|person|someone|somebody)|real person|persona real|agente humano|human agent|un humano)\b/],
     ['rude', /\b(useless|stupid|dumb|idiot|you suck|rubbish|garbage|inutil|tonto|tonta|estupido|estupida|idiota|no sirves|eres malo|basura|vaya mierda|que malo)\b/],
   ];
-  function smallTalk(n) { const s = String(n || '').trim(); for (const [k, rx] of TALK) if (rx.test(s)) return k; return null; }
+  function smallTalk(n, raw) { if (raw) { const r = norm(raw).replace(/[^a-z0-9 ]+/g, ' ').replace(/ +/g, ' ').trim(); if (/^(cheers|ta|ta ta|ta ra|tara)( |$)/.test(r) && r.split(' ').length < 4) return /^(ta ra|tara|ta ta)/.test(r) ? 'bye' : 'thanks'; }   // "ta" is also Spanish shorthand for "está"
+    const s = String(n || '').trim(); for (const [k, rx] of TALK) if (rx.test(s)) return k; return null; }
   const isProper = w => !!(C.isProper && C.isProper(w));
   const MONTH_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   // A pasted link is not a question: it is taken out (Brisi never opens links) and the decision knows it was there
@@ -462,6 +471,13 @@
       .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|ene|abr|ago|dic)\.?\s*['’‘](\d{2})\b/gi, '$1 20$2')   // Nov '25
       .replace(/\b(20\d\d)[\/.-](\d{1,2})\b(?![\/.-]\d)/g, (a, y, m) => (+m >= 1 && +m <= 12 ? ' ' + MONTH_EN[m - 1] + ' ' + y + ' ' : a))       // 2025-11
       .replace(/\b(\d{1,2})[\/.-](20\d\d)\b/g, (a, m, y) => (+m >= 1 && +m <= 12 ? ' ' + MONTH_EN[m - 1] + ' ' + y + ' ' : a));                       // 12/2025
+    // "11/3-11/17", "1-15 dec", "dec 1-15", "nov-25", "2024-2026": a hyphen between two dates is a range, never part of a date
+    const MON = '(?:ene|jan|feb|mar|abr|apr|may|jun|jul|ago|aug|sep|sept|oct|nov|dic|dec|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|january|february|march|april|june|july|august|september|october|november|december)';
+    q = q.replace(/\b(\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?)\s*[-–—]\s*(\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?)(?![\d\/.])/g, '$1 to $2')
+      .replace(new RegExp('\\b(\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})(?=\\s*(?:de |of )?' + MON + '\\b)', 'gi'), '$1 to $2 ')
+      .replace(new RegExp('\\b(' + MON + ')\\.? (\\d{1,2})\\s*[-–—]\\s*(\\d{1,2})\\b(?![\\/.-]?\\d)', 'gi'), '$2 to $3 $1')
+      .replace(new RegExp('\\b(' + MON + ')-(\\d{2})\\b(?![\\/.-]?\\d)', 'gi'), (a, m, yy) => (+yy >= 15 && +yy <= today().getFullYear() % 100 + 1 ? m + ' 20' + yy : m + ' ' + yy))
+      .replace(/\b(20\d\d)\s*[-–—]\s*(20\d\d)\b/g, 'from $1 to $2');
     q = q.replace(/\b(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/g, ' d$3x$2y$1 ')          // 2025-03-15
       .replace(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/g, ' d$1x$2y$3 ');               // dates: survive norm()
     const n = window.VNLU ? window.VNLU.canon(norm(q), isProper) : norm(q);
@@ -537,13 +553,14 @@
     un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
   const num = s => (/^\d+$/.test(s) ? +s : NUMW[s] || null);
   const ORD = { first: 1, '1st': 1, primer: 1, primero: 1, '1er': 1, '1o': 1, second: 2, '2nd': 2, segundo: 2, '2o': 2, third: 3, '3rd': 3, tercer: 3, tercero: 3, '3er': 3, '3o': 3, fourth: 4, '4th': 4, cuarto: 4, '4o': 4 };
-  const PERIOD_CUE = /\b(navidad|reyes|thanksgiving|bonfire|halloween|carnaval|carnival|san juan|ramadan|fiscal|financial|fy\d*|ejercicio|laborables?|habiles?|working days?|business days?|lunes|martes|miercoles|jueves|viernes|sabados|domingos|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekdays?|weekends|fines de semana|mes \d+|month \d+|semana \d+|week \d+|w e|w c|ending|commencing|quinquenio|decada|decade|siglo|century|temporada|season|fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d|semana santa|easter|pascua|puente|black friday|bank holiday|festivos?|holidays?)\b/;
+  const PERIOD_CUE = /\b(navidad|reyes|thanksgiving|bonfire|halloween|carnaval|carnival|san juan|ramadan|fiscal|financial|fy\d*|ejercicio|laborables?|habiles?|working days?|business days?|lunes|martes|miercoles|jueves|viernes|sabados|domingos|mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekdays?|weekends|fines de semana|\d{1,2}(?:st|nd|rd|th)|el dia \d{1,2}|rolling|run up|advent|adviento|mid|mediados|mes \d+|month \d+|semana \d+|week \d+|w e|w c|ending|commencing|quinquenio|decada|decade|siglo|century|temporada|season|fortnight|quincena|lunes|martes|miercoles|jueves|viernes|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weeks?|semanas?|quarters?|trimestres?|semestres?|halfs?|halves|since|desde|ago|hace|tomorrow|next|proxim[oa]s?|siguiente|weekend|fin de semana|days?|dias?|d\d+x\d+y\d*|anteayer|pasado manana|que viene|19\d\d|semana santa|easter|pascua|puente|black friday|bank holiday|festivos?|holidays?)\b/;
 
   /** "since the summer", "desde Semana Santa": from the start of that period to today. "entre Semana Santa y verano": from
       the start of one to the end of the other. Wraps period0 (which knows each period on its own). */
   function period(n, noFuture) {
     const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), es = kbLang() === 'es';
-    const w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
+    const w = tidy(n);
+    const rg = rangeAt(w); if (rg) return rg;
     const r = period0(w, noFuture);
     const startOf = p => (p.from ? new Date(+p.from.slice(0, 4), +p.from.slice(5, 7) - 1, +p.from.slice(8, 10)) : new Date(p.year, (p.months && p.months.length ? Math.min.apply(null, p.months) : 1) - 1, 1));
     const endOf = p => (p.to ? new Date(+p.to.slice(0, 4), +p.to.slice(5, 7) - 1, +p.to.slice(8, 10)) : (() => { const m1 = p.months && p.months.length ? Math.max.apply(null, p.months) : 12; return new Date(p.year, m1, 0); })());
@@ -566,6 +583,89 @@
     }
     return r;
   }
+  /** Other ways of writing a period → the ones period0 reads. Applied once, before anything else. */
+  const NOT_PERIOD_OF = '(?! (?:pasad|anterior|que viene|siguiente|proxim|del? |last|before|\\d))';
+  function tidy(n) {
+    const Y = today().getFullYear(), yy = s => (+s >= 15 && +s <= Y % 100 + 1 ? ' 20' + s + ' ' : null);
+    let w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
+    w = w.replace(/ ly /g, ' last year ')
+      .replace(/ ([1-4])[tq](\d\d) /g, (a, q, y) => (yy(y) ? ' t' + q + yy(y) : a)).replace(/ [tq]([1-4])(\d\d) /g, (a, q, y) => (yy(y) ? ' t' + q + yy(y) : a))   // 1T25, Q325
+      .replace(/ (?:s([12])|([12])[sh]|([12]) ?(?:er|o|st|nd)? sem) ?((?:20)?\d\d)? /g, (a, x, y, z, t) => { const h = x || y || z; return t && t.length === 2 ? (yy(t) ? ' h' + h + yy(t) : a) : ' h' + h + ' ' + (t ? t + ' ' : ''); });   // S1 2025, 1H 2025, 1S25
+    // "del trimestre", "en la semana", "en lo que va de semana", "mi semana": the current one
+    const CUR = { semana: 'esta semana', mes: 'este mes', trimestre: 'este trimestre', semestre: 'este semestre', ano: 'este ano', week: 'this week', month: 'this month', quarter: 'this quarter', half: 'this half', year: 'this year' };
+    w = w.replace(/ (?:en )?lo que (?:va|llevamos|llevo|lleva) (?:de |del |de la )?(?:el |la )?(semana|mes|trimestre|semestre|ano)(?= )/g, (a, u) => ' ' + CUR[u])
+      .replace(new RegExp(' (?:en el|en la|de la|del|mi|nuestra|nuestro) (semana|mes|trimestre|semestre)(?= )' + NOT_PERIOD_OF, 'g'), (a, u) => ' ' + CUR[u])
+      .replace(/ (?:my|our) (week|month|quarter)(?= )(?! (?:before|ago|to))/g, (a, u) => ' ' + CUR[u]);
+    // "ytd through november", "este año hasta noviembre": January to that month
+    w = w.replace(new RegExp(' (?:ytd|this year|este ano|year to date) (?:through|to|until|till|up to|hasta|a) (?:the )?(?:end of |finales de |final de )?(?=(?:' + ALLM + ') )', 'g'), ' hasta ');
+    // "tomorrow I have a meeting": that is when they need it, not the period
+    w = w.replace(/ (?:porque |que |y )?(?:manana|tomorrow) (?:tengo|tenemos|hay|viene|vienen|me|nos|presento|presentamos|i|we|there|morning|por la manana|a primera hora)\b.*$/, ' ')
+      .replace(/ (?:for|para) (?:(?:la|una|the|a|my|mi|nuestra|our) )?(?:reunion|meeting|presentacion|presentation|call|llamada|informe|report) (?:de |of )?(?:manana|tomorrow)(?= )/g, ' ').replace(/ (?:tengo|tenemos|i have|we have) (?:una |a |an )?(?:reunion|meeting|presentacion|presentation|cita|call) (?:manana|tomorrow)(?= )/g, ' ');
+    w = w.replace(/ rolling (\w+) (months?|weeks?|days?|years?)(?= )/g, ' last $1 $2');
+    return w.replace(/\s+/g, ' ');
+  }
+  /** One end of a range: { a, b, y } = first and last day it covers, and whether its year was said. ref: resolve to the last one before it. */
+  function pointAt(s0, ref, after) {
+    const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), Y = T0.getFullYear();
+    let s = ' ' + s0.trim() + ' ';
+    if (/^ (?:the )?(today|now|hoy|ahora|date|la fecha|el dia de hoy|this moment|ahora mismo) $/.test(s)) return { a: T0, b: T0, y: true, now: true };
+    if (/^ (yesterday|ayer) $/.test(s)) { const d = new Date(T0); d.setDate(d.getDate() - 1); return { a: d, b: d, y: true }; }
+    let ly = null; s = s.replace(/ (?:de |del |of |in )?(?:the )?(?:last year|ano pasado|el ano pasado|ano anterior|previous year) $/, () => { ly = Y - 1; return ' '; }).replace(/ (?:de |del |of |in )?(?:this year|este ano) $/, () => { ly = Y; return ' '; });
+    const part = s.match(/^ (?:the )?(mid|middle|mediados|early|late|start|beginning|principios?|inicios?|comienzos?|end|finales|final|fin) (?:of |de |del )?/); if (part) s = ' ' + s.slice(part[0].length);
+    const m = s.match(new RegExp('^ (?:the |el |mes de )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d))? $')), d = s.match(/^ (?:the |el |dia )?d(\d{1,2})x(\d{1,2})y(\d{0,4}) $/) || (() => { const x = s.match(new RegExp('^ (?:the |el |dia )?(\\d{1,2})(?:st|nd|rd|th|o)? (?:de |of )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d))? $')); if (x) return [0, x[1], MONTHS.findIndex(a => a.indexOf(x[2]) >= 0) + 1, x[3] || '']; const z = s.match(new RegExp('^ (' + ALLM + ') (\\d{1,2})(?:st|nd|rd|th)?(?: (20\\d\\d))? $')); return z ? [0, z[2], MONTHS.findIndex(a => a.indexOf(z[1]) >= 0) + 1, z[3] || ''] : null; })();
+    const mo = m ? MONTHS.findIndex(a => a.indexOf(m[1]) >= 0) + 1 : d ? +d[2] : 0;
+    if (!mo || mo > 12) return null;
+    const yx = ly || (m && m[2] ? +m[2] : d && d[3] ? (String(d[3]).length === 2 ? 2000 + +d[3] : +d[3]) : null);
+    const mk = y => { const L = new Date(y, mo, 0).getDate(); if (d) { if (+d[1] < 1 || +d[1] > L) return null; const x = new Date(y, mo - 1, +d[1]); return { a: x, b: x }; }
+      const p = part && part[1], one = k => ({ a: new Date(y, mo - 1, k), b: new Date(y, mo - 1, k) });
+      return !p ? { a: new Date(y, mo - 1, 1), b: new Date(y, mo - 1, L) } : /^(mid|middle|mediados)$/.test(p) ? one(15) : /^(early|start|beginning|principio|inicio|comienzo)/.test(p) ? { a: new Date(y, mo - 1, 1), b: new Date(y, mo - 1, p === 'early' || /s$/.test(p) ? 10 : 1) } : { a: new Date(y, mo - 1, /^(late|finales)$/.test(p) ? 21 : L), b: new Date(y, mo - 1, L) }; };
+    let r;
+    if (yx) r = mk(yx); else if (after) { r = mk(after.getFullYear()); if (r && r.b < after) r = mk(after.getFullYear() + 1); } else { const lim = ref || T0; r = mk(lim.getFullYear()); if (r && r.a > lim) r = mk(lim.getFullYear() - 1); }
+    return r ? Object.assign(r, { y: !!yx, plain: !!m && !part && !ly, month: !!m && !part, part: !!part, day: !!d }) : null;
+  }
+  /** "from mid-november to now", "between 15 March and 15 April", "desde septiembre del año pasado hasta diciembre", "del 1 de enero a finales de febrero",
+      "the first two weeks of December", "del 16 al 28", "el 28". Plain month ranges ("March to June") stay with period0. */
+  function rangeAt(w) {
+    const t = today(), T0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), es = kbLang() === 'es';
+    const short = d => d.getDate() + ' ' + MNAME[kbLang()][d.getMonth()].slice(0, 3) + ' ' + d.getFullYear();
+    const mk = (a, b, extra) => { const fut = a > T0; if (!fut && b > T0) b = T0; return Object.assign(rangeP(a, b, +a === +b ? short(a) : short(a) + ' – ' + short(b)), { future: fut }, extra || {}); };
+    // the first / last N days or weeks of a month
+    const f = w.match(new RegExp(' (?:the |las |los )?(?:(first|last|primer[oa]s|ultim[oa]s) (\\w+)|(\\w+) (primer[oa]s|ultim[oa]s)) (days?|dias|weeks?|semanas) (?:of|de|del|in) (?:the )?(?:mes de )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d|last year|ano pasado))?(?= )'));
+    if (f && num(f[2] || f[3])) {
+      const k = num(f[2] || f[3]) * (/^(w|s)/.test(f[5]) ? 7 : 1), mo = MONTHS.findIndex(a => a.indexOf(f[6]) >= 0) + 1, y = /^20/.test(f[7] || '') ? +f[7] : f[7] ? t.getFullYear() - 1 : mo > t.getMonth() + 1 ? t.getFullYear() - 1 : t.getFullYear(), L = new Date(y, mo, 0).getDate(), n = Math.min(k, L);
+      return /^(first|primer)/.test(f[1] || f[4]) ? mk(new Date(y, mo - 1, 1), new Date(y, mo - 1, n)) : mk(new Date(y, mo - 1, L - n + 1), new Date(y, mo - 1, L));
+    }
+    const P = '((?:(?:the |el )?(?:mid|middle|mediados|early|late|start|beginning|principios?|inicios?|comienzos?|end|finales|final|fin)(?: of| de| del)? )?(?:the |el |dia |mes de )?(?:\\d{1,2}(?:st|nd|rd|th|o)? (?:de |of )?)?(?:(?:' + ALLM + ')(?: \\d{1,2}(?:st|nd|rd|th)?(?= ))?|d\\d{1,2}x\\d{1,2}y\\d{0,4})(?: (?:de |del |of |in )?(?:the )?(?:20\\d\\d|last year|ano pasado|el ano pasado|ano anterior|this year|este ano))?|(?:the )?(?:today|now|hoy|ahora|la fecha|yesterday|ayer))';
+    const m = w.match(new RegExp(' (?:(from|since|desde|del?|between|entre|starting|a partir del?) )?(?:the |el )?' + P + ' (?:(to|until|till|through|thru|up to|hasta|al?|and|y) )(?:the |el )?' + P + '(?= )'));
+    if (m && !(/^(and|y)$/.test(m[3]) && !/^(between|entre|from|desde|since|del?)$/.test(m[1] || ''))) {
+      const B0 = pointAt(m[4]), A0 = pointAt(m[2]);
+      const usual = A0 && B0 && ((A0.plain && B0.month) || (/^ ?(?:the |el )?d\d/.test(' ' + m[2]) && /^(?:the |el )?d\d/.test(m[4])) || (B0.now && !A0.part));   // period0 already reads these
+      if (A0 && B0 && !usual) {
+        let A = A0, B = B0;
+        if (A0.y && !B0.y) B = pointAt(m[4], null, A0.a); else if (!A0.y) A = pointAt(m[2], B0.b);
+        if (A && B && A.a <= B.b) return mk(A.a, B.b);
+      }
+    }
+    // "since mid-november", "desde mediados de noviembre", "desde septiembre del año pasado"
+    const s = w.match(new RegExp(' (?:since|desde|starting|a partir del?) (?:the |el )?' + P + ' '));
+    if (s && !/ (?:to|until|till|hasta|through) /.test(w.slice(w.indexOf(s[0]) + s[0].length - 1))) { const A = pointAt(s[1]); if (A && !A.now && (A.part || (A.y && !A.day && !A.plain && A.a.getFullYear() < T0.getFullYear()))) return mk(A.a, T0); }
+    // "mid-november", "a mediados de noviembre": the 11th to the 20th; "finales de octubre": from the 21st; "principios de mayo": the first ten days
+    const h = w.match(new RegExp(' (?:a |in |en )?(mid|middle|mediados|early|late|principios|finales)(?: of| de| del)? (?:the )?(' + ALLM + ')(?: (?:de |del |of )?(20\\d\\d))?(?= )'));
+    if (h && !new RegExp(' (?:to|until|till|hasta|through|since|desde|from) ').test(w)) { const A = pointAt(h[2] + (h[3] ? ' ' + h[3] : '')); if (A) { const y = A.a.getFullYear(), mo = A.a.getMonth(), L = A.b.getDate();
+      return /^mi?d|^mediados/.test(h[1]) ? mk(new Date(y, mo, 11), new Date(y, mo, 20)) : /^(early|principios)$/.test(h[1]) ? mk(new Date(y, mo, 1), new Date(y, mo, 10)) : mk(new Date(y, mo, 21), new Date(y, mo, L)); } }
+    // Days with no month: "del 16 al 28", "from the 1st to the 10th", "on the 28th", "el día 28": the most recent ones
+    if (!new RegExp(' (?:' + ALLM + ') | d\\d+x').test(w)) {
+      const dd = w.match(/ (?:del|from|between|entre|desde)(?: the| el)?(?: dia)? (\d{1,2})(?:st|nd|rd|th)? (?:al?|to|until|hasta|and|y)(?: the| el)?(?: dia)? (\d{1,2})(?:st|nd|rd|th)? /);
+      if (dd && +dd[1] >= 1 && +dd[1] < +dd[2] && +dd[2] <= 31) { const lm = / (?:last month|mes pasado) /.test(w) || +dd[1] > t.getDate() ? 1 : 0, a = new Date(t.getFullYear(), t.getMonth() - lm, +dd[1]), L = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(); return mk(a, new Date(a.getFullYear(), a.getMonth(), Math.min(+dd[2], L))); }
+      const od = w.match(/ (?:on |of |for )?the (\d{1,2})(?:st|nd|rd|th) (?!of |place|best|half|quarter|week|month|year|one|agent|office)/) || w.match(/ (?:el|del) dia (\d{1,2}) /) || w.match(/ (?:hice|hicimos|hubo|tuvimos|tuve|visitas|leads|ventas|cierres|honorarios|captaciones|ofertas|valoraciones) (?:el|del) (\d{1,2}) $/);
+      if (od && +od[1] >= 1 && +od[1] <= 31) { let k = / (?:last month|mes pasado) /.test(w) ? 1 : 0, a; for (let i = 0; i < 4; i++, k++) { a = new Date(t.getFullYear(), t.getMonth() - k, +od[1]); if (a.getDate() === +od[1] && a <= T0) break; } return mk(a, a, { kind: 'day', dated: true }); }
+    }
+    // "the last 3 full months", "los últimos 3 meses completos": calendar months that have ended
+    const fm = w.match(/ (?:last|past|previous|ultimos|anteriores) (\w+) (?:(?:full|complete|completed|whole|calendar) months|meses (?:completos|enteros|cerrados|naturales)) /);
+    if (fm && num(fm[1])) { const k = num(fm[1]), a = new Date(t.getFullYear(), t.getMonth() - k, 1), b = new Date(t.getFullYear(), t.getMonth(), 0); return mk(a, b); }
+    return null;
+  }
+  const ALLM = MONTHS.map(a => a.join('|')).join('|');
   const rangeP = (a, b, label) => ({ year: a.getFullYear(), months: null, from: iso(a), to: iso(b), label, kind: 'range', explicit: true, future: false });
   /** The data starts on 1 January of this year (C.dataFrom, the oldest year with figures). */
   const dataFrom = () => (C.dataFrom ? C.dataFrom() : today().getFullYear() - 3);
@@ -573,6 +673,9 @@
     const t = today(), Y = t.getFullYear(), M = t.getMonth() + 1, L = kbLang(), MN = MNAME[L], es = L === 'es';
     const T0 = new Date(Y, t.getMonth(), t.getDate());
     let w = ' ' + String(n || '').replace(/\s+/g, ' ').trim() + ' ';
+    // "since the quarter started", "desde que empezó el trimestre", "ytd last year"
+    w = w.replace(/ (?:desde (?:que (?:empezo|comenzo|arranco|empieza)|(?:el )?(?:inicio|principio|comienzo|arranque) (?:de|del)) (?:el |la |de |este |esta )*|since (?:the )?(?:start|beginning) of (?:the |this )?|since the (?=(?:year|quarter|month|week) (?:started|began)))(ano|year|trimestre|quarter|mes|month|semana|week)(?: started| began)? /g, (a, k) => ' ' + ({ ano: 'this year', year: 'this year', trimestre: 'this quarter', quarter: 'this quarter', mes: 'this month', month: 'this month', semana: 'this week', week: 'this week' }[k]) + ' ')
+      .replace(/ (?:ytd|year to date|this year) (?:for |of |in |del |de )?(?:the )?(?:last year|ano pasado|ano anterior|previous year|ly) | (?:last year|ano pasado) (?:ytd|year to date) | last year same (?:period|time) /g, ' this time last year ');
     // Typos and shorthands for periods: "oy" (hoy), "m.t.d.", "qtd", "w/e", "fy2025", "mes 7", "T2 del 25"
     w = w.replace(/ oy /g, ' hoy ').replace(/ (?:mtd|m t d|month to date) /g, ' this month ').replace(/ (?:qtd|q t d|quarter to date) /g, ' this quarter ')
       .replace(/ (?:wtd|w t d|week to date) /g, ' this week ').replace(/ (?:y t d) /g, ' ytd ');
@@ -595,6 +698,7 @@
     w = w.replace(/ (?:desde |from )?(?:el |the )?(?:principio|principios|inicio|comienzo|start|beginning)s? (?:de |del |of )?(?:the |el )?(?:ano|year) (hasta|a|al|to|until|till|through) (?:(?:el |the )?(?:final|finales|fin|end) (?:de |del |of )?)?/g, ' enero $1 ');
     // "15 March", "15 de marzo de 2025", "March 15th" → the same date token as 15/03(/2025)
     const MW = MONTHS.map(a => a.filter(x => x.length > 3 || !AMBIG[x]).join('|')).join('|');
+    w = w.replace(/ (mar|may) (\d{1,2})(?=(?:st|nd|rd|th)? )/g, (a, x, d) => (x === 'mar' ? ' march ' : ' mayo ') + d).replace(/ (\d{1,2})(st|nd|rd|th)? (mar|may)(?= )/g, (a, d, o, x) => ' ' + d + ' ' + (x === 'mar' ? 'march' : 'mayo'));   // next to a day they are months
     const mIdx = x => MONTHS.findIndex(a => a.indexOf(x) >= 0) + 1;
     w = w.replace(new RegExp(' (?:the )?(?:start|beginning|principio|principios|inicio|comienzo|end|final|finales|fin|mid|mediados) (?:of |de |del )(?:the |el |mes de )?(' + MW + ')(?= )', 'g'), ' $1');
     // "marzo del 24", "march of 24": a two-digit year (only after "de/del/of", so "March 24" stays a date)
@@ -711,33 +815,50 @@
           return outD(a, a, short(a), 'day');
         }
       }
-      return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, unknown: true, explicit: false };
+      const bad = dates.find(a => a[1] >= 1 && a[1] <= 12 && a[0] > last(a[2] || Y, a[1]));
+      return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, unknown: true, explicit: false, bad: bad ? bad[0] + ' ' + MN[bad[1] - 1] + (bad[2] ? ' ' + (bad[2] < 100 ? 2000 + bad[2] : bad[2]) : '') : null };
     }
     // ---- Holidays (the most recent one that has started): Black Friday, Boxing Day, Easter / Semana Santa, the May bank holiday
-    const recent = (fn, label) => {                                    // fn(year) → [from, to]; this year if it has started, else last year
-      const ex = w.match(/ (20\d\d) /); let y = ex ? +ex[1] : Y, r = fn(y);
-      if (!ex && r[0] > T0) { y = Y - 1; r = fn(y); }
+    const recent = (fn, label, key) => {                                    // fn(year) → [from, to]; this year if it has started, else last year
+      const ex = w.match(/ (20\d\d) /), lyW = !ex && / (?:last year|previous year|year before|ano pasado|ano anterior) /.test(w); let y = ex ? +ex[1] : lyW ? Y - 1 : Y, r = fn(y);
+      if (!ex && !lyW && r[0] > T0) { y = Y - 1; r = fn(y); }
       const o = out(r[0], r[1] > T0 ? T0 : r[1], label + ' ' + y + ' (' + (+r[0] === +r[1] ? short(r[0]) : short(r[0]) + ' – ' + short(r[1])) + ')', 'holiday');
-      if (o && typeof o === 'object') { o.hol = label.toLowerCase(); o.hy = y; }   // "and last year?" → the same holiday a year before
+      if (r[1] > T0 && r[0] <= T0 && +r[0] !== +r[1]) o.label = label + ' ' + y + ' (' + short(r[0]) + ' – ' + short(T0) + (es ? ', en curso)' : ', so far)');
+      o.hol = key || label.toLowerCase(); o.hy = y;                      // "and last year?" → the same holiday a year before
+      const p = fn(y - 1), cut = Math.round((Math.min(r[1], T0) - r[0]) / 864e5), pe = plus(p[0], Math.min(cut, Math.round((p[1] - p[0]) / 864e5)));
+      if (p[0].getMonth() !== r[0].getMonth() || p[0].getDate() !== r[0].getDate()) { o.ly = { from: iso(p[0]), to: iso(pe), label: label + ' ' + (y - 1) + ' (' + (+p[0] === +pe ? short(p[0]) : short(p[0]) + ' – ' + short(pe)) + ')' }; }   // a movable feast is compared with itself, not with the same dates
       return o;
     };
     const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
       h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * mm + 114) / 31);
       return D(y, mo, ((h + l - 7 * mm + 114) % 31) + 1); };
     const plus = (d, k) => { const x = new Date(d); x.setDate(x.getDate() + k); return x; };
-    if (has(/ black friday /)) return recent(y => { const n1 = D(y, 11, 1), th = plus(n1, (4 - n1.getDay() + 7) % 7 + 21); const fr = plus(th, 1); return [fr, fr]; }, 'Black Friday');
+    const nth = (y, mo, wd, k) => { const a = D(y, mo, 1); return plus(a, (wd - a.getDay() + 7) % 7 + 7 * (k - 1)); }, lastWd = (y, mo, wd) => { const b = D(y, mo, last(y, mo)); return plus(b, -((b.getDay() - wd + 7) % 7)); }, one = f => y => { const d = f(y); return [d, d]; };
+    const bf = y => plus(nth(y, 11, 4, 4), 1);
+    if (has(/ (week of black friday|black friday week|semana (?:del?|de el) black friday) /)) return recent(y => [plus(bf(y), -4), plus(bf(y), 2)], es ? 'Semana de Black Friday' : 'Black Friday week', 'black friday week');
+    if (has(/ black friday /)) return recent(one(bf), 'Black Friday');
+    if (has(/ cyber monday /)) return recent(one(y => plus(bf(y), 3)), 'Cyber Monday');
+    if (has(/ (run up to|lead up to|weeks before|before|antes de(?: la)?|previa a(?: la)?|visperas de(?: la)?) navidad /)) return recent(y => [D(y, 12, 1), D(y, 12, 23)], es ? 'Antes de Navidad' : 'Run-up to Christmas', 'run up to navidad');
+    // [words, English name, Spanish name, date in a year]
+    const FEAST = [[/ (good friday|viernes santo) /, 'Good Friday', 'Viernes Santo', y => plus(easter(y), -2)], [/ (easter monday|lunes de pascua) /, 'Easter Monday', 'Lunes de Pascua', y => plus(easter(y), 1)], [/ (maundy thursday|jueves santo) /, 'Maundy Thursday', 'Jueves Santo', y => plus(easter(y), -3)], [/ (easter sunday|domingo de (?:pascua|resurreccion)) /, 'Easter Sunday', 'Domingo de Pascua', easter],
+      [/ (august|summer) bank holiday /, 'August bank holiday', 'Festivo de agosto (R. U.)', y => lastWd(y, 8, 1), 'august bank holiday'], [/ (spring bank holiday|late may bank holiday) /, 'Spring bank holiday', 'Festivo de primavera (R. U.)', y => lastWd(y, 5, 1), 'spring bank holiday'],
+      [/ memorial day /, 'Memorial Day', 'Memorial Day', y => lastWd(y, 5, 1)], [/ labor day /, 'Labor Day', 'Labor Day', y => nth(y, 9, 1, 1)], [/ (may day|labour day|international workers day|dia del trabajo|dia del trabajador) /, 'May Day', 'Día del Trabajo', y => D(y, 5, 1), 'may day'],
+      [/ (st|saint|san) patricks? (s )?(day )?/, 'St Patrick’s Day', 'San Patricio', y => D(y, 3, 17), 'st patrick s day'], [/ (valentines?( s)?( day)?|san valentin) /, 'Valentine’s Day', 'San Valentín', y => D(y, 2, 14), 'san valentin'], [/ halloween /, 'Halloween', 'Halloween', y => D(y, 10, 31)],
+      [/ (noche de san juan|san juan) /, 'St John’s Day', 'San Juan', y => D(y, 6, 24), 'san juan'], [/ (dia de la hispanidad|hispanidad|dia del pilar|el pilar|columbus day) /, 'Hispanic Day', 'Hispanidad', y => D(y, 10, 12), 'hispanidad'], [/ todos los santos | all saints( day)? /, 'All Saints’ Day', 'Todos los Santos', y => D(y, 11, 1), 'todos los santos'],
+      [/ (dia de la )?constitucion /, 'Constitution Day', 'Día de la Constitución', y => D(y, 12, 6), 'constitucion'], [/ (dia de la )?inmaculada /, 'Immaculate Conception', 'Inmaculada', y => D(y, 12, 8), 'inmaculada'], [/ (la )?asuncion /, 'Assumption', 'Asunción', y => D(y, 8, 15), 'asuncion']];
+    for (const [rx, en, esn, f, key] of FEAST) if (rx.test(w)) return recent(one(f), es ? esn : en, key || en.toLowerCase());
     if (has(/ boxing day /)) return recent(y => [D(y, 12, 26), D(y, 12, 26)], 'Boxing Day');
     // Christmas (24 December to 6 January in Spain, to 1 January in English), Epiphany (6 January), Thanksgiving (4th Thursday of November)
-    if (has(/ navidad /)) return recent(y => [D(y, 12, 24), D(y + 1, 1, es ? 6 : 1)], es ? 'Navidad' : 'Christmas');
-    if (has(/ reyes /)) return recent(y => [D(y, 1, 6), D(y, 1, 6)], es ? 'Reyes' : 'Epiphany');
+    if (has(/ navidad /)) return recent(y => [D(y, 12, 24), D(y + 1, 1, es ? 6 : 1)], es ? 'Navidad' : 'Christmas', 'navidad');
+    if (has(/ reyes /)) return recent(y => [D(y, 1, 6), D(y, 1, 6)], es ? 'Reyes' : 'Epiphany', 'reyes');
     if (has(/ thanksgiving /)) return recent(y => { const n1 = D(y, 11, 1), th = plus(n1, (4 - n1.getDay() + 7) % 7 + 21);
-      return has(/ (week|semana) /) ? [plus(th, -3), plus(th, 3)] : [th, th]; }, has(/ (week|semana) /) ? (es ? 'Semana de Acción de Gracias' : 'Thanksgiving week') : (es ? 'Acción de Gracias' : 'Thanksgiving'));
-    if (has(/ (semana santa|holy week) /)) return recent(y => [plus(easter(y), -7), easter(y)], es ? 'Semana Santa' : 'Holy Week');
-    if (has(/ (easter|pascua) /)) return recent(y => [plus(easter(y), -2), plus(easter(y), 1)], es ? 'Pascua' : 'Easter');
+      return has(/ (week|semana) /) ? [plus(th, -3), plus(th, 3)] : [th, th]; }, has(/ (week|semana) /) ? (es ? 'Semana de Acción de Gracias' : 'Thanksgiving week') : (es ? 'Acción de Gracias' : 'Thanksgiving'), has(/ (week|semana) /) ? 'thanksgiving week' : 'thanksgiving');
+    if (has(/ (semana santa|holy week) /)) return recent(y => [plus(easter(y), -7), easter(y)], es ? 'Semana Santa' : 'Holy Week', 'semana santa');
+    if (has(/ (easter|pascua) /)) return recent(y => [plus(easter(y), -2), plus(easter(y), 1)], es ? 'Pascua' : 'Easter', 'easter');
     if (has(/ (puente de mayo|may bank holiday|puente del 1 de mayo|puente del primero de mayo) /)) return recent(y => {
       const d = D(y, 5, 1), wd0 = d.getDay();                           // 1 May plus the weekend it is joined to
       return wd0 === 4 || wd0 === 5 ? [d, plus(d, 7 - wd0)] : wd0 === 1 || wd0 === 2 ? [plus(d, -1 - wd0), d] : wd0 === 6 ? [d, plus(d, 1)] : wd0 === 0 ? [plus(d, -1), d] : [d, d];
-    }, es ? 'Puente de mayo' : 'May bank holiday');
+    }, es ? 'Puente de mayo' : 'May bank holiday', 'may bank holiday');
     // ---- Half-months (quincenas): 1–15 and 16–end of the month ("the first half of September" too; "the first half of the year" is H1)
     const hm = w.match(/ (first|1st|second|2nd) half of (?:the month of )?([a-z]+) /);
     if (hm && MONTHS.some(a => a.indexOf(hm[2]) >= 0)) w = w.replace(hm[0], ' ' + hm[1] + ' quincena de ' + hm[2] + ' ');
@@ -1140,9 +1261,12 @@
       const p = el('p'); p.innerHTML = MAIL() ? esc(txt).split(esc(MAIL())).join(mailLink()) : esc(txt); sec.appendChild(p); parts.push(sec);
     });
     const go = e.tab && e.tab !== 'general' ? goButton(e.tab) : null; if (go) parts.push(go);
+    // The card of a screen this user does not have, or one that sends them there ("open Ranking")
+    const shut = C.canGo ? (C.tabs || []).find(t => !C.canGo(t.id) && (t.id === e.tab || new RegExp('(^|[^\\p{L}])' + tabName(t.id) + '($|[^\\p{L}])', 'u').test(pick(e.where, L) || ''))) : null;
+    if (shut) parts.push(el('p', { class: 'hb-note', text: ui('no_tab', { tab: tabName(shut.id) }) }));
     bot(parts);
   }
-  function suggestions() {
+  function suggestions(titled) {                                         // titled: the message before already ends in "for example:"
     const L = kbLang(), cur = curTab();
     const ex = (C.examples && (C.examples[lang()] || C.examples.es)) || [];
     const pool = KB().filter(e => e.tab === cur).slice(0, 3 - Math.min(2, ex.length));
@@ -1151,7 +1275,7 @@
       const k = ['q_what', 'q_how', 'q_where'][i % 3], x = pick(e.title, L).replace(/^(La|El|Los|Las|The) /, a => a.toLowerCase());   // "¿Qué es la pantalla…?"
       return { label: ui(k, { x }), run: () => { user(ui(k, { x })); answer(e, { how: k === 'q_how', where: k === 'q_where', what: k === 'q_what' }); } };
     }));
-    if (list.length) { bot(el('p', { text: ui('try') })); chips(list); }
+    if (list.length) { if (!titled) bot(el('p', { text: ui('try') })); chips(list); }
   }
   function capsAnswer() {
     const caps = (C.capabilities && (C.capabilities[lang()] || C.capabilities.es)) || [];
@@ -1167,7 +1291,7 @@
   }
   function talkAnswer(key, q) {
     if (key === 'hello') { bot(el('p', { text: greetBack(q) })); return suggestions(); }
-    if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(); }
+    if (key === 'confused' || key === 'nonsense') { bot(el('p', { text: ui('talk_' + key) })); return suggestions(true); }
     bot(el('p', { text: ui('talk_' + key) }));
     if (key === 'rude' || key === 'human') chips([{ label: ui('send_data') + ' →', run: () => sendToData((HISTORY.filter(h => h.who === 'user').slice(-2)[0] || {}).text || q) }]);
   }
@@ -1184,7 +1308,7 @@
     // A link with two or three words around it ("check www.x.com please"): Brisi does not open links
     if (it.url && it.n.split(' ').length <= 3 && !(window.BrisiAdapter && BrisiAdapter.metricIn(it.n))) return { type: 'talk', key: 'url', it };
     const m = metricOf(it.n), ent = !!(C.hasEntity && C.hasEntity(it.n));
-    const talk = m || ent ? null : smallTalk(it.n);
+    const talk = m || ent ? null : smallTalk(it.n, it.q);
     if (talk) return { type: 'talk', key: talk, it };
     if (it.caps && !m && !ent) return { type: 'caps', it };
     if (C.plan) {
@@ -1216,7 +1340,9 @@
     const slot = el('div', { class: 'hb-slot' }); log.appendChild(slot);
     QUEUE.push({ q, slot }); pump();
   }
-  function answerNow(q) {
+  function answerNow(q, waited) {
+    // Asked before the app has loaded the user and the names: wait for them (20 s at most), instead of answering without them
+    if (C.ready && !C.ready() && (waited || 0) < 80) { showWait(); return setTimeout(() => answerNow(q, (waited || 0) + 1), 250); }
     let d; try { d = decide(q); } catch (err) { return oops(err); }
     if (d.ctx !== undefined && d.type !== 'talk' && d.type !== 'caps' && !(d.type === 'kb' && !d.ctx)) CTX = d.ctx;   // a general help card keeps the conversation's figure context
     think(() => {
@@ -1252,7 +1378,7 @@
     const x = panel.querySelector('.hb-x'); x.setAttribute('aria-label', ui('close')); x.title = ui('close');
     input.placeholder = NARROW() ? ui('ph_short') : ui('ph'); input.setAttribute('aria-label', ui('input_label')); panel.querySelector('.hb-form button').textContent = ui('send');
     if (dock) { dock.querySelector('.hb-open').textContent = ui('open'); dock.querySelector('.hb-open-sub').textContent = ui('open_sub'); }
-    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); hideTip(); }
+    if (fab) { fab.setAttribute('aria-label', fx('aria')); fab.title = fx('aria'); fab.querySelector('.hb-lab').textContent = ui('open'); hideTip(); }
     if (log) log.querySelectorAll('[data-ui]').forEach(x => { x.textContent = ui(x.getAttribute('data-ui')); });   // "Was this helpful?" follows a language switch
   }
   const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select, a[href], [tabindex]:not([tabindex="-1"])';

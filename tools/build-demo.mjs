@@ -51,13 +51,13 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
   window.google = { script: { run: chain() } };
   // Demo bar: switch user to see the permissions. It follows the EN/ES switch of the app.
   const TX = {
-    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar',
+    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar', ex: 'Examples', exHide: 'Close',
       tips: { ALL: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" (typo on purpose) · also in Spanish',
-        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "{a} vs {b}", "worst agent in listings", "and last month?" · other offices are refused · also in Spanish',
+        OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "{a} vs {b}", "worst agent in listings", "fees last month" · other offices are refused · also in Spanish',
         AGENT: 'Try Brisi: "how am I doing", "my visits last month", "my best month for listings", "did I beat last year" · rankings and other agents are refused · also in Spanish' } },
-    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo',
+    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo', ex: 'Ejemplos', exHide: 'Cerrar',
       tips: { ALL: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» (errata a propósito) · también en inglés',
-        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «{a} vs {b}», «peor agente en captaciones», «¿y el mes pasado?» · otras oficinas se deniegan · también en inglés',
+        OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «{a} vs {b}», «peor agente en captaciones», «honorarios del mes pasado» · otras oficinas se deniegan · también en inglés',
         AGENT: 'Prueba con Brisi: «cómo voy», «mis visitas del mes pasado», «mi mejor mes en captaciones», «he superado el año pasado» · los rankings y otros agentes se deniegan · también en inglés' } },
   };
   document.addEventListener('DOMContentLoaded', () => {
@@ -66,14 +66,15 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
     const intro = document.createElement('span'), sel = document.createElement('select'), tip = document.createElement('span'), lab = document.createElement('label'), fold = document.createElement('button');
     sel.id = 'demo-user'; lab.htmlFor = 'demo-user'; sel.style.minHeight = '28px'; sel.style.font = 'inherit';
     const small = window.matchMedia && matchMedia('(max-width: 700px), (pointer: coarse)').matches;
-    if (small) { sel.style.fontSize = '16px'; sel.style.minHeight = '44px'; }   // 16 px: iOS does not zoom in; 44 px to tap
+    // On a phone the bar is one line (who you are and a button with the examples), so the figures are on the first screen
+    if (small) { tip.style.flex = '1 1 100%'; bar.style.padding = '4px 10px'; bar.style.gap = '8px'; sel.style.cssText += ';font-size:16px;min-height:44px;flex:1 1 0;min-width:0'; }   // 16 px: iOS does not zoom in; 44 px to tap
     tip.style.color = '#d5dde1';
-    fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:28px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
-    const b = document.createElement('b'); b.textContent = 'Demo';
+    fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:' + (small ? 44 : 28) + 'px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
+    const b = document.createElement('b'), tail = document.createElement('span'); b.textContent = 'Demo';
     bar.append(b, intro, lab, sel, tip, fold);
     // The bar can be folded away (remembered): it takes room on a phone
-    let folded = false; try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
-    const setFold = v => { folded = v; [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
+    let folded = small; if (!small) try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
+    const setFold = v => { folded = v; if (small) { intro.hidden = lab.hidden = true; tip.hidden = v; sel.setAttribute('aria-label', TX[(window.App && App.lang) || 'en'].view); } else [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); if (!small) try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
     fold.addEventListener('click', () => setFold(!folded));
     let keyed = false, pending = false;
     const apply = () => { pending = false; if (sel.value === __SHIM.user) return; try { localStorage.setItem('brisi_demo_user', sel.value); } catch (e) { /* nothing */ } location.reload(); };
@@ -86,19 +87,24 @@ ${safe(SERVER.map(f => '// ---- ' + f + '\n' + read(f)).join('\n'))}
       intro.textContent = T.intro; lab.textContent = T.view + ':';
       // The examples are buttons that ask Brisi (on a phone, the first three and the rest of the line in short)
       const txt = (T.tips[me.level] || T.tips.ALL).replace('{a}', (me.pair || [])[0] || 'noa').replace('{b}', (me.pair || [])[1] || 'julia');
-      const qs = [...txt.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => m[1] || m[2]), head = txt.split(/["«]/)[0], tail = txt.slice(Math.max(txt.lastIndexOf('"'), txt.lastIndexOf('»')) + 1);
-      tip.innerHTML = ''; tip.append(head);
-      qs.slice(0, small ? 3 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
-        x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '10px 10px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
-        x.addEventListener('click', () => { if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
-      if (!small) tip.append(tail.replace(/^[ ]*[(]([^)]*)[)]/, ' ($1)'));
-      b.hidden = folded;                                               // folded: only the button, never "Demo | Demo"
-      fold.textContent = folded ? T.show : T.hide; sel.innerHTML = '';
+      const qs = [...txt.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => m[1] || m[2]), head = txt.split(/["«]/)[0], rest = txt.slice(Math.max(txt.lastIndexOf('"'), txt.lastIndexOf('»')) + 1);
+      tip.innerHTML = ''; if (!small) tip.append(head);
+      qs.slice(0, small ? 4 : qs.length).forEach(q => { const x = document.createElement('button'); x.type = 'button'; x.textContent = q;
+        x.setAttribute('style', 'margin:2px 4px 2px 0;padding:' + (small ? '12px 12px;min-height:44px' : '2px 8px') + ';border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer;border-radius:12px');
+        x.addEventListener('click', () => { if (small) setFold(true); if (window.Brisi) Brisi.ask(q); }); tip.appendChild(x); });
+      tail.textContent = rest.replace(/^[ ]*[(]([^)]*)[)]/, ' ($1)'); if (!small) tip.append(tail);
+      b.hidden = folded && !small;                                     // folded: only the button, never "Demo | Demo"
+      fold.textContent = small ? (folded ? T.ex : T.exHide) : folded ? T.show : T.hide; sel.innerHTML = '';
       USERS.forEach(u => { const o = document.createElement('option'); o.value = u.email; o.textContent = u.name + ' (' + (T.levels[u.level] || u.level) + ')'; if (u.email === __SHIM.user) o.selected = true; sel.appendChild(o); });
+      fit();
     };
+    // On a computer the bar stays on one line: the examples that do not fit are left out (never cut in half)
+    const fit = () => { if (small || folded) return; const xs = [...tip.querySelectorAll('button')]; xs.forEach(x => { x.hidden = false; }); tail.hidden = false;
+      const two = () => bar.offsetHeight > 48; if (two()) tail.hidden = true; for (let i = xs.length - 1; i > 0 && two(); i--) xs[i].hidden = true; };
+    window.addEventListener('resize', fit);
+    document.body.insertBefore(bar, document.body.firstChild);
     setFold(folded);
     if (window.App && App.onLang) App.onLang(paint);
-    document.body.insertBefore(bar, document.body.firstChild);
   });
 })();
 </script>`;

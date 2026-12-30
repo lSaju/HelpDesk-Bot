@@ -26,8 +26,8 @@
         es: 'El panel donde cada oficina de Brisa Homes sigue su actividad comercial: leads, visitas, valoraciones, captaciones, ofertas, cierres y honorarios.' },
       { en: 'It reads the "Activity" sheet, where each agent logs what they do every day, and summarises it by period, agent and office.',
         es: 'Lee la hoja «Actividad», donde cada agente registra lo que hace cada día, y la resume por periodo, agente y oficina.' },
-      { en: 'Three screens in the menu on the left: Summary, Ranking and Trend.',
-        es: 'Tres pantallas en el menú de la izquierda: Resumen, Ranking y Evolución.' }),
+      { en: 'In the menu: Summary, Trend and, for managers, Ranking.',
+        es: 'En el menú: Resumen, Evolución y, para responsables y Dirección, Ranking.' }),
     K('gen_access', 'general',
       { en: 'Who sees what', es: 'Quién ve qué' },
       { en: ['access', 'permissions', 'access level', 'why cant i see', 'i cant see other offices', 'no access', 'not showing', 'role', 'permision', 'who can see', 'who sees', 'who has access', 'can my colleagues see my figures', 'can others see my data', 'visibility', 'my level', 'what can i see', 'what am i allowed to see', 'what data can i see'],
@@ -42,8 +42,8 @@
       { en: 'When the data is refreshed', es: 'Cuándo se actualizan los datos' },
       { en: ['refresh', 'update', 'when is it updated', 'last update', 'cache', 'real time', 'todays data', 'yesterday it showed a different figure', 'not updated', 'refesh', 'update frequency', 'how often is it updated', 'how often', 'how fresh is the data', 'is the data live', 'data freshness', 'figure changed', 'does not match yesterday', 'not match yesterday', 'figure not match yesterday', 'different from yesterday', 'changed since yesterday', 'yesterday it was different'],
         es: ['actualizacion', 'cuando se actualiza', 'ayer salia otra cifra', 'cache', 'datos de hoy', 'tiempo real', 'no me sale lo de hoy', 'cada cuanto se actualiza', 'cada cuanto se actualizan los datos', 'frecuencia de actualizacion', 'son datos en directo', 'ha cambiado la cifra', 'no cuadra con ayer', 'no cuadra la cifra con ayer', 'distinta a la de ayer', 'ayer era otra', 'ha cambiado desde ayer'] },
-      { en: 'Agents log each day\'s activity before 10:00 the following day. The dashboard keeps a copy of the sheet for a few hours so it stays fast.',
-        es: 'Los agentes registran la actividad del día antes de las 10:00 del día siguiente. El panel guarda una copia de la hoja durante unas horas para ir rápido.' },
+      { en: 'Agents log their activity during the day, and at the latest before 10:00 the following day: today\'s figures are only what has been logged so far. The dashboard keeps a copy of the sheet for a few hours so it stays fast.',
+        es: 'Los agentes registran la actividad a lo largo del día y, como tarde, antes de las 10:00 del día siguiente: las cifras de hoy son solo lo apuntado hasta ahora. El panel guarda una copia de la hoja durante unas horas para ir rápido.' },
       { en: 'The server copy lasts at most 6 hours and the browser copy 10 minutes. If you have just corrected the sheet, it may take a while to show; the Analytics Team can clear the copy straight away.',
         es: 'La copia del servidor dura como máximo 6 horas y la del navegador 10 minutos. Si acabas de corregir la hoja, puede tardar en verse; el equipo de datos puede vaciar la copia al momento.' },
       { en: 'Nothing to do: reload the page after the refresh and you will see the new figures.',
@@ -370,8 +370,8 @@
       { en: 'How activity is logged', es: 'Cómo se registra la actividad' },
       { en: ['log activity', 'record activity', 'enter visits', 'where do i log', 'how do i add a listing', 'input data', 'load data', 'register activity'],
         es: ['registrar actividad', 'apuntar visitas', 'donde apunto', 'como meto una captacion', 'cargar datos'] },
-      { en: 'Each agent logs their daily activity in the "Activity" sheet before 10:00 the following day.',
-        es: 'Cada agente apunta su actividad diaria en la hoja «Actividad» antes de las 10:00 del día siguiente.' },
+      { en: 'Each agent logs their activity in the "Activity" sheet during the day, and at the latest before 10:00 the following day.',
+        es: 'Cada agente apunta su actividad en la hoja «Actividad» a lo largo del día y, como tarde, antes de las 10:00 del día siguiente.' },
       { en: 'One row per agent and day. Days with no activity do not need to be logged.',
         es: 'Una fila por agente y día. Los días sin actividad no hace falta apuntarlos.' },
       { en: '"Activity" sheet (link on your office\'s intranet).',
@@ -684,12 +684,17 @@
     g.what = { en: 'Yes, at night, and only new words for things it already knows: a new word is used on its own only if three different people asked that way and the test questions still pass; anything else goes to a person.', es: 'Sí, por la noche, y solo palabras nuevas para cosas que ya sabe: una palabra nueva solo se usa sola si la escribieron tres personas distintas y las preguntas de prueba siguen pasando; lo demás lo revisa una persona.' };
     g.how = { en: 'See "What happens to my questions" for what is saved and for how long.', es: 'Mira «Qué pasa con mis preguntas» para saber qué se guarda y cuánto tiempo.' };
     const s = window.BRISI_KB.find(x => x.id === 'gen_security');
-    s.how = { en: 'The figures never leave Google. The only exception is the nightly learning: the questions Brisi could not answer are stored anonymised (no names, emails or long numbers) and sent to an AI, which costs a few cents to a few dollars a month. Those questions are deleted after 30 days.',
-              es: 'Las cifras nunca salen de Google. La única excepción es el aprendizaje nocturno: las preguntas que Brisi no supo responder se guardan anonimizadas (sin nombres, correos ni números largos) y se envían a una IA, lo que cuesta de unos céntimos a unos pocos dólares al mes. Esas preguntas se borran a los 30 días.' };
+    s.how = { en: 'The figures never leave Google. The only exception is the nightly learning: the questions Brisi could not answer, or whose answer you rejected with "Not this", are stored with the personal data it recognises removed and sent to an AI, which costs a few cents to a few dollars a month. Those questions are deleted after 30 days.',
+              es: 'Las cifras nunca salen de Google. La única excepción es el aprendizaje nocturno: las preguntas que Brisi no supo responder, o cuya respuesta rechazaste con «No es esto», se guardan sin los datos personales que reconoce y se envían a una IA, lo que cuesta de unos céntimos a unos pocos dólares al mes. Esas preguntas se borran a los 30 días.' };
     const c = window.BRISI_KB.find(x => x.id === 'gen_chat_privacy');
     c.terms.en.push('does brisi learn', 'how does brisi learn', 'is my question saved'); c.terms.es.push('brisi aprende', 'como aprende brisi', 'se guarda mi pregunta');
-    c.how = { en: 'Brisi learns from the questions it could not answer: when it is not sure, or you press "Not this", the question is saved WITHOUT your name or email (names of agents and offices, emails and long numbers are removed). At night an AI reviews them and can only teach Brisi new words for things it already knows; a person reviews anything else. Those questions are deleted after 30 days. Nothing else is stored, and the conversation disappears when you reload the page.',
-              es: 'Brisi aprende de las preguntas que no supo responder: cuando no está seguro, o pulsas «No es esto», la pregunta se guarda SIN tu nombre ni tu correo (se quitan nombres de agentes y oficinas, correos y números largos). Por la noche una IA las revisa y solo puede enseñar a Brisi palabras nuevas para cosas que ya sabe; lo demás lo revisa una persona. Esas preguntas se borran a los 30 días. No se guarda nada más, y la conversación desaparece al recargar la página.' };
+    c.what = { en: 'Brisi understands your questions in your browser and only asks the server for the figures, with your permissions. The exception: a question it could not answer, or whose answer you rejected, is saved to improve it.',
+               es: 'Brisi entiende tus preguntas en tu navegador y solo pide al servidor las cifras, con tus permisos. La excepción: una pregunta que no supo responder, o cuya respuesta rechazaste, se guarda para mejorar.' };
+    const b = window.BRISI_KB.find(x => x.id === 'gen_brisi');
+    b.how = { en: 'It answers with rules and a dictionary, inside your browser, not with generative AI. Only the questions it could not answer, or whose answer you rejected, are saved and reviewed by an AI at night: see "What happens to my questions".',
+              es: 'Responde con reglas y un diccionario, dentro de tu navegador, no con IA generativa. Solo las preguntas que no supo responder, o cuya respuesta rechazaste, se guardan y las revisa una IA por la noche: mira «Qué pasa con mis preguntas».' };
+    c.how = { en: 'Brisi learns from the questions it could not answer: when it is not sure, or you press "Not this", the question is saved without your name or email. Before saving it, Brisi removes what it recognises as personal (names, emails, phones, passwords, long numbers); it cannot recognise everything, so please don’t type personal data here. At night an AI reviews them and can only teach Brisi new words for things it already knows; a person reviews anything else. Those questions are deleted after 30 days. Nothing else is stored, and the conversation disappears when you reload the page.',
+              es: 'Brisi aprende de las preguntas que no supo responder: cuando no está seguro, o pulsas «No es esto», la pregunta se guarda sin tu nombre ni tu correo. Antes de guardarla, Brisi quita lo que reconoce como personal (nombres, correos, teléfonos, contraseñas, números largos); no puede reconocerlo todo, así que no escribas aquí datos personales. Por la noche una IA las revisa y solo puede enseñar a Brisi palabras nuevas para cosas que ya sabe; lo demás lo revisa una persona. Esas preguntas se borran a los 30 días. No se guarda nada más, y la conversación desaparece al recargar la página.' };
   }
 })();
 </script>

@@ -34,7 +34,7 @@ export default [
   ["management", "en", [
     ["how many offers did castillo get in the autumn", "figure one offers ent=Castillo [Autumn 2026 m=9,10,11] by=agent top=5"],
     ["and ensanche?", "figure one offers ent=Ensanche [Autumn 2026 m=9,10,11] by=agent top=5"],
-    ["who's the best agent there", "figure rank offers ent=Ensanche [2026 to date] by=agent top=5"],
+    ["who's the best agent there", "figure rank offers ent=Ensanche [Autumn 2026 m=9,10,11] by=agent top=5"],
   ]],
   ["management", "en", [
     ["irene castro fees this year", "figure one fees ent=Irene Castro [2026 to date] by=agent top=5"],
@@ -44,8 +44,8 @@ export default [
   ]],
   ["management", "en", [
     ["leads in the last fortnight", "figure one leads [last 14 days 2026-12-16..2026-12-29] by=agent top=5"],
-    ["and the fortnight before that?", "unsure"],
-    ["visits for the same period", "figure one visits [last 14 days 2026-12-16..2026-12-29] by=agent top=5"],
+    ["and the fortnight before that?", "figure one leads [2 Dec 2026 – 15 Dec 2026 2026-12-02..2026-12-15] by=agent top=5"],
+    ["visits for the same period", "figure one visits [2 Dec 2026 – 15 Dec 2026 2026-12-02..2026-12-15] by=agent top=5"],
   ]],
   ["management", "en", [
     ["best month for fees in 2025", "figure best fees [2025] by=agent top=5"],
@@ -97,7 +97,7 @@ export default [
   ["management", "en", [
     ["monthly fees trend this year", "figure trend fees [2026 to date] by=agent top=5"],
     ["and last year's trend", "figure trend fees [2025] by=agent top=5"],
-    ["what was the best month", "figure best fees [2026 to date] by=agent top=5"],
+    ["what was the best month", "figure best fees [2025] by=agent top=5"],
   ]],
   ["management", "en", [
     ["how many visits did diego molina do in september", "figure one visits ent=Diego Molina [September 2026 m=9] by=agent top=5"],
@@ -123,7 +123,7 @@ export default [
   ["management", "en", [
     ["fees between 1st march and 30th april", "figure one fees [1 Mar 2026 – 30 Apr 2026 2026-03-01..2026-04-30] by=agent top=5"],
     ["and the same period last year", "figure one fees [1 Mar 2025 – 30 Apr 2025 2025-03-01..2025-04-30] by=agent top=5"],
-    ["what's the difference", "kb diff_val_list"],
+    ["what's the difference", "figure pvs fees [1 Mar 2025 – 30 Apr 2025 2025-03-01..2025-04-30] vs[1 Mar 2026 – 30 Apr 2026] by=agent top=5 agg=diff"],
   ]],
   ["management", "en", [
     ["lola garrido", "figure overview - ent=Lola Garrido [2026 to date] by=agent top=5"],
@@ -184,7 +184,7 @@ export default [
   ]],
   ["management", "en", [
     ["which office won the year on fees", "figure rank fees [2026 to date] by=office top=30"],
-    ["how many enquiries came in over christmas", "figure one leads [Christmas 2026 (24 Dec 2026 – 1 Jan 2027) 2026-12-24..2026-12-29] by=agent top=5"],
+    ["how many enquiries came in over christmas", "figure one leads [Christmas 2026 (24 Dec 2026 – 29 Dec 2026, so far) 2026-12-24..2026-12-29] by=agent top=5"],
     ["viewings since the 1st of this month", "figure one visits [December 2026 m=12] by=agent top=5"],
     ["fees since 1 july", "figure one fees [since 1 Jul 2026 2026-07-01..2026-12-29] by=agent top=5"],
     ["closings since easter", "figure one closings [since Easter 2026 (3 Apr 2026) 2026-04-03..2026-12-29] by=agent top=5"],
@@ -223,11 +223,11 @@ export default [
     ["what was our worst month for closings in 2026", "figure best closings [2026] by=agent top=5"],
   ]],
   ["management", "en", [
-    ["how many agents do we have", "kb gen_offices"],
+    ["how many agents do we have", "info"],
     ["how many offices are there", "kb gen_offices"],
     ["which agents work in alameda", "info"],
     ["who's the manager at puerto", "info"],
-    ["what's the target for this year", "kb gen_ly"],
+    ["what's the target for this year", "kb proc_targets"],
     ["forecast fees for january", "unsure"],
   ]],
   ["management", "en", [
@@ -315,7 +315,7 @@ export default [
   ["ribera.manager", "en", [
     ["elsa medina visits last month", "figure one visits ent=Elsa Medina [November 2026 m=11] by=agent top=5"],
     ["and the month before", "figure one visits ent=Elsa Medina [October 2026 m=10] by=agent top=5"],
-    ["is she trending up?", "unsure"],
+    ["is she trending up?", "figure trend visits ent=Elsa Medina [October 2026 m=10] by=agent top=5"],
   ]],
   ["ribera.manager", "en", [
     ["how does ribera rank among the offices", "deny"],
@@ -345,8 +345,8 @@ export default [
   ]],
   ["ribera.manager", "en", [
     ["office leads trend 2026", "figure trend leads [2026] by=office top=30"],
-    ["best month?", "figure best leads [2026 to date] by=agent top=5"],
-    ["and worst?", "figure best leads [2026 to date] by=agent low top=5"],
+    ["best month?", "figure best leads [2026] by=agent top=5"],
+    ["and worst?", "figure best leads [2026] by=agent low top=5"],
   ]],
   ["ribera.manager", "en", [
     ["how many offers did my team get last fortnight", "figure one offers [last 14 days 2026-12-16..2026-12-29] by=agent top=5"],
@@ -356,7 +356,7 @@ export default [
   ["ribera.manager", "en", [
     ["compare all my agents on visits ytd", "figure rank visits [2026 to date] by=agent top=30"],
     ["now on fees", "figure rank fees [2026 to date] by=agent top=30"],
-    ["and who has improved the most vs 2025", "kb rk_growth"],
+    ["and who has improved the most vs 2025", "figure set fees ent=Noa Ferrer+Bruno Lozano+Elsa Medina+Iker Urrutia+Julia Ortega [2026 to date] by=agent top=5 agg=grow"],
   ]],
   ["ribera.manager", "en", [
     ["what did the whole company bill this year", "figure one fees [2026 to date] by=agent top=5"],
@@ -391,7 +391,7 @@ export default [
     ["fees for the week ending 27 december", "figure one fees [week ending 27 Dec 2026 2026-12-21..2026-12-27] by=agent top=5"],
     ["closings h1 2026 for ribera", "figure one closings ent=Ribera [H1 2026 m=1,2,3,4,5,6] by=agent top=5"],
     ["avg fee ribera last quarter", "figure one avg_fee ent=Ribera [Q3 2026 (Jul–Sep) m=7,8,9] by=agent top=5"],
-    ["how many agents are in my office", "kb gen_offices"],
+    ["how many agents are in my office", "info"],
     ["can I see other offices", "kb gen_offices"],
   ]],
   ["ribera.manager", "en", [
@@ -403,7 +403,7 @@ export default [
     ["how did we do over thanksgiving week", "figure overview - [Thanksgiving week 2026 (23 Nov 2026 – 29 Nov 2026) 2026-11-23..2026-11-29] by=agent top=5"],
   ]],
   ["ribera.manager", "en", [
-    ["visits in the run up to christmas", "figure one visits [Christmas 2026 (24 Dec 2026 – 1 Jan 2027) 2026-12-24..2026-12-29] by=agent top=5"],
+    ["visits in the run up to christmas", "figure one visits [Run-up to Christmas 2026 (1 Dec 2026 – 23 Dec 2026) 2026-12-01..2026-12-23] by=agent top=5"],
     ["fees in the last 4 weeks", "figure one fees [last 4 weeks 2026-12-02..2026-12-29] by=agent top=5"],
   ]],
   ["puerto.manager", "en", [
@@ -488,8 +488,8 @@ export default [
     ["and in total since summer", "figure one visits [since Summer 2026 (1 Jun 2026) 2026-06-01..2026-12-29] by=agent top=5"],
   ]],
   ["noa.ferrer", "en", [
-    ["where do i rank in the office for fees", "kb gen_offices"],
-    ["and in the company", "kb gen_average"],
+    ["where do i rank in the office for fees", "deny"],
+    ["and in the company", "deny"],
     ["who's above me", "deny"],
   ]],
   ["noa.ferrer", "en", [
@@ -542,7 +542,7 @@ export default [
     ["my fees yesterday", "figure one fees [yesterday 2026-12-28..2026-12-28] by=agent top=5"],
     ["did i close anything today", "figure one closings [today 2026-12-29..2026-12-29] by=agent top=5"],
     ["my ytd fees vs last ytd", "figure one fees [2026 to date] by=agent top=5"],
-    ["how many leads did i get over christmas", "figure one leads [Christmas 2026 (24 Dec 2026 – 1 Jan 2027) 2026-12-24..2026-12-29] by=agent top=5"],
+    ["how many leads did i get over christmas", "figure one leads [Christmas 2026 (24 Dec 2026 – 29 Dec 2026, so far) 2026-12-24..2026-12-29] by=agent top=5"],
     ["my valuations in h2", "figure one valuations [H2 2026 m=7,8,9,10,11,12] by=agent top=5"],
   ]],
   ["noa.ferrer", "en", [
@@ -619,8 +619,8 @@ export default [
   ]],
   ["lucia.navarro", "en", [
     ["my closings last 12 months", "figure one closings [last 12 months 2025-12-30..2026-12-29] by=agent top=5"],
-    ["and the 12 months before", "kb ev_tab"],
-    ["difference?", "info"],
+    ["and the 12 months before", "figure one closings [30 Dec 2024 – 29 Dec 2025 2024-12-30..2025-12-29] by=agent top=5"],
+    ["difference?", "figure pvs closings [30 Dec 2024 – 29 Dec 2025 2024-12-30..2025-12-29] vs[last 12 months] by=agent top=5 agg=diff"],
   ]],
   ["lucia.navarro", "en", [
     ["what's centro's total this year", "deny"],
@@ -629,8 +629,8 @@ export default [
   ["lucia.navarro", "en", [
     ["what have i billed ytd", "figure one fees [2026 to date] by=agent top=5"],
     ["how many sales have i made this month", "figure one closings [December 2026 m=12] by=agent top=5"],
-    ["my avg fee", "figure one avg_fee [2026 to date] by=agent top=5"],
-    ["whats my conversion like", "figure one conversion [2026 to date] by=agent top=5"],
+    ["my avg fee", "figure one avg_fee [December 2026 m=12] by=agent top=5"],
+    ["whats my conversion like", "figure one conversion [December 2026 m=12] by=agent top=5"],
     ["my listing ratio 2026", "figure one listing_rate [2026] by=agent top=5"],
     ["how many viewings last fortnight", "figure one visits [last 14 days 2026-12-16..2026-12-29] by=agent top=5"],
   ]],
@@ -667,7 +667,7 @@ export default [
     ["cierres en 2T 25", "figure one closings [T2 2025 (abr–jun) m=4,5,6] by=agent top=5"],
     ["visitas oy", "figure one visits [hoy 2026-12-29..2026-12-29] by=agent top=5"],
     ["cuantas visitas ai oy", "figure one visits [hoy 2026-12-29..2026-12-29] by=agent top=5"],
-    ["honorarios en navidades", "figure one fees [Navidad 2026 (24 dic 2026 – 6 ene 2027) 2026-12-24..2026-12-29] by=agent top=5"],
+    ["honorarios en navidades", "figure one fees [Navidad 2026 (24 dic 2026 – 29 dic 2026, en curso) 2026-12-24..2026-12-29] by=agent top=5"],
     ["visitas del 24 al 31 de diciembre de 2025", "figure one visits [24 dic 2025 – 31 dic 2025 2025-12-24..2025-12-31] by=agent top=5"],
     ["honorarios el día de reyes", "figure one fees [Reyes 2026 (6 ene 2026) 2026-01-06..2026-01-06] by=agent top=5"],
     ["facturacion 6 de enero", "figure one fees [6 ene 2026 2026-01-06..2026-01-06] by=agent top=5"],
@@ -717,14 +717,14 @@ export default [
     ["mis visitas de octubre", "figure one visits [octubre 2026 m=10] by=agent top=5"],
     ["¿y noviembre?", "figure one visits [noviembre 2026 m=11] by=agent top=5"],
     ["¿y diciembre?", "figure one visits [diciembre 2026 m=12] by=agent top=5"],
-    ["¿cuál ha sido el mejor de los tres?", "unsure"],
-    ["captaciones del trimestre", "figure one listings [2026 hasta hoy] by=agent top=5 UNKNOWN"],
-    ["¿y del anterior?", "figure one listings [2025] by=agent top=5"],
-    ["¿y valoraciones?", "figure one valuations [2025] by=agent top=5"],
-    ["¿y la tasa?", "figure one listing_rate [2025] by=agent top=5"],
+    ["¿cuál ha sido el mejor de los tres?", "figure set visits [diciembre 2026 m=12] by=agent top=5 agg=win"],
+    ["captaciones del trimestre", "figure one listings [T4 2026 (oct–dic) m=10,11,12] by=agent top=5"],
+    ["¿y del anterior?", "figure one listings [T3 2026 (jul–sep) m=7,8,9] by=agent top=5"],
+    ["¿y valoraciones?", "figure one valuations [T3 2026 (jul–sep) m=7,8,9] by=agent top=5"],
+    ["¿y la tasa?", "figure one listing_rate [T3 2026 (jul–sep) m=7,8,9] by=agent top=5"],
     ["cuántos cierres hice en agosto", "figure one closings [agosto 2026 m=8] by=agent top=5"],
     ["¿y en agosto del año pasado?", "figure one closings [agosto 2025 m=8] by=agent top=5"],
-    ["¿por qué tan pocos?", "kb ev_partial"],
+    ["¿por qué tan pocos?", "info"],
     ["mis ofertas desde el 1 de septiembre", "figure one offers [desde el 1 sep 2026 2026-09-01..2026-12-29] by=agent top=5"],
     ["¿y cuántas acabaron en cierre?", "figure one closings [desde el 1 sep 2026 2026-09-01..2026-12-29] by=agent top=5"],
     ["dame mis datos de la semana pasada", "unsure"],
@@ -769,7 +769,7 @@ export default [
     ["honorarios de Sofía en septiembre", "figure one fees ent=Sofía Herrera [septiembre 2026 m=9] by=agent top=5"],
     ["cómo va la facturación mes a mes este año", "figure trend fees [2026 hasta hoy] by=agent top=5"],
     ["evolución de los cierres en 2025", "figure trend closings [2025] by=agent top=5"],
-    ["facturacion en navidad", "figure one fees [Navidad 2026 (24 dic 2026 – 6 ene 2027) 2026-12-24..2026-12-29] by=agent top=5"],
+    ["facturacion en navidad", "figure one fees [Navidad 2026 (24 dic 2026 – 29 dic 2026, en curso) 2026-12-24..2026-12-29] by=agent top=5"],
     ["cuántas visitas hubo en semana santa de 2025", "figure one visits [Semana Santa 2025 (13 abr 2025 – 20 abr 2025) 2025-04-13..2025-04-20] by=agent top=5"],
     ["cierres en el puente de diciembre", "figure one closings [6 dic 2026 – 8 dic 2026 2026-12-06..2026-12-08] by=agent top=5"],
     ["cuánto facturamos el verano pasado", "figure one fees [verano 2026 m=6,7,8] by=agent top=5"],
@@ -849,11 +849,11 @@ export default [
     ["y Celia Vidal?", "figure one fees ent=Celia Vidal [desde marzo 2026 2026-03-01..2026-12-29] by=agent top=5"],
     ["¿y ella en ofertas?", "figure one offers ent=Celia Vidal [desde marzo 2026 2026-03-01..2026-12-29] by=agent top=5"],
     ["qué oficina tuvo menos visitas en agosto", "figure rank visits [agosto 2026 m=8] by=office low top=30"],
-    ["y cuántas fueron?", "unsure"],
+    ["y cuántas fueron?", "figure pick visits [agosto 2026 m=8] by=office low top=30 pick=1"],
     ["y la que más?", "figure rank visits [agosto 2026 m=8] by=office top=30"],
     ["valoraciones del 1 al 20 de diciembre", "figure one valuations [1 dic 2026 – 20 dic 2026 2026-12-01..2026-12-20] by=agent top=5"],
     ["y del mismo periodo de 2025?", "figure one valuations [1 dic 2025 – 20 dic 2025 2025-12-01..2025-12-20] by=agent top=5"],
-    ["y por oficinas?", "figure rank valuations [1 dic 2025 – 20 dic 2025 2025-12-01..2025-12-20] by=office top=5"],
+    ["y por oficinas?", "figure rank valuations [1 dic 2025 – 20 dic 2025 2025-12-01..2025-12-20] by=office top=30"],
     ["tasa de captación de Ribera este año", "figure one listing_rate ent=Ribera [2026 hasta hoy] by=agent top=5"],
     ["y la de Puerto?", "figure one listing_rate ent=Puerto [2026 hasta hoy] by=agent top=5"],
     ["y la de toda la empresa?", "kb res_filters"],
@@ -864,7 +864,7 @@ export default [
     ["leads de octubre", "figure one leads [octubre 2026 m=10] by=agent top=5"],
     ["y de noviembre", "figure one leads [noviembre 2026 m=11] by=agent top=5"],
     ["y diciembre", "figure one leads [diciembre 2026 m=12] by=agent top=5"],
-    ["suma los tres", "unsure"],
+    ["suma los tres", "figure set leads [diciembre 2026 m=12] by=agent top=5 agg=sum"],
     ["cuánto facturó Bruno Lozano el trimestre pasado", "figure one fees ent=Bruno Lozano [T3 2026 (jul–sep) m=7,8,9] by=agent top=5"],
     ["¿y él este trimestre?", "figure one fees ent=Bruno Lozano [T4 2026 (oct–dic) m=10,11,12] by=agent top=5"],
     ["¿y comparado con Elsa Medina?", "figure vs fees ent=Bruno Lozano+Elsa Medina [T4 2026 (oct–dic) m=10,11,12] by=agent top=5"],
@@ -895,7 +895,7 @@ export default [
     ["ofertas de Ensanche este mes", "figure one offers ent=Ensanche [diciembre 2026 m=12] by=agent top=5"],
     ["¿y Castillo?", "figure one offers ent=Castillo [diciembre 2026 m=12] by=agent top=5"],
     ["¿y Alameda?", "figure one offers ent=Alameda [diciembre 2026 m=12] by=agent top=5"],
-    ["¿cuál va mejor?", "figure vs offers ent=Castillo+Alameda [diciembre 2026 m=12] by=agent top=5 agg=win"],
+    ["¿cuál va mejor?", "figure set offers ent=Ensanche+Castillo+Alameda [diciembre 2026 m=12] by=agent top=5 agg=win"],
   ]],
   ["management", "es", [
     ["visitas de la primera quincena de noviembre", "figure one visits [1.ª quincena de noviembre 2026 2026-11-01..2026-11-15] by=agent top=5"],
@@ -986,10 +986,10 @@ export default [
     ["¿y de hace dos semanas?", "figure one leads [semana del 14 dic 2026 2026-12-14..2026-12-20] by=agent top=5"],
     ["evolución de mis honorarios", "figure trend fees [2026 hasta hoy] by=agent top=5"],
     ["¿y en 2024?", "figure trend fees [2024] by=agent top=5"],
-    ["¿cuál fue mi mejor mes?", "figure best fees [2026 hasta hoy] by=agent top=5"],
+    ["¿cuál fue mi mejor mes?", "figure best fees [2024] by=agent top=5"],
     ["cuánto facturó Julia Ortega", "deny"],
     ["¿y Bruno?", "deny"],
-    ["¿y yo?", "kb gen_not_here"],
+    ["¿y yo?", "figure one fees [2024] by=agent top=5"],
     ["mis valoraciones en noviembre", "figure one valuations [noviembre 2026 m=11] by=agent top=5"],
     ["¿y captaciones?", "figure one listings [noviembre 2026 m=11] by=agent top=5"],
     ["¿qué tasa me sale?", "figure one listing_rate [noviembre 2026 m=11] by=agent top=5"],
@@ -998,7 +998,7 @@ export default [
     ["¿y mayo?", "figure one listings [mayo 2026 m=5] by=agent top=5"],
     ["¿y en total en primavera?", "figure one listings [primavera 2026 m=3,4,5] by=agent top=5"],
     ["mis visitas del 1 al 15 de diciembre", "figure one visits [1 dic 2026 – 15 dic 2026 2026-12-01..2026-12-15] by=agent top=5"],
-    ["y del 16 al 29?", "unsure"],
+    ["y del 16 al 29?", "figure one visits [16 dic 2026 – 29 dic 2026 2026-12-16..2026-12-29] by=agent top=5"],
   ]],
   ["puerto.manager", "es", [
     ["cuanto llevamos facturado en puerto este año", "figure one fees ent=Puerto [2026 hasta hoy] by=agent top=5"],
@@ -1006,7 +1006,7 @@ export default [
     ["visitas de alba zamora este mes", "figure one visits ent=Alba Zamora [diciembre 2026 m=12] by=agent top=5"],
     ["rubén toledo cuántas captaciones lleva", "figure one listings ent=Rubén Toledo [2026 hasta hoy] by=agent top=5"],
     ["oscar benitez honorarios 2025", "figure one fees ent=Óscar Benítez [2025] by=agent top=5"],
-    ["quién es el que menos factura de mi oficina", "figure rank fees [2026 hasta hoy] by=agent low top=5"],
+    ["quién es el que menos factura de mi oficina", "figure rank fees [2025] by=agent low top=5"],
     ["ranking de captaciones de mi oficina en el T4", "figure rank listings [T4 2026 (oct–dic) m=10,11,12] by=agent top=5"],
     ["facturación de laura en noviembre", "figure one fees ent=Laura Carmona [noviembre 2026 m=11] by=agent top=5"],
     ["cuantas valoraciones hizo pablo la semana pasada", "figure one valuations ent=Pablo Esteban [semana pasada 2026-12-21..2026-12-27] by=agent top=5"],
@@ -1054,7 +1054,7 @@ export default [
     ["¿y hoy?", "figure one visits [hoy 2026-12-29..2026-12-29] by=agent top=5"],
     ["ranking de puerto por ofertas en noviembre", "figure rank offers ent=Puerto [noviembre 2026 m=11] by=agent top=5"],
     ["solo los 2 primeros", "figure rank offers ent=Puerto [noviembre 2026 m=11] by=agent top=2"],
-    ["¿y el último cuántas?", "kb rk_worst"],
+    ["¿y el último cuántas?", "figure pick offers [noviembre 2026 m=11] by=agent top=2 pick=last"],
     ["honorarios de Óscar en el T1", "figure one fees ent=Óscar Benítez [T1 2026 (ene–mar) m=1,2,3] by=agent top=5"],
     ["¿y en el T2?", "figure one fees ent=Óscar Benítez [T2 2026 (abr–jun) m=4,5,6] by=agent top=5"],
     ["¿y en el T3?", "figure one fees ent=Óscar Benítez [T3 2026 (jul–sep) m=7,8,9] by=agent top=5"],
@@ -1113,7 +1113,7 @@ export default [
     ["¿y el año pasado?", "figure vs fees ent=Noa Ferrer+Bruno Lozano [2025] by=agent top=5"],
     ["ranking de mi equipo por cierres en 2025", "figure rank closings [2025] by=agent top=5"],
     ["¿y en 2026?", "figure rank closings [2026] by=agent top=5"],
-    ["¿quién ha subido más?", "kb rk_growth"],
+    ["¿quién ha subido más?", "figure set closings ent=Noa Ferrer+Bruno Lozano+Elsa Medina+Iker Urrutia+Julia Ortega [2026] by=agent top=5 agg=grow"],
     ["visitas de mi oficina la semana pasada", "figure one visits [semana pasada 2026-12-21..2026-12-27] by=agent top=5"],
     ["¿y esta?", "figure one visits [esta semana 2026-12-28..2026-12-29] by=agent top=5"],
     ["¿quién lleva más?", "figure rank visits [esta semana 2026-12-28..2026-12-29] by=agent top=5"],

@@ -27,7 +27,7 @@ function cleanParams_(p) {
   var y = Math.floor(Number(p.year));
   var ms = Array.isArray(p.months) ? p.months.slice(0, 24).map(Number).filter(function (m, i, a) { return m >= 1 && m <= 12 && Math.floor(m) === m && a.indexOf(m) === i; }) : null;
   var id = function (v) { return typeof v === 'string' && v.length <= 40 ? v : null; };
-  var out = { year: y >= 2000 && y <= 2100 ? y : null, months: ms && ms.length ? ms : null, from: iso(p.from), to: iso(p.to),
+  var out = { year: y >= 2000 && y <= 2100 ? y : null, months: ms && ms.length ? ms : null, from: iso(p.from), to: iso(p.to), lyFrom: iso(p.lyFrom), lyTo: iso(p.lyTo),
     office: id(p.office), agent: id(p.agent), by: p.by === 'office' ? 'office' : 'agent' };
   if (p.metric != null) out.metric = String(p.metric);
   if (p.cal === true) out.cal = true;                              // a holiday or a date: compare with the same calendar date last year
@@ -131,6 +131,8 @@ function aggregate_(data, range, scope) {
 /** Summary: every figure for the period and for the same period of the previous year. */
 function summary_(data, p, scope, today) {
   var r = periodRange_(p, today), ly = previousYearRange_(r, p.cal);
+  // A movable feast (Easter, Black Friday) is compared with the same feast last year, wherever it fell: the browser names those dates
+  if (p.lyFrom && p.lyTo && p.lyFrom <= p.lyTo && p.lyTo < r.from) ly = { from: p.lyFrom, to: p.lyTo, months: null };
   return { from: r.from, to: r.to, future: r.future, totals: aggregate_(data, r, scope), totals_ly: lastYearTotals_(data, ly, scope) };
 }
 
