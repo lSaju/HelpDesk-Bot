@@ -46,7 +46,7 @@ Un asistente **determinista** que se integra en la app con cuatro `include` y re
 | | Brisi | Chatbot con IA generativa |
 |---|---|---|
 | Dónde se procesa la pregunta | En el navegador del usuario | En el servidor del proveedor |
-| Datos que salen de Google Workspace | Ninguno (con el aprendizaje nocturno opcional: solo preguntas sin respuesta, anonimizadas) | La pregunta y el contexto |
+| Datos que salen de Google Workspace | Ninguno (con el aprendizaje nocturno opcional, desactivado: solo las preguntas que no supo responder o cuya respuesta se rechazó, sin los datos personales que reconoce) | La pregunta y el contexto |
 | Coste | 0 € (cuotas gratuitas de Apps Script) | Por uso |
 | Cifras | Las mismas funciones que las pantallas | Riesgo de inventar |
 | Mantenimiento | Fichas y expresiones regulares legibles | Prompts y evaluación |
@@ -57,7 +57,7 @@ Es menos flexible que un modelo de lenguaje, pero es **predecible, auditable y c
 **Opcional, no activado: podría aprender cada noche.** Con `LEARN_ENABLED`, las preguntas que Brisi no supo responder se guardan anonimizadas y,
 por la noche, una petición a Claude propone palabras nuevas para cosas que Brisi ya sabe («pisos colocados» → cierres). La IA no
 recibe herramientas ni datos; cada propuesta se valida en código y solo se aplica sola cuando no puede cambiar lo que ya funcionaba.
-Coste: una petición por noche con, como mucho, 40 preguntas cortas y anonimizadas (`LEARN_MAX_QUESTIONS`); con el modelo por defecto (el más pequeño) suelen ser céntimos al mes, y menos de unos 20 USD incluso en el peor caso con el más grande (consulta la lista de precios vigente antes de activarlo). Ver [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md).
+Coste: normalmente una petición por noche con, como mucho, 40 preguntas cortas y anonimizadas (`LEARN_MAX_QUESTIONS`); con el modelo por defecto (el más pequeño) suelen ser céntimos al mes, y menos de unos 20 USD incluso en el peor caso con un modelo Opus (consulta la lista de precios vigente antes de activarlo). Ver [docs/es/APRENDIZAJE.md](docs/es/APRENDIZAJE.md).
 **No está activado ni en este repositorio ni en la demo: no hay ninguna clave ni cuenta conectada. Se incluye como opción preparada y documentada.**
 
 ---

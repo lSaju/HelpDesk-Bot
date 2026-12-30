@@ -299,6 +299,20 @@ test('email: subject on one line (no header injection), control characters remov
   assert.ok(!/[\r\n\u2028\u0000]/.test(m.subject), JSON.stringify(m.subject));
   assert.match(m.subject, /«hello Bcc: victim@x\[\.\]example there»/);
 });
+test('email: links written in other ways are defanged too, and ordinary text is not touched', () => {
+  const out = x => { S.X = x; return run("sanitizeReport_({ q: 'q', answer: X }, { email: 'a@b.example', name: 'A', level: 'ALL' }, 'w').answer"); };
+  for (const x of ['\uff48\uff54\uff54\uff50\uff53://evil.com', 'evil\u3002com', 'evil\uff0ecom', 'evil\uff61com', 'http:evil.com', 'https:\\\\evil.com']) assert.ok(!/evil[.\u3002\uff0e\uff61]com|https?:[^\]]/.test(out(x)), x + ' → ' + out(x));
+  for (const x of ['tg://resolve', 'zoommtg://x', 'ms-msdt:/id', 'skype:user', 'callto:123']) assert.ok(/\[:\]/.test(out(x)), x + ' → ' + out(x));
+  assert.equal(out('\\\\server\\share'), '[\\\\]server\\share');
+  for (const x of ['Cierres: 12 a las 10:30', 'Tasa: 3,7 %', '1.234,50 € · 2ª oficina', 'nota: ok']) assert.equal(out(x), x);
+});
+test('email: the shared demo user cannot send any', () => {
+  as('noa.ferrer@brisahomes.example');
+  run("BRISI_CONFIG.DEMO_USER_EMAIL = 'noa.ferrer@brisahomes.example'; getConfig_.memo = null;");
+  const n = S.__SHIM.sent.length, e = run("sendBrisiReport({ q: 'hello' })").error;
+  run("BRISI_CONFIG.DEMO_USER_EMAIL = ''; getConfig_.memo = null;");
+  assert.equal(e, 'NOT_CONFIGURED'); assert.equal(S.__SHIM.sent.length, n);
+});
 test('email: a failed send does not use up the quota; errors are codes', () => {
   as('noa.ferrer@brisahomes.example');
   S.REP = { q: 'why?' };
@@ -864,6 +878,57 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const before = L.__SHIM.fetched.length, res = r('nightlyLearn({ triggerUid: "t1" })');
     assert.equal(calls, 2); assert.ok(!res.error, JSON.stringify(res)); assert.equal(L.__SHIM.fetched.length, before + 2);
   });
+  test('anonymiser (round 4): names after "me llamo", next to a verb, in capitals or before a comma; written-out e-mails; long passwords; plates', () => {
+    L.__K = r('learnKnownWords_()');
+    const an = q => { L.__Q = q; return r("anonymiseQuestion_(__Q, loadData_({ level: 'ALL' }), __K)"); };
+    const gone = [
+      ['me llamo juan perez', 'juan|perez'], ['my name is john doe', 'john|doe'], ['soy ana, cuantas visitas tengo', 'ana'], ['mi nombre es fulgencio', 'fulgencio'],
+      ['cuanto vendio ANA PEREZ', 'ana|perez'], ['smith sold how many', 'smith'], ['What did Kowalski sell in March', 'kowalski'], ['cuanto facturo zutanez este mes', 'zutanez'],
+      ['Juan cuantas visitas', 'juan'], ['JUAN GARCIA cuantas visitas', 'juan|garcia'], ['visitas de pedro, ana y luis', 'pedro|ana|luis'], ['cliente juan-perez', 'juan|perez'], ["ventas de O'Connor", 'connor'],
+      ['la clave del portal es perro99', 'perro'], ['la clave wifi es Mi Perro Toby', 'perro|toby'], ['password "correct horse battery"', 'horse|battery'], ['pass hunter2', 'hunter'], ['apikey=sk-live_51Habc', 'live|habc'],
+      ['usuario jgarcia contraseña 1234', 'jgarcia|1234'], ['secret: s3cr3tValue', 's3cr3t'],
+      ['escribe a juan arroba gmail punto com', 'juan|gmail'], ['juan (at) gmail (dot) com', 'juan|gmail'], ['juan.perez\uff20gmail.com', 'juan|gmail'], ['contacto juan@localhost', 'juan|localhost'],
+      ['matricula 1234BCD', '1234|bcd'], ['mi dni es 12345678Z', '1234'], ['el piso de calle alcala 45', 'alcala|45'], ['ventas de \u0141ukasz', 'ukasz'],
+    ];
+    for (const [q, bad] of gone) { const out = an(q); assert.ok(!new RegExp(bad).test(out), q + ' → ' + out); }
+    // What is useful for learning stays
+    assert.equal(an('codigo de la puerta'), 'codigo de la puerta', 'one letter from Puerto, and not a name');
+    assert.equal(an('cuantos pisos colocados llevo este mes'), 'cuantos pisos colocados llevo este mes');
+    assert.equal(an('how many deals did we crush in 2025'), 'how many deals did we crush in 2025');
+    assert.equal(an('cual es la clave del mes'), 'cual es la clave del mes');
+  });
+  test('the guard: a phrase cannot contain a placeholder nor join the words around it', () => {
+    L.__CAT = r('learnCatalog_()');
+    const v = (phrase, q) => r(`validateProposal_({ action: 'rewrite', phrase: ${J(phrase)}, target: 'cierres', kb_id: '', confidence: 0.95, note: '' }, { question: ${J(q)}, lang: 'es', sightings: 5 }, __CAT, getConfig_())`);
+    assert.equal(v('colocados de name', 'pisos colocados de {name}').why, 'not_in_question');
+    assert.equal(v('secret', 'mi clave {secret}').why, 'not_in_question');
+    assert.equal(v('colocados este', 'pisos colocados {office} este mes').why, 'not_in_question');
+    assert.equal(v('pisos colocados', 'pisos colocados de {name}').ok, true);
+  });
+  test('nightly run: the fallback parameter only goes to models that have one', () => {
+    const ask = model => { L.__SHIM.fetch = () => ({ code: 200, body: J({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"proposals":[]}' }] }) });
+      r(`askClaude_('k', Object.assign({}, getConfig_(), { LEARN_MODEL: '${model}' }), { words: ['x'], cards: [] }, [{ id: 0, lang: 'es', kind: 'unsure', question: 'x' }])`);
+      const o = L.__SHIM.fetched.at(-1).opts; return [JSON.parse(o.payload).fallbacks, o.headers['anthropic-beta']]; };
+    assert.equal(J(ask('claude-haiku-5-5')), J([undefined, undefined]));
+    assert.equal(J(ask('claude-opus-5-5')), J(['default', 'server-side-fallback-2026-07-01']));
+  });
+  test('nightly run: a refusal is traced to its question; the others are learned from, and the lock is free while it waits', () => {
+    delete L.__SHIM.props.LEARN_LAST_RUN;
+    const sheet = tab('Brisi misses'); sheet.slice(1).forEach(x => { if (!x[5] || /^retry/.test(x[5])) x[5] = 'test'; });
+    const qs = ['homes we shifted', 'awful question', 'flats we moved', 'units we placed', 'doors we closed', 'keys we handed'];
+    qs.forEach((q, i) => sheet.push(['2026-06-15', 'en', 'unsure', q, 'ALL', '', 'p' + i]));
+    let calls = 0, locked = 0;
+    L.__SHIM.fetch = (u, o) => { calls++; const asked = JSON.parse(JSON.parse(o.payload).messages[0].content.replace(/^[^\n]*\n/, ''));
+      if (r("takeQuota_('probe', 999, 3600, 'x')") !== true) locked++;
+      return asked.some(q => /awful/.test(q.question)) ? { code: 200, body: J({ stop_reason: 'refusal', content: [], usage: { input_tokens: 10, output_tokens: 0 } }) }
+        : { code: 200, body: J({ stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 5 }, content: [{ type: 'text', text: J({ proposals: asked.map(q => ({ id: q.id, action: 'rewrite', phrase: q.question, target: 'closings', kb_id: '', confidence: 0.7, note: '' })) }) }] }) }; };
+    L.__SHIM.user = '';
+    const before = tab('Brisi learned').length, res = r('nightlyLearn({ triggerUid: "t1" })');
+    assert.equal(res.refused, 1, J(res)); assert.equal(res.error, ''); assert.equal(tab('Brisi learned').length, before + 5, J(res));
+    assert.ok(calls <= 14, String(calls)); assert.equal(locked, 0, 'quotas work during the request');
+    for (const q of qs) assert.match(String(tab('Brisi misses').find(x => x[3] === q)[5]), /awful/.test(q) ? /^refused / : /^2026-06-15$/, q);
+    tab('Brisi learned').splice(before);
+  });
   test('nightly run: a refusal or a broken answer stores nothing', () => {
     for (const bad of [reply({ stop_reason: 'refusal', content: [] }), reply({ content: [{ type: 'text', text: 'not json' }] }), () => ({ code: 529, body: '' })]) {
       delete L.__SHIM.props.LEARN_LAST_RUN;
@@ -913,7 +978,16 @@ for (const d of ['2027-01-01', '2027-01-05', '2027-03-02', '2028-02-29', '2026-1
     const W = client(L, NOA, 'en', day('2026-06-15'));
     W.PUBLIC_CONFIG.learning = true;
     const card = W.BRISI_KB.find(c => c.id === 'gen_chat_privacy');
-    assert.match(card.how.en, /WITHOUT your name/); assert.match(card.how.es, /SIN tu nombre/);
+    assert.match(card.how.en, /without your name/); assert.match(card.how.es, /sin tu nombre/);
+    assert.match(card.how.en, /cannot recognise everything/, 'best effort, not a promise');
+    // No card may say that questions stay in the browser while some are being stored
+    r('BRISI_CONFIG.LEARN_ENABLED = true; getConfig_.memo = null;');
+    const on = client(L, NOA, 'en', day('2026-06-15'));
+    for (const id of ['gen_chat_privacy', 'gen_brisi', 'gen_security']) {
+      const c = on.BRISI_KB.find(x => x.id === id), all = [c.what.en, c.what.es, c.how.en, c.how.es].join(' ');
+      assert.ok(!/stay in your browser|se quedan en tu navegador|does not send your questions|ni env[ií]a tus preguntas|Nothing is stored or sent|No se guarda ni se env/.test(all), id + ': ' + all);
+      assert.match(all, /rejected/); assert.match(all, /rechazaste/);
+    }
     const off = client(server(day('2026-06-15')), NOA, 'en', day('2026-06-15'));
     assert.match(off.BRISI_KB.find(c => c.id === 'gen_chat_privacy').how.en, /Nothing is stored/);
   });
