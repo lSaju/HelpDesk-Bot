@@ -632,7 +632,7 @@ const BETA_MGMT_EN = [
   ['visits this time last year', 'figure one visits from=2025-01-01 to=2025-10-15'], ['visits week of 14 september', 'figure one visits from=2026-09-14 to=2026-09-20'],
   ['visits from 1 september to today', 'figure one visits from=2026-09-01 to=2026-10-15'], ['fees mtd', 'figure one fees months=10'],
   ['visits since the start of the month', 'figure one visits months=10'], ['fees qtd', 'figure one fees months=10,11,12'], ['fees quarter to date', 'figure one fees months=10,11,12'],
-  ['visits excluding august', 'figure one visits unknown'], ['visits over easter', 'figure one visits from=2026-04-03 to=2026-04-06'], ['fees last financial year', 'figure one fees year=2025'],
+  ['visits excluding august', 'figure one visits label=2026_to_date_excluding_August months=1,2,3,4,5,6,7,9,10,11,12'], ['visits over easter', 'figure one visits from=2026-04-03 to=2026-04-06'], ['fees last financial year', 'figure one fees year=2025'],
   ['fees ytd', 'figure one fees kind=ytd'], ['visits between 2024 and 2025', 'figure one visits from=2024-01-01 to=2025-12-31'],
   // badly written
   ['feees this year', 'figure one fees'], ['vists yesturday', 'figure one visits kind=day'], ['leds last week', 'figure one leads'],
@@ -668,7 +668,7 @@ const BETA_MGMT_ES = [
   ['facturación desde principios de año hasta finales de marzo', 'figure one fees months=1,2,3'], ['cierres del año entero', 'figure one closings'],
   ['visitas de 2023 a 2025', 'figure one visits from=2023-01-01 to=2025-12-31'], ['facturación de lo que llevamos de mes', 'figure one fees months=10'],
   ['visitas desde principios de mes', 'figure one visits months=10'], ['honorarios de lo que va de trimestre', 'figure one fees months=10,11,12'],
-  ['visitas sin contar agosto', 'figure one visits unknown'], ['visitas en semana santa', 'figure one visits from=2026-03-29 to=2026-04-05'], ['visitas del puente de diciembre', 'figure one visits from=2025-12-06 to=2025-12-08'],
+  ['visitas sin contar agosto', 'figure one visits label=2026_hasta_hoy_sin_agosto months=1,2,3,4,5,6,7,9,10,11,12'], ['visitas en semana santa', 'figure one visits from=2026-03-29 to=2026-04-05'], ['visitas del puente de diciembre', 'figure one visits from=2025-12-06 to=2025-12-08'],
   ['cierres el día de navidad de 2025', 'figure one closings from=2025-12-25 to=2025-12-25'], ['cierres por estas fechas el año pasado', 'figure one closings from=2025-01-01 to=2025-10-15'],
   ['visitas de la semana del 14 de septiembre', 'figure one visits from=2026-09-14 to=2026-09-20'], ['visitas desde el 1 de septiembre hasta hoy', 'figure one visits from=2026-09-01 to=2026-10-15'],
   ['honorarios del ejercicio pasado', 'figure one fees year=2025'], ['clientes nuevos este año', 'figure one leads'], ['pedidos de información del mes pasado', 'figure one leads months=9'],

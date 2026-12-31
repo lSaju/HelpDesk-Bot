@@ -46,15 +46,16 @@ function shiftYear_(iso, n) {
 
 /**
  * Requested period → date range. p = { year, months: [1..12] | null, from, to } (what the browser sends).
- * Never goes past today. With separate months ("marzo y octubre") only those months count.
+ * Never goes past today. With separate months ("marzo y octubre") only those months count, also inside from–to
+ * ("the last 12 months excluding August").
  */
 function periodRange_(p, today) {
   p = p || {};
   var t = isoDate_(today), r;
-  if (p.from && p.to) r = { from: String(p.from).slice(0, 10), to: String(p.to).slice(0, 10), months: null };
+  var ms = p.months && p.months.length ? p.months.map(Number).filter(function (m) { return m >= 1 && m <= 12; }) : null;
+  if (p.from && p.to) r = { from: String(p.from).slice(0, 10), to: String(p.to).slice(0, 10), months: ms };
   else {
     var y = Number(p.year) || today.getFullYear();
-    var ms = p.months && p.months.length ? p.months.map(Number).filter(function (m) { return m >= 1 && m <= 12; }) : null;
     var m0 = ms ? Math.min.apply(null, ms) : 1, m1 = ms ? Math.max.apply(null, ms) : 12;
     r = { from: y + '-' + pad2_(m0) + '-01', to: y + '-' + pad2_(m1) + '-' + pad2_(lastDay_(y, m1)), months: ms };
   }

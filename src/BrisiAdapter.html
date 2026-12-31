@@ -292,11 +292,118 @@
     const op = /^(more than|over|above|greater than|mas del?|por encima del?)$/.test(thrM[1]) ? 'gt' : /^(at least|min|al menos|como minimo|minimo)/.test(thrM[1]) ? 'ge' : /^(at most|como maximo|maximo)$/.test(thrM[1]) ? 'le' : 'lt';
     return { op, v, text: thrM[0] };
   }
+  // ---- "last year excluding August", "2025 sin julio ni agosto", "this year without Q3", "¿y sin agosto?"
+  // The words are taken out of the question, the rest is decided as usual, and the months are then left out of every period of the
+  // answer (the server adds up separate months: see periodRange_ in Metrics.gs). What cannot be left out (weekends, a holiday, a
+  // month of a rolling period) is said under the figure, never swallowed.
+  const OUT_W = '(?:' + EXCEPT_W + '|except for|excluyendo|excluye|exclude|not counting|not including|leaving out|leave out|take out|taking out|omitting|ignoring|sin incluir|sin tener en cuenta|dejando fuera|quita(?:r|me)?|descontando|a excepcion de|with the exception of)';
+  const SEASON_MS = [[/^(spring|primavera)$/, [3, 4, 5]], [/^(summer|verano)$/, [6, 7, 8]], [/^(autumn|otono)$/, [9, 10, 11]], [/^(winter|invierno)$/, [12, 1, 2]]];
+  const FILL_X = '(?:(?:el|la|los|las|the|de|del|of|en|in|a|for|mes|meses|month|months) )*', CONJ_X = '(?:y|e|ni|o|u|and|or|nor)';
+  let OUT_RX = null;
+  function outRx() {
+    if (OUT_RX) return OUT_RX;
+    const mo = '(?:' + [].concat(...Brisi.api.MONTHS).join('|') + ')', yr = '(?: (?:de |del |of |in )?(?:20\\d\\d))?';
+    const one = '(?:' + mo + '|spring|summer|autumn|winter|primavera|verano|otono|invierno|[qt][1-4]|[1-4][qt]|h[12]|(?:first|second|third|fourth|primer|segundo|tercer|cuarto) (?:quarter|trimestre)|(?:first|second|primer|segundo) (?:half|semestre)|(?:this|last|current|este) (?:month|mes)|mes (?:pasado|actual|en curso))';
+    const non = '(?:weekends?|fines? de semana|findes?|(?:bank |public )?holidays|festivos|vacaciones|saturdays|sundays|sabados|domingos|navidad(?:es)?|christmas|easter|semana santa)', join = '(?: ' + CONJ_X + ')?(?: ' + OUT_W + ')? ';
+    const list = '(' + one + yr + '(?: (?:to|through|al?|hasta) ' + FILL_X + mo + yr + ')?(?:' + join + FILL_X + one + yr + ')*)';
+    return (OUT_RX = { mo: new RegExp('^' + mo + '$'), yes: new RegExp(' (?:' + CONJ_X + ' |but |pero )?(?<!(?:mas|more) (?:o|or) )(' + OUT_W + ' (?:for )?' + FILL_X + list + ')(?= )'), no: new RegExp(' (' + OUT_W + ' ' + FILL_X + non + ')(?= )') });
+  }
+  /** The months named in "julio y agosto", "june to august", "q3", "last month" → [{ k: 1..12, y: year or null }]. */
+  function monthsIn(list) {
+    const t = today(), out = [], add = (k, y) => { if (!out.some(o => o.k === k && o.y === y)) out.push({ k, y }); }, M = Brisi.api.MONTHS, at = w => M.findIndex(a => a.indexOf(w) >= 0) + 1;
+    const ORDX = { first: 1, primer: 1, second: 2, segundo: 2, third: 3, tercer: 3, fourth: 4, cuarto: 4 };
+    let w = ' ' + list + ' ';
+    const yearAt = i => { const y = w.slice(i).match(/^ ?(?:de |del |of |in )?(20\d\d) /); return y ? +y[1] : null; };
+    w = w.replace(/ (this|current|este) (month|mes) | mes (actual|en curso) /g, () => { add(t.getMonth() + 1, t.getFullYear()); return ' '; })
+      .replace(/ last month | mes pasado /g, () => { const d = new Date(t.getFullYear(), t.getMonth() - 1, 1); add(d.getMonth() + 1, d.getFullYear()); return ' '; });
+    const parts = /([a-z0-9]+)(?: (quarter|trimestre|half|semestre))?(?= )/g; let x, last = null, range = false;
+    while ((x = parts.exec(w))) {
+      const v = x[1], y = yearAt(x.index + x[0].length), se = SEASON_MS.find(o => o[0].test(v)), q = v.match(/^(?:[qt]([1-4])|([1-4])[qt])$/), h = v.match(/^h([12])$/), block = (k, n) => { for (let i = 1; i <= n; i++) add((k - 1) * n + i, y); };
+      if (/^(to|through|a|al|hasta)$/.test(v)) { range = !!last; continue; }
+      if (x[2] && ORDX[v]) block(ORDX[v], /^(quarter|trimestre)$/.test(x[2]) ? 3 : 6);
+      else if (q) block(+(q[1] || q[2]), 3); else if (h) block(+h[1], 6); else if (se) se[1].forEach(k => add(k, y));
+      else if (at(v)) { const k = at(v); if (range && last) for (let i = last; i !== k; i = i % 12 + 1) add(i, y); add(k, y); last = k; range = false; continue; }
+      if (!/^(el|la|los|las|the|de|del|of|en|in|for|mes|meses|month|months)$/.test(v)) { last = null; range = false; }
+    }
+    return out;
+  }
+  /** { rest, list, text }: the question without "excluding August", the months, and the words themselves; null if there are none. */
+  function splitMonths(n) {
+    if (!window.Brisi || !Brisi.api.MONTHS) return null;
+    const { yes, no } = outRx(), key = names(), who = key.agents.reduce((a, x) => a.concat([x.full, x.first, x.last]), []).concat(key.offices.map(o => o.key)).filter(Boolean).sort((a, b) => b.length - a.length).join('|');
+    let w = ' ' + n + ' ';
+    if (who) {                                                        // "sin Ribera ni agosto", "sin agosto ni Ribera": each one keeps its own "without"
+      w = w.replace(new RegExp(' (' + OUT_W + ' ' + FILL_X + '(?:oficina |office )?(?:' + who + ')) ' + CONJ_X + ' (?=' + FILL_X + '(?:[a-z0-9]+ ?)+)', 'g'), (a, b, i) => (yes.test(' sin ' + w.slice(i + a.length)) && yes.exec(' sin ' + w.slice(i + a.length)).index === 0 ? ' ' + b + ' sin ' : a));
+    }
+    const list = [], text = []; let bad = null, x;
+    while ((x = w.match(yes))) {
+      const ms = monthsIn(x[2]); if (!ms.length) break;
+      ms.forEach(o => list.push(o)); text.push(x[1]);
+      let tail = w.slice(x.index + x[0].length); const head = w.slice(0, x.index);
+      if (who) tail = tail.replace(new RegExp('^ ' + CONJ_X + ' (?=' + FILL_X + '(?:oficina |office )?(?:' + who + ') )'), ' sin ');
+      const y = ms.every(o => o.y) && /20\d\d$/.test(x[2]) ? ms[ms.length - 1].y : null, r0 = head + tail;
+      w = y && r0.indexOf(' ' + y + ' ') < 0 && (VS.test(r0) || !Brisi.api.period(r0).explicit) ? head + ' ' + y + tail : r0;   // "sin agosto de 2025": of 2025
+    }
+    if ((x = w.match(no))) { bad = x[1]; w = w.slice(0, x.index) + w.slice(x.index + x[0].length); }
+    return list.length || bad ? { rest: w.replace(/\s+/g, ' ').trim(), list, text: text.join(' '), bad } : null;
+  }
+  /** The period without those months, or null when it cannot be done or they are not in it. */
+  function withoutMonths(s, list) {
+    if (s.future || s.hol || s.excl) return null;
+    const [a, b] = rangeOf(s), all = [], t = today();                    // every month the period touches: [month, year]
+    for (let x = new Date(a.getFullYear(), a.getMonth(), 1); x <= b && all.length < 60; x.setMonth(x.getMonth() + 1)) if (!s.months || s.months.indexOf(x.getMonth() + 1) >= 0) all.push([x.getMonth() + 1, x.getFullYear()]);
+    const off = []; let part = false;
+    list.forEach(o => { const same = all.filter(x => x[0] === o.k); if (!same.length || off.indexOf(o.k) >= 0) return; if (!o.y || same.every(x => x[1] === o.y)) off.push(o.k); else if (same.some(x => x[1] === o.y)) part = true; });
+    const left = all.map(x => x[0]).filter((k, i, q) => off.indexOf(k) < 0 && q.indexOf(k) === i);
+    if (!off.length || !left.length || part) return null;                // "part": that December of one year only, in a period with two
+    const nm = off.map(k => MNAMES()[k - 1]), txt = nm.length > 1 ? nm.slice(0, -1).join(', ') + say(' and ', ' ni ') + nm[nm.length - 1] : nm[0];
+    return Object.assign({}, s, { months: left, kind: s.from ? s.kind : 'months', label: s.label + say(' excluding ', ' sin ') + txt, excl: { of: s, list, ms: off, text: say('excluding ', 'sin ') + txt },
+      future: !all.some(x => off.indexOf(x[0]) < 0 && new Date(x[1], x[0] - 1, 1) <= t) });
+  }
+  /** Puts f(period) in every period of a decision and of what is remembered of it. Returns how many changed. */
+  function mapScopes(d, f) {
+    const seen = new Map(); let k = 0;
+    const g = s => { if (!s) return s; if (!seen.has(s)) { const r = f(s); if (r) k++; seen.set(s, r || s); } return seen.get(s); };
+    [d, d.ctx].filter(Boolean).forEach(o => {
+      if (o.scope) o.scope = g(o.scope); if (o.scope2) o.scope2 = g(o.scope2);
+      if (o.items) o.items = o.items.map(i => Object.assign({}, i, { scope: g(i.scope) }));
+      if (o.rk && o.rk.scope) o.rk = Object.assign({}, o.rk, { scope: g(o.rk.scope) });
+    });
+    return k;
+  }
+  const BARE_X = /^(?:(?:y|e|and|but|pero|ok|vale|so|now|ahora|what about|how about|que tal|the same|same|lo mismo|igual|si|if|that|it|eso|esto|this|please|por favor|i|we|la cifra|the figure) ?)*$/;
+  function planMonths(it, ctx, api) {
+    const n = String(it.n || ''), X = splitMonths(n), old = ctx && ctx.mode && ctx.scope && ctx.scope.excl, anyYear = old && old.list.map(o => ({ k: o.k, y: null }));
+    // The follow-ups see the plain period ("and this year?", "the year before"); the months are left out again at the end
+    if (old) { ctx = Object.assign({}, ctx); mapScopes(ctx, s => (s.excl ? s.excl.of : null)); }
+    const again = scope => finish(Object.assign({}, ctx, { ent: ctx.ent || EMPTY, scope }), '', scope);
+    // "¿y con agosto?" after "sin agosto": the whole period again
+    if (!X && old) {
+      const back = n.match(/^(?:y |and |ok |but |pero )*(?:con|with|including|incluyendo|contando) (?:el |la |the |mes de )*(.+)$/), ms = back && monthsIn(back[1]);
+      if (ms && ms.length && back[1].split(' ').length <= 3 && ms.every(o => old.ms.indexOf(o.k) >= 0)) return again(ctx.scope);
+    }
+    if (!X) {
+      const d = plan0(it, ctx, api);
+      if (old && d && d.type === 'figure') {
+        // "and visits?": the same period without August; "¿y el año pasado?" and "compare it with last year": without August too, unless the whole year is asked
+        const whole = /\b(todo|entero|completo|whole|full|all|total)\b/.test(n), kept = [d.scope, d.scope2].concat((d.items || []).map(i => i.scope)).indexOf(old.of) >= 0;
+        mapScopes(d, s => (s === old.of ? withoutMonths(s, old.list) : !whole && ((FOLLOW_START.test(n) && !s.months && !s.from) || (kept && /^(pvs|set)$/.test(d.mode))) ? withoutMonths(s, anyYear) : null));
+      }
+      return d;
+    }
+    const d = ctx && ctx.mode && BARE_X.test(X.rest) ? again(ctx.scope || api.period('')) : plan0(Object.assign({}, it, { n: X.rest }), ctx, api);
+    if (!d || d.type !== 'figure') return d;
+    const skip = X.bad ? [X.bad] : [];
+    if (X.list.length && (d.quarter || !mapScopes(d, s => withoutMonths(s, X.list)))) skip.push(X.text);
+    if (d.scope.future) return { type: 'future', text: say('That period hasn’t started yet (' + d.scope.label + '), so there are no figures.', 'Ese periodo todavía no ha empezado (' + d.scope.label + '), así que no hay cifras.'), ctx: null };
+    if (skip.length) d.unused = (d.unused || []).concat(skip);
+    return d;
+  }
   /** The decision, with the answer before it remembered too: "Centro in November", "and Ribera?", "together" adds the two. */
   function plan(it, ctx, api) {
     const raw = String(it.q || '');
     if (/^\s*(and |y )?(what('| i)?s|what does|que es|qué es|que significa|qué significa) (ytd|mtd|qtd|yoy|qoq|mom)( mean)?\W*$/i.test(raw)) return { type: 'card', id: 'gen_dates' };
-    const d = plan0(it, ctx, api);
+    const d = planMonths(it, ctx, api);
     // After "top 3 without Lucía", "and in visits?" and "and the second?" are still without her; a new ranking is not
     if (d && d.type === 'figure' && ctx && ctx.without && !d.without) {
       if (d.mode === 'pick' && ctx.mode === 'rank') d.rk = d.ctx.rk = Object.assign({}, d.rk, { without: ctx.without });
@@ -1215,11 +1322,12 @@
     record(d, api) {
       const x = who1(d), m = d.m, MN = Brisi.api.MNAME[lang()] || Brisi.api.MNAME.en, t = today(), cur = t.getFullYear() * 100 + t.getMonth() + 1;
       const years = (boot().years || [t.getFullYear()]).slice().sort();
+      const offM = o => !!d.scope.excl && d.scope.excl.ms.indexOf(o.k) >= 0;
       return Promise.all(years.map(y => api.run('getTrend', Object.assign({ year: y, metric: m.k, office: null, agent: null }, param(x))).then(check))).then(Rs => {
-        const all = [].concat(...Rs.map(R => R.months.map(o => ({ y: R.year, k: o.month, v: o.value, open: R.year * 100 + o.month === cur })))).filter(o => o.v != null && !(d.low && o.open));
+        const all = [].concat(...Rs.map(R => R.months.map(o => ({ y: R.year, k: o.month, v: o.value, open: R.year * 100 + o.month === cur })))).filter(o => o.v != null && !(d.low && o.open) && !offM(o));
         all.sort((a, b) => (d.low ? a.v - b.v : b.v - a.v) || a.y - b.y || a.k - b.k);
         const w = all[0], next = all.slice(1, 3).map(o => MN[o.k - 1] + ' ' + o.y + ' (' + fmtv(api, m, o.v) + ')').join(', ');
-        const extra = notes(d).concat([say('Every month since ' + years[0] + '.', 'Todos los meses desde ' + years[0] + '.')]); if (next) extra.push(say('Next: ', 'Le siguen: ') + next + '.');
+        const extra = notes(d).concat([say('Every month since ' + years[0] + (d.scope.excl ? ', ' + d.scope.excl.text : '') + '.', 'Todos los meses desde ' + years[0] + (d.scope.excl ? ', ' + d.scope.excl.text : '') + '.')]); if (next) extra.push(say('Next: ', 'Le siguen: ') + next + '.');
         api.bot(api.figureAnswer(Object.assign({}, m, { tab: 'trend' }), d.scope, { value: w ? w.v : null, note: extra },
           { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + (d.low ? say('lowest month', 'peor mes') : say('record month', 'mes récord')) + (w ? ': ' + MN[w.k - 1] + ' ' + w.y : ''), scope: scopeText(x), preset: Object.assign(preset(d), { scope: { year: w ? w.y : t.getFullYear() } }) }));
       });
@@ -1314,7 +1422,7 @@
         const days = Math.round((T0 - oa) / 864e5), end = new Date(ca); end.setDate(end.getDate() + days);
         if (oa.getMonth() === ca.getMonth() && oa.getDate() === ca.getDate()) end.setTime(+new Date(ca.getFullYear() + (T0.getFullYear() - oa.getFullYear()), T0.getMonth(), T0.getDate()));   // from the same date: up to the same date, also in a leap year
         if (end < cb) {
-          const cutS = range(ca, end, cs.label + ' ' + say('(to ' + shortD(end) + ')', '(hasta el ' + shortD(end) + ')'), cs.kind);
+          const cutS = Object.assign(range(ca, end, cs.label + ' ' + say('(to ' + shortD(end) + ')', '(hasta el ' + shortD(end) + ')'), cs.kind), cs.excl ? { months: cs.months } : {});
           if (open1) s2 = cutS; else s1 = cutS;
           extra.push(say((open1 ? d.scope : d.scope2).label + ' is still in progress, so ' + cs.label + ' counts the same days: ' + shortD(ca) + ' – ' + shortD(end) + '.',
             (open1 ? d.scope : d.scope2).label + ' todavía está en curso, así que ' + cs.label + ' cuenta los mismos días: ' + shortD(ca) + ' – ' + shortD(end) + '.'));
@@ -1425,8 +1533,9 @@
     if (!d.scope.explicit && year === Y && t.getMonth() === 0 && t.getDate() <= 14) { year = Y - 1; extra.push(say('This year has only just started, so this is ' + year + '.', 'El año acaba de empezar, así que es ' + year + '.')); }
     const MN = Brisi.api.MNAME[lang()] || Brisi.api.MNAME.en;
     return api.run('getTrend', Object.assign({ year, metric: m.k, office: null, agent: null }, param(x))).then(check).then(R => {
-      const cur = R.year === Y ? t.getMonth() + 1 : 0;
-      const ys = { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + say('by month', 'por mes') + ' · ' + R.year, scope: scopeText(x), preset: Object.assign(preset(d), { scope: { year: R.year } }) };
+      const cur = R.year === Y && !(d.scope.excl && d.scope.excl.ms.indexOf(t.getMonth() + 1) >= 0) ? t.getMonth() + 1 : 0, yl = R.year + (d.scope.excl ? ' ' + d.scope.excl.text : '');
+      if (d.scope.excl) R = Object.assign({}, R, { months: R.months.filter(o => d.scope.excl.ms.indexOf(o.month) < 0) });
+      const ys = { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + say('by month', 'por mes') + ' · ' + yl, scope: scopeText(x), preset: Object.assign(preset(d), { scope: { year: R.year } }) };
       const mm = Object.assign({}, m, { tab: 'trend' });
       if (!best) {
         if (cur) extra.push(say(MN[cur - 1] + ' is still in progress: both years count up to day ' + t.getDate() + '.', MN[cur - 1] + ' todavía está en curso: los dos años cuentan hasta el día ' + t.getDate() + '.'));
@@ -1458,7 +1567,7 @@
       if (next) extra.push(say((worst ? 'Next lowest: ' : 'Next: ') + next + '.', (worst ? 'Le siguen por abajo: ' : 'Le siguen: ') + next + '.'));
       const best1 = d.quarter ? (worst ? say('worst quarter', 'peor trimestre') : say('best quarter', 'mejor trimestre')) : (worst ? say('worst month', 'peor mes') : say('best month', 'mejor mes'));
       api.bot(api.figureAnswer(mm, d.scope, { value: w.value, note: extra.map(capS) },
-        Object.assign(ys, { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + best1 + ' ' + R.year + ': ' + w.name })));
+        Object.assign(ys, { title: lab(m) + (x ? ' · ' + x.name : '') + ' · ' + best1 + ' ' + yl + ': ' + w.name })));
     });
   }
   function execute(d, q, api) {
