@@ -174,8 +174,8 @@ window.App = (function () {
   };
   /** "From 1 Mar to 31 Oct." — or, for separate months (March and October), which ones count. */
   function rangeText(R) {
-    const T = t(), ms = state.range && state.range.months, gaps = ms && ms.some((m, i) => i && m !== ms[i - 1] + 1);
-    return gaps ? fill(T.range_m, { m: ms.map(k => T.months[k - 1]).join(', '), y: state.year, from: dateText(R.from), to: dateText(R.to) }) : fill(T.range, { from: dateText(R.from), to: dateText(R.to) });
+    const T = t(), ms = state.range && state.range.months, gaps = ms && (!!state.range.from || ms.some((m, i) => i && m !== ms[i - 1] + 1)), y0 = R.from.slice(0, 4), y1 = R.to.slice(0, 4);
+    return gaps ? fill(T.range_m, { m: ms.map(k => T.months[k - 1]).join(', '), y: y0 === y1 ? y0 : y0 + '–' + y1, from: dateText(R.from), to: dateText(R.to) }) : fill(T.range, { from: dateText(R.from), to: dateText(R.to) });
   }
   /** An error with a button to try again. */
   function showError(text, again) {
@@ -241,7 +241,7 @@ window.App = (function () {
       const s = preset.scope, y = Number(s.year);
       state.year = years().indexOf(y) >= 0 ? y : state.year; state.yearAuto = false;
       state.month = ''; state.range = null;
-      if (s.from && s.to) state.range = { from: s.from, to: s.to, months: null, label: s.label || s.from + ' – ' + s.to };
+      if (s.from && s.to) state.range = { from: s.from, to: s.to, months: s.months && s.months.length ? s.months.slice() : null, label: s.label || s.from + ' – ' + s.to };
       else if (s.months && s.months.length === 1) state.month = String(s.months[0]);
       else if (s.months && s.months.length > 1) state.range = { months: s.months.slice(), label: s.label || s.months.join(', ') };
       if (state.range && years().indexOf(y) < 0) state.range = null;

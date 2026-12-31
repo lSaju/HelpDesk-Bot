@@ -128,6 +128,10 @@ test('separate months: only those months add up', () => {
   const R = run('summary_(D, { year: 2025, months: [3, 10] }, {}, T)');
   assert.equal(R.totals.visits, sumCsv('visits', '2025-03-01', '2025-03-31') + sumCsv('visits', '2025-10-01', '2025-10-31'));
 });
+test('separate months inside a date range: the last 12 months without August', () => {
+  const R = run('summary_(D, { from: "2025-10-16", to: "2026-10-15", months: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12] }, {}, T)'), noAug = r => r[0].slice(5, 7) !== '08';
+  assert.equal(R.totals.visits, sumCsv('visits', '2025-10-16', '2026-10-15', noAug)); assert.equal(R.totals_ly.visits, sumCsv('visits', '2024-10-16', '2025-10-15', noAug));
+});
 test('date range across years', () => {
   const R = run('summary_(D, { from: "2025-11-01", to: "2026-02-28" }, {}, T)');
   assert.equal(R.totals.listings, sumCsv('listings', '2025-11-01', '2026-02-28'));

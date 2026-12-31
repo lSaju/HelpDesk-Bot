@@ -14,6 +14,7 @@ export function conversations({ sum, agents, offices }) {
   const Q = (m, y, q, f) => P(m, y + '-' + String(q * 3 - 2).padStart(2, '0') + '-01', y + '-' + String(q * 3).padStart(2, '0') + '-31', f);
   const lucia = of('Lucía Navarro'), hugo = of('Hugo Serrano'), noa = of('Noa Ferrer'), rib = inO('Ribera');
   const best = (m, y, except) => agents.filter(a => !except(a)).map(a => [a[1], Y(m, y, r => r[1] === a[0])]).sort((a, b) => b[1] - a[1]);
+  const no = (...ms) => r => ms.indexOf(+r[0].slice(5, 7)) < 0, and = (f, g) => r => f(r) && g(r), A8 = no(8);
   const T3 = best('visits', 2026, a => a[1] === 'Lucía Navarro'), M = 'management';
   return [
     // Lists and sums
@@ -49,7 +50,27 @@ export function conversations({ sum, agents, offices }) {
     [M, 'es', [['honorarios de Noa para llegar a 200k', ['No he usado «para llegar a 200k»']]]],
     [M, 'en', [['closings per day this month', ['I haven’t used “per day”']]]],
     [M, 'es', [['cuánto facturó la oficina con más agentes', ['No he usado «con mas agentes»']]]],
-    [M, 'en', [['fees last year excluding august', ['I haven’t used “excluding august”']]]],
+    [M, 'es', [['visitas del mes pasado sin fines de semana', ['No he usado «sin fines de semana»', n(P('visits', '2026-11-01', '2026-11-30'))]]]],
+    [M, 'es', [['visitas de Q1 2025 sin agosto', ['No he usado «sin agosto»', n(Q('visits', 2025, 1))]]]],
+    // Months left out: the figure, the comparison, the follow-ups, rankings, by month, two periods, rolling periods
+    [M, 'es', [['honorarios del año pasado sin agosto', ['2025 sin agosto', eur(Y('fees', 2025, A8)), eur(Y('fees', 2024, A8))], /No he usado/], ['¿y sin julio ni agosto?', ['2025 sin julio ni agosto', eur(Y('fees', 2025, no(7, 8)))]], ['¿y con julio y agosto?', [eur(Y('fees', 2025))], /sin /]]],
+    [M, 'en', [['fees last year excluding august', ['2025 excluding August', gbp(Y('fees', 2025, A8)), gbp(Y('fees', 2024, A8))], /haven’t used/], ['and visits?', [en(Y('visits', 2025, A8))]], ['and Hugo?', [en(Y('visits', 2025, and(hugo, A8)))]], ['and this year?', ['2026 to date excluding August', en(Y('visits', 2026, and(hugo, A8)))]]]],
+    [M, 'es', [['honorarios en 2025', [eur(Y('fees', 2025))]], ['¿y sin agosto?', ['2025 sin agosto', eur(Y('fees', 2025, A8))]]]],
+    [M, 'es', [['honorarios este año sin agosto', [eur(Y('fees', 2026, A8))]], ['compáralo con el año pasado', [eur(Y('fees', 2026, A8)), eur(P('fees', '2025-01-01', '2025-12-29', A8))]], ['¿y todo el año pasado?', [eur(Y('fees', 2025))], /sin agosto/]]],
+    [M, 'es', [['honorarios 2025 vs 2024 sin agosto', [eur(Y('fees', 2025, A8)), eur(Y('fees', 2024, A8))]]]],
+    [M, 'es', [['honorarios de 2025 menos agosto', [eur(Y('fees', 2025, A8))], /peor|menos cifra/]]],
+    [M, 'es', [['visitas del año pasado sin contar el verano', [n(Y('visits', 2025, no(6, 7, 8)))]]]],
+    [M, 'en', [['visits in 2025 without Q3', [en(Y('visits', 2025, no(7, 8, 9)))]]]],
+    [M, 'en', [['fees yoy excluding august', [gbp(Y('fees', 2026, A8)), gbp(P('fees', '2025-01-01', '2025-12-29', A8))]]]],
+    [M, 'en', [['visits last 12 months without august', ['last 12 months excluding August', en(P('visits', '2025-12-30', '2026-12-29', A8))]]]],
+    [M, 'en', [['visits from november 2025 to february 2026 without december', [en(P('visits', '2025-11-01', '2026-02-28', no(12)))]]]],
+    [M, 'es', [['visitas de Ribera sin Noa ni agosto en 2025', [n(Y('visits', 2025, and(r => rib(r) && !noa(r), A8)))]]]],
+    [M, 'es', [['cierres de 2025 sin agosto ni Ribera', [n(Y('closings', 2025, and(r => !rib(r), A8)))]]]],
+    [M, 'es', [['ranking de cierres de 2025 sin agosto', ['1. Lucía Navarro ' + n(Y('closings', 2025, and(lucia, A8)))]]]],
+    [M, 'es', [['cierres por mes de 2025 sin agosto', ['julio ' + n(P('closings', '2025-07-01', '2025-07-31'))], /agosto \d/]]],
+    [M, 'es', [['mejor mes de 2025 sin septiembre', ['mayo', eur(P('fees', '2025-05-01', '2025-05-31'))], /septiembre \(/]]],
+    ['noa.ferrer', 'es', [['mis visitas del año pasado sin agosto', [n(Y('visits', 2025, and(noa, A8)))]], ['visitas de Hugo sin agosto', ['solo tus cifras'], /\d/]]],
+    ['ribera.manager', 'es', [['visitas de 2025 sin agosto', [n(Y('visits', 2025, and(rib, A8)))]], ['honorarios de Centro sin agosto', ['No tienes permiso'], /\d/]]],
     // One rounding rule, minus sign and all: the percentage is the one of the figures shown
     [M, 'es', [['honorarios de noviembre', [eur(P('fees', '2026-11-01', '2026-11-30')), pct(P('fees', '2026-11-01', '2026-11-30'), P('fees', '2025-11-01', '2025-11-30'))]]]],
     // What the dashboard does not have
