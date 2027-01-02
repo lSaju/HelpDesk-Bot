@@ -130,7 +130,7 @@ sequenceDiagram
 | `src/Index.html`, `src/App.html` | App anfitriona de ejemplo («Panel Comercial»: Resumen, Ranking, Evolución), con selector de idioma EN/ES |
 | `config.example.js` | Toda la configuración (infraestructura, accesos, soporte, colores, idioma por defecto), documentada y con valores de ejemplo |
 | `src/SampleData.gs`, `data/sample/*.csv` | Datos sintéticos deterministas: 6 oficinas, 30 agentes, tres años completos más el actual, día a día (unas 33.000 filas), con el calendario real: cerrado los domingos y festivos nacionales. La demo los genera en el navegador para el año en curso, así que nunca se queda sin datos el 1 de enero |
-| `tests/run.mjs`, `tests/cases.mjs`, `tests/round3.mjs`, `tests/round4.mjs` | 1572 pruebas: cifras contra un recálculo independiente desde los CSV, permisos a prueba de fallos, limpieza de las peticiones, correo, el botón «Ir a», periodos en fechas difíciles (1 de enero, 29 de febrero, domingos…), una batería de 2367 preguntas en inglés y español para los tres niveles de usuario, y que cada ejemplo anunciado dé una respuesta distinta de cero |
+| `tests/run.mjs`, `tests/cases.mjs`, `tests/round3.mjs`, `tests/round4.mjs` | 1588 pruebas: cifras contra un recálculo independiente desde los CSV, permisos a prueba de fallos, limpieza de las peticiones, correo, el botón «Ir a», periodos en fechas difíciles (1 de enero, 29 de febrero, domingos…), una batería de 2383 preguntas en inglés y español para los tres niveles de usuario, y que cada ejemplo anunciado dé una respuesta distinta de cero |
 | `demo/index.html` | Todo lo anterior en un único HTML, con el código real del servidor ejecutándose en el navegador |
 
 Más detalle en [docs/es/ARQUITECTURA.md](docs/es/ARQUITECTURA.md).
@@ -210,7 +210,7 @@ clasp open                                 # se abre el editor de Apps Script
 - En Google Workspace: «Ejecutar como: yo» y «Acceso: cualquier usuario del dominio» (valores de `appsscript.json`). Los usuarios no necesitan acceso a la hoja.
 - Con una cuenta personal, Google no da el email del visitante: para una demo pública usa `DATA_SOURCE: 'sample'`, acceso «Cualquiera» y `DEMO_USER_EMAIL`.
 
-**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias; 1572 pruebas) y `node tools/build-demo.mjs` para regenerar la demo. `npm run screenshots` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
+**Probar**: `node tests/run.mjs` (Node 18 o superior, sin dependencias; 1588 pruebas) y `node tools/build-demo.mjs` para regenerar la demo. `npm run screenshots` rehace las capturas (Node 22 o superior y Edge o Chrome instalado).
 
 ## Integrarlo en otra herramienta de Apps Script
 

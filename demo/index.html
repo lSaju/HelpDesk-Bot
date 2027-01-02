@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-7Ul5gvzfHxnSDi2Zl6bNxAW5lUMRKuQBc7ryrC+2ClM=' 'sha256-z40YY6npxwBeAD/14y6kE30WECV9tHFEUu4M3rTcUkE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-h2lWJBW5x1p5t0RtyNqbeJGfA3jJNE+vkJlejftDJwQ=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-U45NMYsoGPFLSBtsmOmRLDZWlXl7b2D5APxRzcUgqp4=' 'sha256-T4wWgFBJabaUCCMYfB0pAhDDbIFNtPXtUP70ekgQzbY=' 'sha256-hHkQP/KIwbKo0AB9ng8fC1SQ7a7OMP9F02Uc5ulHjqg='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-7Ul5gvzfHxnSDi2Zl6bNxAW5lUMRKuQBc7ryrC+2ClM=' 'sha256-z40YY6npxwBeAD/14y6kE30WECV9tHFEUu4M3rTcUkE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-h2lWJBW5x1p5t0RtyNqbeJGfA3jJNE+vkJlejftDJwQ=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-U45NMYsoGPFLSBtsmOmRLDZWlXl7b2D5APxRzcUgqp4=' 'sha256-3dOrRnnh/tWykgU7bFkzrb+iOLcvXZ407u5jFFsO6J0=' 'sha256-ZkI7VkBEdC519sCkezpEkFQKv4MgS7ie4k0mWz3HF7Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -3995,7 +3995,7 @@ window.App = (function () {
     if (explicitYear) return { year: explicitYear, months: null, label: String(explicitYear), kind: 'year', explicit: true, future: explicitYear > Y, ytd: explicitYear === Y };
     if (has(/ (since|desde) (last year|el ano pasado|ano pasado|the start of last year) /)) return out(D(Y - 1, 1, 1), T0, es ? 'desde el 1 ene ' + (Y - 1) : 'since 1 Jan ' + (Y - 1), 'range');
     if (has(/ (year before last|ano antepasado|antepasado) /)) return { year: Y - 2, months: null, label: String(Y - 2), kind: 'year', explicit: true, future: false };
-    if (has(/ (ano pasado|last year|previous year|prior year|the year before|any passat|el ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
+    if (has(/ (ano pasado|last year|previous year|prior year|the year before|any passat|ano anterior) /)) return { year: Y - 1, months: null, label: String(Y - 1), kind: 'year', explicit: true, future: false };
     const ytdWords = has(/ (this year|este ano|ytd|year to date|aquest any|so far|(since|from) the (start|beginning) of (the|this) year|(desde|a partir de) (el )?(principio|principios|inicio|comienzo) (de|del) ano|en lo que va de ano|lo que va de ano|lo que llevamos de ano|en el ano) /);
     return { year: Y, months: null, label: es ? Y + ' hasta hoy' : Y + ' to date', ytd: true, kind: 'ytd', explicit: ytdWords, unknown: !ytdWords && PERIOD_CUE.test(w) };
   }
@@ -4663,6 +4663,8 @@ window.App = (function () {
     return range(a, b, shortD(a) + ' – ' + shortD(b));
   }
   const PREV_WORD = /\b(previous|prior|the (month|week|quarter|year|one|period) before|the one before|el anterior|la anterior|del anterior|de la anterior|las del anterior|los del anterior|el (mes|trimestre|periodo) anterior|la semana anterior|el de antes|la de antes)\b/;
+  // "¿y el año anterior?", "and the year before?": one year before the period on screen, not before today ("last year" is)
+  const PREV_YEAR = /\b(ano (anterior|previo)|(previous|prior) year|the year before)\b(?! last)/;
   const SAME_LY = /\b(same|mismo|misma) (period|month|week|quarter|day|time|periodo|mes|semana|trimestre|dia) (of |del |de )?(last year|el ano pasado|ano pasado|del ano anterior|the year before|a year ago|hace un ano)\b/;
   const entCount = e => e.agents.length + e.offices.length;
   /** "together", "la diferencia", "who did better": what to do with two or more people (or periods) side by side. */
@@ -5214,6 +5216,7 @@ window.App = (function () {
     if (!n) return null;
     let m = metricIn(n), e = entities(n);
     let scope0 = period(n);
+    const prevYear = PREV_YEAR.test(n) || PREV_YEAR.test(N(it.q || ''));          // as typed: BrisiNlu writes "el año anterior" as "ano pasado"
     const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || OVERVIEW2.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
     // Personal details of anyone (phone, address…): the dashboard has none, and Brisi never guesses them
     if (PERSONAL.test(n) && !/\b(support|soporte|analytics|equipo de datos|data team|send|enviar|envia)\b/.test(n) && (entCount(e) || /\b(su|his|her|their|de el|de ella|agent|agente|manager|responsable|jefe|jefa)\b/.test(n)))
@@ -5288,7 +5291,7 @@ window.App = (function () {
         }
         if (ctx.scope && (LY.test(rest) || PREV.test(rest) || (pR.explicit && pR.label !== ctx.scope.label))) {
           // after "and last year?" (the whole of last year on screen), "how do I compare to last year" is this year against it
-          const lyNow = LY.test(rest) && ctx.scope.kind === 'year' && ctx.scope.year === today().getFullYear() - 1;
+          const lyNow = LY.test(rest) && !prevYear && ctx.scope.kind === 'year' && ctx.scope.year === today().getFullYear() - 1;
           const a1 = lyNow ? period(' this year ') : ctx.scope;
           const b = lyNow ? ctx.scope : LY.test(rest) ? lastYearOf(ctx.scope) : PREV.test(rest) ? prevOf(ctx.scope) : pR;
           if (b && !b.future) return finish(keep({ mode: 'pvs', m: metricIn(rest) || ctx.m, ms: null, ent: cN === 1 ? cEnt : EMPTY, scope: a1, scope2: b }), n, a1);
@@ -5389,6 +5392,7 @@ window.App = (function () {
       // "and the month before?", "¿y las del anterior?": the period before the one in the conversation; "and the same month last year?"
       let moved = false;
       if (ctx.scope && SAME_LY.test(n)) { P.scope = lastYearOf(ctx.scope); moved = true; }
+      else if (ctx.scope && prevYear && !/\b(19|20)\d\d\b/.test(n)) { P.scope = lastYearOf(ctx.scope); moved = true; }
       else if (ctx.scope && PREV_WORD.test(n) && !/\b(last|pasad[oa])\b/.test(n.replace(PREV_WORD, ' '))) { P.scope = prevOf(ctx.scope); moved = true; }
       if (moved && P.mode === 'pvs') { P.mode = P.m ? 'one' : 'overview'; P.scope2 = null; }
       // "and the best?", "¿y el peor?" after a figure: the ranking of that figure (inside the office in the conversation)
