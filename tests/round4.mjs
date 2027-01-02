@@ -52,6 +52,15 @@ export function conversations({ sum, agents, offices }) {
     [M, 'es', [['cuánto facturó la oficina con más agentes', ['No he usado «con mas agentes»']]]],
     [M, 'es', [['visitas del mes pasado sin fines de semana', ['No he usado «sin fines de semana»', n(P('visits', '2026-11-01', '2026-11-30'))]]]],
     [M, 'es', [['visitas de Q1 2025 sin agosto', ['No he usado «sin agosto»', n(Q('visits', 2025, 1))]]]],
+    // "The year before" is the one before the year on screen; "last year" is the one before today
+    [M, 'es', [['honorarios de 2025', [eur(Y('fees', 2025))]], ['¿y el año anterior?', ['· 2024', eur(Y('fees', 2024))]], ['¿y el año anterior?', ['· 2023', eur(Y('fees', 2023))]]]],
+    [M, 'es', [['honorarios de este año', [eur(Y('fees', 2026))]], ['¿y el año anterior?', ['· 2025', eur(Y('fees', 2025))]]]],
+    [M, 'es', [['honorarios de 2024', [eur(Y('fees', 2024))]], ['¿y el año pasado?', ['· 2025', eur(Y('fees', 2025))]]]],
+    [M, 'es', [['honorarios de marzo de 2025', ['marzo 2025']], ['y visitas del año anterior', ['marzo 2024', n(P('visits', '2024-03-01', '2024-03-31'))]]]],
+    [M, 'es', [['honorarios de 2025 sin agosto', [eur(Y('fees', 2025, A8))]], ['¿y el año anterior?', ['2024 sin agosto', eur(Y('fees', 2024, A8))]]]],
+    [M, 'es', [['honorarios de 2025', [eur(Y('fees', 2025))]], ['compáralo con el año anterior', ['2025 vs 2024', eur(Y('fees', 2025)), eur(Y('fees', 2024))]]]],
+    [M, 'es', [['honorarios del año anterior', ['· 2025', eur(Y('fees', 2025))]]]],
+    [M, 'en', [['visits in march 2025', ['March 2025']], ['and closings the previous year?', ['March 2024', en(P('closings', '2024-03-01', '2024-03-31'))]]]],
     // Months left out: the figure, the comparison, the follow-ups, rankings, by month, two periods, rolling periods
     [M, 'es', [['honorarios del año pasado sin agosto', ['2025 sin agosto', eur(Y('fees', 2025, A8)), eur(Y('fees', 2024, A8))], /No he usado/], ['¿y sin julio ni agosto?', ['2025 sin julio ni agosto', eur(Y('fees', 2025, no(7, 8)))]], ['¿y con julio y agosto?', [eur(Y('fees', 2025))], /sin /]]],
     [M, 'en', [['fees last year excluding august', ['2025 excluding August', gbp(Y('fees', 2025, A8)), gbp(Y('fees', 2024, A8))], /haven’t used/], ['and visits?', [en(Y('visits', 2025, A8))]], ['and Hugo?', [en(Y('visits', 2025, and(hugo, A8)))]], ['and this year?', ['2026 to date excluding August', en(Y('visits', 2026, and(hugo, A8)))]]]],

@@ -136,7 +136,7 @@ and with "Execute as: Me" it runs with the deployer's permissions. Before shippi
 
 ## 7. Testing
 
-1. Write a test suite like `tests/run.mjs`: question → expected metric, period, mode or article. Hundreds of questions (this repository has 2367), in every language you support and for every user level, with typos, slang, follow-ups and questions it must **not** answer.
+1. Write a test suite like `tests/run.mjs`: question → expected metric, period, mode or article. Hundreds of questions (this repository has 2383), in every language you support and for every user level, with typos, slang, follow-ups and questions it must **not** answer.
 2. In the browser console: `Brisi.parse('question')` shows how it is understood.
 3. On a test deployment: every figure matches its screen with the same filters, each level sees only its own data, errors are shown and the email arrives.
 

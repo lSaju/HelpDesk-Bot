@@ -261,6 +261,8 @@
     return range(a, b, shortD(a) + ' – ' + shortD(b));
   }
   const PREV_WORD = /\b(previous|prior|the (month|week|quarter|year|one|period) before|the one before|el anterior|la anterior|del anterior|de la anterior|las del anterior|los del anterior|el (mes|trimestre|periodo) anterior|la semana anterior|el de antes|la de antes)\b/;
+  // "¿y el año anterior?", "and the year before?": one year before the period on screen, not before today ("last year" is)
+  const PREV_YEAR = /\b(ano (anterior|previo)|(previous|prior) year|the year before)\b(?! last)/;
   const SAME_LY = /\b(same|mismo|misma) (period|month|week|quarter|day|time|periodo|mes|semana|trimestre|dia) (of |del |de )?(last year|el ano pasado|ano pasado|del ano anterior|the year before|a year ago|hace un ano)\b/;
   const entCount = e => e.agents.length + e.offices.length;
   /** "together", "la diferencia", "who did better": what to do with two or more people (or periods) side by side. */
@@ -812,6 +814,7 @@
     if (!n) return null;
     let m = metricIn(n), e = entities(n);
     let scope0 = period(n);
+    const prevYear = PREV_YEAR.test(n) || PREV_YEAR.test(N(it.q || ''));          // as typed: BrisiNlu writes "el año anterior" as "ano pasado"
     const modeWord = BEST.test(n) || TREND.test(n) || OVERVIEW.test(n) || OVERVIEW2.test(n) || RANK_STRONG.test(n) || (WHO.test(n) && (SUPER.test(n) || m)) || VS.test(n) || (SUPER.test(n) && GROUP.test(n));
     // Personal details of anyone (phone, address…): the dashboard has none, and Brisi never guesses them
     if (PERSONAL.test(n) && !/\b(support|soporte|analytics|equipo de datos|data team|send|enviar|envia)\b/.test(n) && (entCount(e) || /\b(su|his|her|their|de el|de ella|agent|agente|manager|responsable|jefe|jefa)\b/.test(n)))
@@ -886,7 +889,7 @@
         }
         if (ctx.scope && (LY.test(rest) || PREV.test(rest) || (pR.explicit && pR.label !== ctx.scope.label))) {
           // after "and last year?" (the whole of last year on screen), "how do I compare to last year" is this year against it
-          const lyNow = LY.test(rest) && ctx.scope.kind === 'year' && ctx.scope.year === today().getFullYear() - 1;
+          const lyNow = LY.test(rest) && !prevYear && ctx.scope.kind === 'year' && ctx.scope.year === today().getFullYear() - 1;
           const a1 = lyNow ? period(' this year ') : ctx.scope;
           const b = lyNow ? ctx.scope : LY.test(rest) ? lastYearOf(ctx.scope) : PREV.test(rest) ? prevOf(ctx.scope) : pR;
           if (b && !b.future) return finish(keep({ mode: 'pvs', m: metricIn(rest) || ctx.m, ms: null, ent: cN === 1 ? cEnt : EMPTY, scope: a1, scope2: b }), n, a1);
@@ -987,6 +990,7 @@
       // "and the month before?", "¿y las del anterior?": the period before the one in the conversation; "and the same month last year?"
       let moved = false;
       if (ctx.scope && SAME_LY.test(n)) { P.scope = lastYearOf(ctx.scope); moved = true; }
+      else if (ctx.scope && prevYear && !/\b(19|20)\d\d\b/.test(n)) { P.scope = lastYearOf(ctx.scope); moved = true; }
       else if (ctx.scope && PREV_WORD.test(n) && !/\b(last|pasad[oa])\b/.test(n.replace(PREV_WORD, ' '))) { P.scope = prevOf(ctx.scope); moved = true; }
       if (moved && P.mode === 'pvs') { P.mode = P.m ? 'one' : 'overview'; P.scope2 = null; }
       // "and the best?", "¿y el peor?" after a figure: the ranking of that figure (inside the office in the conversation)
