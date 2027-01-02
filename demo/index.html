@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-7Ul5gvzfHxnSDi2Zl6bNxAW5lUMRKuQBc7ryrC+2ClM=' 'sha256-z40YY6npxwBeAD/14y6kE30WECV9tHFEUu4M3rTcUkE=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-h2lWJBW5x1p5t0RtyNqbeJGfA3jJNE+vkJlejftDJwQ=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-U45NMYsoGPFLSBtsmOmRLDZWlXl7b2D5APxRzcUgqp4=' 'sha256-3dOrRnnh/tWykgU7bFkzrb+iOLcvXZ407u5jFFsO6J0=' 'sha256-ZkI7VkBEdC519sCkezpEkFQKv4MgS7ie4k0mWz3HF7Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oByrSFQziYdVnb2h2pie9quDMwRTuzTDTml4i4xztuo=' 'sha256-7Ul5gvzfHxnSDi2Zl6bNxAW5lUMRKuQBc7ryrC+2ClM=' 'sha256-rh5fnr0q7TKOdlzuhgRSTLx8w2YYFWt5D8e+OpmBWfY=' 'sha256-O3D6B3FCy2VRiLQhqrmrzqGGbuDytRmDbV/OwROqAfI=' 'sha256-h2lWJBW5x1p5t0RtyNqbeJGfA3jJNE+vkJlejftDJwQ=' 'sha256-mRqpPmx73WzvE7YJLACMHlsbKeDuYSpaRL4wWtp0t60=' 'sha256-U45NMYsoGPFLSBtsmOmRLDZWlXl7b2D5APxRzcUgqp4=' 'sha256-3dOrRnnh/tWykgU7bFkzrb+iOLcvXZ407u5jFFsO6J0=' 'sha256-ZkI7VkBEdC519sCkezpEkFQKv4MgS7ie4k0mWz3HF7Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230e7c86%22%2F%3E%3Ccircle%20cx%3D%2211.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2220.5%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2021q6%205%2012%200%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <base target="_top">
@@ -1653,15 +1653,18 @@ function sampleSet_(fromYear, toYear) {
   window.google = { script: { run: chain() } };
   // Demo bar: switch user to see the permissions. It follows the EN/ES switch of the app.
   const TX = {
-    en: { intro: 'Fictitious company and data · no server', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar', ex: 'Examples', exHide: 'Close',
+    en: { intro: 'Fictitious company and data · no server', dates: 'Data from {a} to today, {b}', datesS: 'Fictitious data up to today, {b}', view: 'View as', levels: { ALL: 'Management', OFFICE: 'Office manager', AGENT: 'Agent' }, hide: 'Hide', show: 'Show the demo bar', ex: 'Examples', exHide: 'Close',
       tips: { ALL: 'Try Brisi: "how much did we bill last month", "who got the most listings last quarter", "lucia vs hugo", "how is Ribera doing", "closings trend last year", "what is the listing rate", "howmany visits last week" (typo on purpose) · also in Spanish',
         OFFICE: 'Try Brisi: "who did the most visits this year", "how is my office doing", "{a} vs {b}", "worst agent in listings", "fees last month" · other offices are refused · also in Spanish',
         AGENT: 'Try Brisi: "how am I doing", "my visits last month", "my best month for listings", "did I beat last year" · rankings and other agents are refused · also in Spanish' } },
-    es: { intro: 'Empresa y datos ficticios · sin servidor', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo', ex: 'Ejemplos', exHide: 'Cerrar',
+    es: { intro: 'Empresa y datos ficticios · sin servidor', dates: 'Datos de {a} a hoy, {b}', datesS: 'Datos ficticios hasta hoy, {b}', view: 'Ver como', levels: { ALL: 'Dirección', OFFICE: 'Responsable de oficina', AGENT: 'Agente' }, hide: 'Ocultar', show: 'Mostrar la barra de la demo', ex: 'Ejemplos', exHide: 'Cerrar',
       tips: { ALL: 'Prueba con Brisi: «cuánto facturamos el mes pasado», «quién captó más el trimestre pasado», «lucia vs hugo», «qué tal va Ribera», «evolución de los cierres el año pasado», «qué es la tasa de captación», «cuantasvisitas la semana pasada» (errata a propósito) · también en inglés',
         OFFICE: 'Prueba con Brisi: «quién ha hecho más visitas este año», «cómo va mi oficina», «{a} vs {b}», «peor agente en captaciones», «honorarios del mes pasado» · otras oficinas se deniegan · también en inglés',
         AGENT: 'Prueba con Brisi: «cómo voy», «mis visitas del mes pasado», «mi mejor mes en captaciones», «he superado el año pasado» · los rankings y otros agentes se deniegan · también en inglés' } },
   };
+  // The sample data always reaches today (see sampleData_): the bar says so, with the date worked out on each visit
+  const dataDates = (txt, l) => { const loc = l === 'es' ? 'es-ES' : 'en-GB', t = new Date(), f = (d, o) => d.toLocaleDateString(loc, o);
+    return txt.replace('{a}', f(new Date(t.getFullYear() - SAMPLE_PAST_YEARS_, 0, 1), { month: 'long', year: 'numeric' })).replace('{b}', f(t, { day: 'numeric', month: 'short', year: 'numeric' })); };
   document.addEventListener('DOMContentLoaded', () => {
     const bar = document.createElement('div'); bar.className = 'demo-bar';
     bar.setAttribute('style', 'position:relative;z-index:800;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 20px;background:#24323a;color:#fff;font:13px/18px system-ui,sans-serif');
@@ -1674,6 +1677,9 @@ function sampleSet_(fromYear, toYear) {
     fold.type = 'button'; fold.setAttribute('style', 'margin-left:auto;min-height:' + (small ? 44 : 28) + 'px;padding:2px 10px;border:1px solid #9fb0b8;background:transparent;color:#fff;font:inherit;cursor:pointer');
     const b = document.createElement('b'), tail = document.createElement('span'); b.textContent = 'Demo';
     bar.append(b, intro, lab, sel, tip, fold);
+    // On a phone it goes after the button: on the same line if it fits (sideways), or on one of its own
+    const when = document.createElement('span'); when.id = 'demo-dates';
+    if (small) { when.setAttribute('style', 'flex:0 1 auto;font-size:12px;line-height:16px;color:#d5dde1'); sel.style.minWidth = '140px'; fold.style.marginLeft = '0'; tip.style.order = 1; bar.append(when); }
     // The bar can be folded away (remembered): it takes room on a phone
     let folded = small; if (!small) try { folded = localStorage.getItem('brisi_demo_bar') === 'folded'; } catch (e) { /* no storage */ }
     const setFold = v => { folded = v; if (small) { intro.hidden = lab.hidden = true; tip.hidden = v; sel.setAttribute('aria-label', TX[(window.App && App.lang) || 'en'].view); } else [intro, lab, sel, tip].forEach(x => { x.hidden = v; }); fold.setAttribute('aria-expanded', String(!v)); paint(); if (!small) try { localStorage.setItem('brisi_demo_bar', v ? 'folded' : 'open'); } catch (e) { /* nothing */ } };
@@ -1686,7 +1692,7 @@ function sampleSet_(fromYear, toYear) {
     sel.addEventListener('blur', () => { if (pending) apply(); });
     const paint = () => {
       const T = TX[(window.App && App.lang) || 'en'] || TX.en, me = USERS.find(u => u.email === __SHIM.user) || USERS[0];
-      intro.textContent = T.intro; lab.textContent = T.view + ':';
+      const L = (window.App && App.lang) || 'en'; intro.textContent = when.textContent = dataDates(T.datesS, L); intro.title = T.intro + ' · ' + dataDates(T.dates, L); lab.textContent = T.view + ':';
       // The examples are buttons that ask Brisi (on a phone, the first three and the rest of the line in short)
       const txt = (T.tips[me.level] || T.tips.ALL).replace('{a}', (me.pair || [])[0] || 'noa').replace('{b}', (me.pair || [])[1] || 'julia');
       const qs = [...txt.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => m[1] || m[2]), head = txt.split(/["«]/)[0], rest = txt.slice(Math.max(txt.lastIndexOf('"'), txt.lastIndexOf('»')) + 1);
